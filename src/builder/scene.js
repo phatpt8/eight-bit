@@ -79,7 +79,7 @@ const ambulance = [
   '....KKKK..........KKKK..', '....KHHK..........KHHK..', '....KKKK..........KKKK..',
 ];
 const palm = [
-  '....GGGG..GGGG......', '..GGGGGGGGGGGGGG....', '.GGGG..GGGG..GGGG...',
+  '....GGGG..GGGG......', '..GGGLLGGGGLLGGG....', '.GGGG..GGGG..GGGG...',
   'GGG....GGGG....GGG..', '......LDDDGG........', '.......DDD..........',
   '.......DDD..........', '........DDD.........', '........DDD.........',
   '.........DDD........', '.........DDD........', '..........DDD.......',
@@ -125,17 +125,34 @@ const balloon = [
 ];
 // A stroller with a curved canopy, blanket, handle, and two visible wheels.
 const babyTrolley = [
-  '......................', '......BBBBBBB.........', '....BBBBBBBBBBB.......',
-  '...BBBBBBBBBBBBB......', '..BBBBWWWWBBBBBBB.....', '..BBBWWSSWWBBBBBB.....',
-  '..BBBWSSESWBBBBBB.....', '..BBBWWSSWWBBBBBB..KK.', '..BBBBWWWWBBBBBBB.KK..',
-  '..BBBBBBBBBBBBBBBBKK..', '...BBBBBBBBBBBBBBKK...', '....BBBBBBBBBBBBKK....',
-  '.....BBBBBBBBBBKK.....', '......KKKKKKKKKK......', '....KKKK......KKKK....',
-  '....KHHK......KHHK....', '....KKKK......KKKK....', '......................',
+  '......................', '...BBBBBBBB...........', '..BBBBBBBBBBB.........',
+  '.BBBBBBBBBBBBB........', '.BBBBBBBBBBBBB........', '.BBBBBBBBBBBBB........',
+  '.BBBBBBBBBBBBB..KK....', '.BBBBBBSSSSWW...KK....', '.BBBBBSESESSWW.KK.....',
+  '.BBBBBSSMSSSWWKK......', '.BBBBBBSSSSSWWKK......', '..BBBBWWWWWWWWK.......',
+  '..BBBBBBBBBBBBB.......', '...BBBBBBBBBBB........', '....KKKKKKKKK.........',
+  '...KKKK....KKKK.......', '...KHHK....KHHK.......', '...KKKK....KKKK.......',
 ];
-const dog = ['............', '..EE.....EE.', '..EEE...EEE.', '...DDDDDDD..', '..DDWDDWDDD.', '..DDDKKDDDD.', '...DDMMMDD..', '....DDDDD...', '..DDDDDDDD..', '.DDDDDDDDD..', '.DD.DD.DD...', '....KK.KK...'];
-const cat = ['............', '..CC.....CC.', '..CCC...CCC.', '..CCCCCCCCC.', '..CCWCCCWCC.', '..CCCCKCCCC.', '...CCMMMCC..', '....CCCCC...', '...CCCCCCC..', '..CCCCCCCC..', '.CC.CC.CC...', '....KK.KK...'];
-const sheep = ['............', '....WWWWW...', '..WWWWWWWWW.', '.WWWWWWWWWW.', '.WWWWFFWWWW.', '.WWWFEFWWWW.', '..WWFFMWWWW.', '..WWWWWWWWW.', '...WWWWWWW..', '....FF.FF...', '....KK.KK...', '............'];
-const cow = ['................', '..WWKKWWWW......', '.WWWWWWWWWW..WW.', '.WWKKKWWWWWW.WW.', '.WWKKKWWKKWWWWW.', '.WWWWWWWWWWWWW..', '.WWWWWWWWWWWW...', '..WWWWWWWWWW....', '..KKK....KKK....', '..KKK....KKK....', '................'];
+// Distinct ears, muzzles, wool and markings make the animals legible at small sizes.
+const dog = [
+  '..EE....EE..', '.EEEDDDDEEE.', '.EEEDDDDEEE.', '..DDDDDDDD..',
+  '..DKDDDDKD..', '..DDWWWWDD..', '..DWWKKWWD..', '...WWMMWW...',
+  '....DDDD....', '...DDDDDD...', '..DDDDDDDD..', '...KK..KK...',
+];
+const cat = [
+  '..C......C..', '.CCC....CCC.', '.CPC....CPC.', '..CCCCCCCC..',
+  '..CKCCCCKC..', '..CCCCCCCC..', '...CWKKWC...', '...CCMMCC...',
+  '....CCCC....', '...CCCCCC...', '..CCLLCCCC..', '...KK..KK...',
+];
+const sheep = [
+  '...WWWWWW...', '..WWLWWLWW..', '.WWWWWWWWWW.', '.WWWWFFFWWW.',
+  '.WWWFFEFWWW.', '.WWWFFMFFFF.', '.WWWWFFFWWW.', '.WWLWWWWLWW.',
+  '..WWWWWWWW..', '...FF...FF..', '...KK...KK..', '............',
+];
+const cow = [
+  '................', '..K........KK...', '..WWWWWWW..WW...', '.WWKKKWWWWWWWW..',
+  '.WWKKKWWWWWWEW..', '.WWWWWWKKWWMMW..', '.WWWWWWKKWWMMW..', '.WWWWWWWWWWWW...',
+  '..WWWWWWWWW.....', '..KKK...KKK.....', '..KKK...KKK.....', '................',
+];
 const car = [
   '....................', '.....RRRRRRRR.......', '....RRWWWWWWRR......', '...RRWWWWWWWWRR.....',
   '..RRRRRRRRRRRRRRRR..', '.RRRRRRRRRRRRRRRRRR.', '.RRRYRRRRRRRRRRRYRR.', '.RRRRRRRRRRRRRRRRRR.',
@@ -211,11 +228,11 @@ const kong = [
   '.HHHHHHSSSSHHHHHH.','.HHHHHSSSSSSHHHHH.','.HHHSHSSSSSSHS HHH.'.replace(' ', ''),'.HHHHHHHHHHHHHHHH.',
   '..HHHHHHHHHHHHHH..','...HHHH..HHHH.....','...HHHH..HHHH.....','..KKKK....KKKK....',
 ];
-const tree = ['......GGGG......', '....GGGGGGGG....', '...GGGGGGGGGG...', '..GGGLGGGGGGGG..', '.GGGGGGGGGLGGG..', '.GGGGGGGGGGGGG..', '..GGGGGGGGGGG...', '...GGGGGGGGG....', '......DDDD......', '......DDDD......', '......DDDD......', '.....DDDDDD.....'];
-const grass = ['................', '...G....G....G..', '...G...GG...G...', '....G..GG..G....', '.G..GG.GG.GG..G.', '..GGGGGGGGGGGG..', '...GGGGGGGGGG...', '................'];
-const flower = ['......PP........', '....PPYYPP......', '....PPYYPP......', '......PP........', '.......G........', '...GG..G........', '....GG.G........', '......GG........', '.......G........', '.......G........'];
-const sunflower = ['.....YYYY.......', '...YYDDDDYY.....', '..YYDDDDDDYY....', '..YYDDDDDDYY....', '...YYDDDDYY.....', '.....YYYY.......', '.......G........', '...GG..G........', '....GG.G........', '......GG........', '.......G........', '.......G........'];
-const cactus = ['......GGGG......', '.....GGGGGG.....', '.....GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GGGGGGGGGGGGG.', '...GGGGGGGGGGG..', '.....GGGGGG.....', '.....GGGGGG.....', '.....GGGGGG.....', '......DDDD......', '.....DDDDDD.....'];
+const tree = ['......GGGG......', '....GGLGGGGG....', '...GGLLGGGGGG...', '..GGGLGGGLLGGG..', '.GGGGGGGGGLGGG..', '.GGLGGGGGGGGGG..', '..GGGGGGGGGLL...', '...GGGGGGGGG....', '......DDDD......', '......DDDD......', '......DDDD......', '.....DDDDDD.....'];
+const grass = ['................', '...G....L....G..', '...G...GL...G...', '....G..GG..L....', '.G..GL.GG.GG..G.', '..GGGGGGGGGGGG..', '...GGGGGGGGGG...', '................'];
+const flower = ['......PL........', '....PLYYPP......', '....PPYYLP......', '......PP........', '.......G........', '...GG..G........', '....GG.G........', '......GG........', '.......G........', '.......G........'];
+const sunflower = ['.....YYLY.......', '...YLD DDDYY.....'.replace(' ', ''), '..YYDDDDDDYY....', '..YLDDDDDDYY....', '...YYDDDDLY.....', '.....YYYY.......', '.......G........', '...GG..G........', '....GG.G........', '......GG........', '.......G........', '.......G........'];
+const cactus = ['......PPLP......', '.....GGGGGG.....', '.....GLGGGG..GG.', '..GG.GLGLGG..GG.', '..GG.GLGLGG..GG.', '..GGGGLGLGGGGGG.', '...GGGLGLGGGGG..', '.....GLGLGG.....', '.....GLGLGG.....', '.....GGGGGG.....', '......DDDD......', '.....DDDDDD.....'];
 const lifesaver = ['................', '....WWRRWW......', '..WWWWRRWWWW....', '.RRRR....RRRR...', '.RRRR....RRRR...', '..WWWWRRWWWW....', '....WWRRWW......', '................'];
 const trafficLight = ['....KKKKKK......', '....KRRRRK......', '....KRRRRK......', '....KYYYYK......', '....KYYYYK......', '....KGGGGK......', '....KGGGGK......', '....KKKKKK......', '......KK........', '......KK........', '......KK........', '.....KKKK.......'];
 const SPRITES = { 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
@@ -224,7 +241,7 @@ export function spriteSize(type) {
   return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
 }
 const PALETTES = {
-  'baby-trolley': { B:'#79b5bc', W:'#f6edda', S:'#e8bb98', E:'#34404a', K:'#465966', H:'#e6e2d4' },
+  'baby-trolley': { B:'#79b5bc', W:'#f6edda', S:'#e8bb98', E:'#34404a', M:'#b16c6c', K:'#465966', H:'#e6e2d4' },
   dinosaur: { G:'#c1774f', H:'#94553b', B:'#efd1a0', W:'#fff4dc', K:'#604d40' },
   bird: { B:'#5795bd', L:'#a7d6df', W:'#fff7dd', K:'#314955', Y:'#efb968' },
   airplane: { W:'#f5f3e7', R:'#de766a', B:'#81b9cb' },
@@ -234,7 +251,7 @@ const PALETTES = {
   'baby-boy': { H:'#754b36', S:'#efbd98', E:'#303642', M:'#c77970', O:'#71b7d0', W:'#f7f1df', D:'#587c91' },
   'baby-girl': { H:'#754b36', S:'#efbd98', E:'#303642', M:'#c77970', O:'#d886a8', W:'#f7f1df', D:'#9b6583' },
   ambulance: { W:'#f8f5e8', R:'#de655e', B:'#91cbd8', K:'#394c59', H:'#c4d2d0' },
-  palm: { G:'#4b9872', L:'#d0a15e', D:'#98704d' },
+  palm: { G:'#4b9872', L:'#9bd19a', D:'#98704d' },
   girl: { H:'#57364a', S:'#f2c5a5', E:'#252c38', M:'#c46f74', O:'#d95c73', P:'#344b73', D:'#302e49' },
   businessman: { H:'#473630', S:'#dcae8c', E:'#252c38', M:'#a96a5e', O:'#394e70', P:'#303f5b', D:'#252f40', W:'#f5efe5', R:'#de766a', X:'#aa805a' },
   astronaut: { W:'#f2f4e9', B:'#91d9e8', S:'#e8bb98', E:'#293e48', R:'#e98672', G:'#8ac8a9', K:'#4c6170' },
@@ -244,10 +261,10 @@ const PALETTES = {
   'elder-woman': { H:'#d9d4c9', S:'#edc4a4', E:'#3d4349', M:'#b06f76', O:'#8b75a5', P:'#555c7a', D:'#323649' },
   'elder-man': { H:'#ded8cd', S:'#d8a887', E:'#333c43', M:'#955f59', O:'#688a73', P:'#665e69', D:'#343946' },
   dog: { E:'#8c573f', D:'#c88b55', W:'#fff4d8', K:'#49362f', M:'#efc0a3' },
-  cat: { C:'#b49a86', W:'#f9f0cf', K:'#493b39', M:'#e99ca5' },
-  cow: { W:'#f5efdd', K:'#655b56' },
-  grass: { G:'#6b9f62' },
-  sheep: { W:'#f4efd9', F:'#7c6d63', E:'#343641', M:'#e4a5a1', K:'#4e4b50' },
+  cat: { C:'#b49a86', L:'#d9c6af', P:'#df9fa0', W:'#f9f0cf', K:'#493b39', M:'#e99ca5' },
+  cow: { W:'#f5efdd', K:'#655b56', E:'#34413d', M:'#e9b5a0' },
+  grass: { G:'#6b9f62', L:'#a7cf86' },
+  sheep: { W:'#f4efd9', L:'#d9d4c2', F:'#7c6d63', E:'#343641', M:'#e4a5a1', K:'#4e4b50' },
   car: { R:'#e9635f', W:'#b8e4ed', Y:'#ffe6a1', K:'#334450', H:'#c7d1ca' },
   bike: { D:'#c44f65', K:'#34474d', H:'#d4e4db' },
   spaceship: { W:'#e4f2e8', B:'#72d4dc', S:'#a5b7c8', Y:'#ffdf8a', F:'#f2a76e' },
@@ -261,9 +278,9 @@ const PALETTES = {
   godzilla: { G:'#688b76', P:'#c7e4c6', W:'#f8f0db', M:'#dd8b80', K:'#3d544b' },
   kong: { H:'#876c5d', S:'#d0ae91', E:'#3d3635', M:'#a56f69', K:'#57443d' },
   tree: { G:'#78a574', L:'#a7c986', D:'#987453' },
-  flower: { P:'#f4b4ac', Y:'#f7d176', G:'#77a86d' },
-  sunflower: { Y:'#f3cf68', D:'#987453', G:'#77a86d' },
-  cactus: { G:'#76a887', D:'#c99a76' },
+  flower: { P:'#f4b4ac', L:'#fbe0ce', Y:'#f7d176', G:'#77a86d' },
+  sunflower: { Y:'#f3cf68', L:'#ffe698', D:'#987453', G:'#77a86d' },
+  cactus: { G:'#76a887', L:'#a9d2a2', P:'#f2b4a9', D:'#c99a76' },
   lifesaver: { W:'#f8f3e4', R:'#e67f77' },
   'traffic-light': { K:'#52605d', R:'#ee7671', Y:'#f4cd6d', G:'#87c891' },
 };
@@ -514,6 +531,52 @@ function background(ctx, type, phase) {
     for(let i=0;i<12;i++) rect(ctx,'#a7acb4',(i*79+15)%320,151+(i*13)%26,6,2);
   }
 }
+// Small, deliberately placed clusters add material and identifying details without
+// changing item dimensions, hit targets, or adding a ground shadow. Coordinates use
+// the existing 2x scene grid and are rendered with the sprite's animated bounce.
+const SPRITE_ACCENTS = {
+  girl: [['#a4767e',8,3,6,2],['#f5d6be',10,16,4,2],['#f2a2a3',8,24,2,3]],
+  boy: [['#94705d',8,3,6,2],['#b1ded6',10,17,4,2],['#72b1b8',8,23,2,3]],
+  'elder-woman': [['#f7f3e8',8,3,6,2],['#e7d5e0',10,17,4,2],['#b9a2c8',8,24,2,3]],
+  'elder-man': [['#f7f3e8',8,3,6,2],['#d7e5cd',10,17,4,2],['#a8c4a4',8,23,2,3]],
+  infant: [['#ae7a57',8,2,4,2],['#fff7d9',8,16,6,2]],
+  'baby-boy': [['#ae7a57',8,2,4,2],['#b8e4ed',8,15,7,2],['#f9f2df',10,19,4,2]],
+  'baby-girl': [['#ae7a57',8,2,4,2],['#f3bfd0',8,15,7,2],['#f9f2df',10,19,4,2]],
+  businessman: [['#8d6a52',11,3,7,2],['#d8e6e5',12,16,3,2],['#f3ce9d',27,25,2,2]],
+  astronaut: [['#dceae6',9,2,12,2],['#e8c77d',12,19,3,2],['#84b6c0',14,22,4,2]],
+  buzz: [['#a99bd3',12,2,8,2],['#d3e6ba',8,18,4,2],['#e9a29b',19,19,3,2]],
+  gundam: [['#f9f8e9',13,8,11,2],['#a7c7df',10,21,5,2],['#f1d77d',17,24,5,2]],
+  dog: [['#f0c897',7,8,3,2],['#e7ae94',10,15,3,1]],
+  cat: [['#f4cfbd',5,5,2,2],['#f4cfbd',17,5,2,2],['#efe5d2',6,18,3,2]],
+  sheep: [['#fff9e8',8,4,4,2],['#fff9e8',4,15,3,2]],
+  cow: [['#fff9eb',8,7,4,2],['#f4cfbc',22,12,4,2]],
+  bird: [['#a9dce6',14,4,4,2]],
+  turtle: [['#a5c78b',8,5,6,2],['#a5c78b',18,9,4,2]],
+  dinosaur: [['#e7b87d',32,3,7,2],['#e7b87d',22,20,5,2]],
+  godzilla: [['#a6c4a8',30,3,5,2],['#84a890',24,23,4,2]],
+  kong: [['#b6947d',12,3,8,2],['#e5c4a5',14,18,7,2]],
+  'baby-trolley': [['#b7d9d5',9,5,10,2],['#4d8993',8,25,17,2]],
+  airplane: [['#d7e7e2',18,11,16,2],['#f2d18a',44,16,3,2]],
+  helicopter: [['#f2bc8f',27,7,9,2],['#dcefeb',28,11,7,2]],
+  balloon: [['#ffe9a8',18,5,6,3],['#f7d8aa',17,26,8,2]],
+  ambulance: [['#c8dfe0',12,18,20,2],['#f8e6bd',38,14,4,2]],
+  car: [['#eeb3a4',8,11,24,2],['#fbe8b6',4,14,3,2]],
+  bike: [['#f0c292',14,9,5,2]],
+  scooter: [['#c4e7d7',25,9,2,4]],
+  spaceship: [['#f2f7e8',14,5,8,2],['#f6df9e',15,13,3,2]],
+  rocket: [['#fff9e4',8,7,3,8],['#d6f0ed',10,9,2,2]],
+  station: [['#a3c4df',7,7,6,2],['#a3c4df',43,7,6,2]],
+  ship: [['#d9ece5',18,5,5,2],['#f4cba3',6,15,26,2]],
+  boat: [['#fff9e9',21,7,2,5],['#e3b196',8,16,20,2]],
+  combine: [['#b6d59a',18,8,12,2],['#f8e1a0',42,13,7,2]],
+  'traffic-light': [['#94a8a0',9,1,7,1]],
+  lifesaver: [['#fffaf0',10,2,5,1]],
+};
+function drawSpriteAccents(ctx, type, x, y, bounce) {
+  for (const [color, dx, dy, width, height] of SPRITE_ACCENTS[type] ?? []) {
+    rect(ctx, color, x + dx, y + dy + bounce, width, height);
+  }
+}
 // Positions are in canvas pixels so smiles stay crisp on every sprite and export.
 const SMILING_FACES = {
   girl: [9, 10], boy: [9, 10], 'elder-woman': [9, 10], 'elder-man': [9, 10],
@@ -561,6 +624,7 @@ function sprite(ctx, item, phase, selected) {
     if (item.type === 'sheep' && ch === 'W' && py <= 2) dy -= Math.sin(t) > 0.5 ? 1 : 0;
     rect(ctx,pal[ch],x+dx,y+dy,scale,scale);
   }));
+  drawSpriteAccents(ctx, item.type, x, y, bounce);
   if (SMILING_FACES[item.type]) {
     const [mouthX, mouthY] = SMILING_FACES[item.type];
     const faceX = x + mouthX, faceY = y + mouthY + bounce;
@@ -582,7 +646,7 @@ function sprite(ctx, item, phase, selected) {
   if (item.type === 'baby-trolley') {
     // The small wheel hubs move gently as the trolley rocks in place.
     const wheelShift = Math.round(Math.sin(t * 2));
-    for (const wheelX of [x + 11, x + 31]) rect(ctx,'#f4eee0',wheelX+wheelShift,y+30+bounce,2,2);
+    for (const wheelX of [x + 9, x + 25]) rect(ctx,'#f4eee0',wheelX+wheelShift,y+30+bounce,2,2);
   }
   if (item.type === 'helicopter') {
     // Rotor changes length with a gentle rotation, inside the selectable bounds.
@@ -621,10 +685,7 @@ function sprite(ctx, item, phase, selected) {
   if (item.type === 'businessman') {
     rect(ctx,'#e7c894',x+width-5,y+24+bounce,3,2); // suitcase clasp
   }
-  if (item.type === 'cow') {
-    rect(ctx,'#e9b5a0',x+width-7,y+8+bounce,5,3);rect(ctx,'#3e4240',x+width-8,y+5+bounce,2,2);
-  }
-  if (item.type === 'sheep') rect(ctx,'#e4a5a1',x+9,y+10+bounce,2,2);
+
   if (item.type === 'bike') {
     rect(ctx,'#34474d',x+12,y+3+bounce,7,2); // saddle
     rect(ctx,'#34474d',x+26,y+1+bounce,6,2); // handlebars
