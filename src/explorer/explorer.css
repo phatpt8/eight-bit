@@ -90,3 +90,8 @@
 .quiz-stars span:nth-child(1) { top:0; left:3%; }.quiz-stars span:nth-child(2) { top:12%; right:7%; animation-delay:.5s; }.quiz-stars span:nth-child(3) { top:38%; left:4%; animation-delay:1s; }.quiz-stars span:nth-child(4) { top:40%; right:3%; animation-delay:1.4s; }.quiz-stars span:nth-child(5) { top:20%; left:24%; animation-delay:.8s; }
 @keyframes quiz-sparkle { from { opacity:.5; transform:translateY(0); } to { opacity:1; transform:translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .quiz-stars span { animation:none; } }
+@media (max-width:600px) {
+  .explorer-main h1 { font-size:clamp(30px, 10vw, 39px); overflow-wrap:anywhere; hyphens:auto; }
+  .planet-picker button { overflow-wrap:anywhere; }
+  .map-head { gap:8px; flex-wrap:wrap; }
+}

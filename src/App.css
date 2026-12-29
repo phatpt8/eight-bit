@@ -211,3 +211,9 @@ input[type=range] { background: #006b64; }
 .artwork-label { display: block; margin-bottom: 8px; color: #263b60; font-size: 12px; font-weight: 600; }
 .artwork-select { width: 100%; padding: 10px; border: 1px solid #9aafa8; border-radius: 6px; color: #142d30; background: #fff; }
 .artwork-divider { padding: 12px 0; color: #657b7a; text-align: center; font: 10px 'DM Mono', monospace; }
+/* On phones, keep the preview visible and place its settings underneath. */
+@media (max-width:600px) {
+  .workbench .settings-panel { position:static; width:100%; padding:0; margin-top:24px; }
+  .workbench.settings-closed .settings-panel { width:100%; margin-top:0; }
+  .settings-panel .controls { min-width:0; max-height:none; overflow:visible; }
+}

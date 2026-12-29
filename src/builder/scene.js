@@ -838,6 +838,7 @@ const BUBBLE_FONT = {
   '!':['00100','00100','00100','00100','00100','00000','00100'],
   '?':['01110','10001','00001','00010','00100','00000','00100'],
   '.':['00000','00000','00000','00000','00000','00110','00110'],
+  ',':['00000','00000','00000','00000','00110','00110','00100'],
   "'":['00100','00100','01000','00000','00000','00000','00000'],
   ' ':['00000','00000','00000','00000','00000','00000','00000'],
 };
@@ -880,7 +881,7 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit, locale) 
   const phrases = THOUGHTS[item.type];
   const action = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
   const phrase = item.type === 'goku' ? phrases[action < 0.36 ? 0 : 1] : phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length];
-  const text = translate(locale, phrase).toUpperCase().replace(/’/g, "'").replace(/,/g, '.');
+  const text = translate(locale, phrase).toUpperCase().replace(/’/g, "'");
   ctx.save();
   const width = text.length * 6 + 13;
   const height = 19;

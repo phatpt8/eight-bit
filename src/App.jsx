@@ -393,7 +393,7 @@ export default function App() {
         </section>
         <div className="settings-panel">
           {settingsOpen && <button className="panel-close" type="button" aria-controls="wallpaper-settings" aria-expanded="true" onClick={() => setSettingsOpen(false)}>&lt; {t('Close')}</button>}
-          <aside id="wallpaper-settings" className="controls" aria-label={t('Wallpaper settings')} inert={!settingsOpen}>
+          <aside id="wallpaper-settings" className="controls" aria-label={t('Wallpaper settings')} inert={settingsOpen ? undefined : ''}>
           <label className="artwork-label" htmlFor="default-artwork">{t("Choose a default image")}</label>
           <select className="artwork-select" id="default-artwork" value={artwork?.src ?? ''} onChange={(event) => selectArtwork(event.target.value)}>
             {!artwork && <option value="">{t("Your uploaded photo")}</option>}
