@@ -21,6 +21,7 @@ export const CHARACTERS = [
   { id: 'buzz', label: 'Buzz Lightyear', emoji: '🚀' },
 ];
 export const VEHICLES = [
+  { id: 'baby-trolley', label: 'Baby trolley', emoji: '👶' },
   { id: 'airplane', label: 'Airplane', emoji: '✈️' }, { id: 'helicopter', label: 'Helicopter', emoji: '🚁' }, { id: 'balloon', label: 'Hot air balloon', emoji: '🎈' },
   { id: 'ambulance', label: 'Ambulance', emoji: '🚑' }, { id: 'car', label: 'Car', emoji: '🚗' }, { id: 'bike', label: 'Bike', emoji: '🚲' },
   { id: 'scooter', label: 'Electric scooter', emoji: '🛴' }, { id: 'spaceship', label: 'Spaceship', emoji: '🛸' },
@@ -116,6 +117,15 @@ const balloon = [
   '.......RRRRRRRR.......', '........K....K........', '........K....K........',
   '........DDDDDD........', '........DDDDDD........', '.........DDDD.........',
 ];
+// A stroller with a curved canopy, blanket, handle, and two visible wheels.
+const babyTrolley = [
+  '......................', '......BBBBBBB.........', '....BBBBBBBBBBB.......',
+  '...BBBBBBBBBBBBB......', '..BBBBWWWWBBBBBBB.....', '..BBBWWSSWWBBBBBB.....',
+  '..BBBWSSESWBBBBBB.....', '..BBBWWSSWWBBBBBB..KK.', '..BBBBWWWWBBBBBBB.KK..',
+  '..BBBBBBBBBBBBBBBBKK..', '...BBBBBBBBBBBBBBKK...', '....BBBBBBBBBBBBKK....',
+  '.....BBBBBBBBBBKK.....', '......KKKKKKKKKK......', '....KKKK......KKKK....',
+  '....KHHK......KHHK....', '....KKKK......KKKK....', '......................',
+];
 const dog = ['............', '..EE.....EE.', '..EEE...EEE.', '...DDDDDDD..', '..DDWDDWDDD.', '..DDDKKDDDD.', '...DDMMMDD..', '....DDDDD...', '..DDDDDDDD..', '.DDDDDDDDD..', '.DD.DD.DD...', '....KK.KK...'];
 const cat = ['............', '..CC.....CC.', '..CCC...CCC.', '..CCCCCCCCC.', '..CCWCCCWCC.', '..CCCCKCCCC.', '...CCMMMCC..', '....CCCCC...', '...CCCCCCC..', '..CCCCCCCC..', '.CC.CC.CC...', '....KK.KK...'];
 const sheep = ['............', '....WWWWW...', '..WWWWWWWWW.', '.WWWWWWWWWW.', '.WWWWFFWWWW.', '.WWWFEFWWWW.', '..WWFFMWWWW.', '..WWWWWWWWW.', '...WWWWWWW..', '....FF.FF...', '....KK.KK...', '............'];
@@ -187,12 +197,13 @@ const sunflower = ['.....YYYY.......', '...YYDDDDYY.....', '..YYDDDDDDYY....', '
 const cactus = ['......GGGG......', '.....GGGGGG.....', '.....GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GGGGGGGGGGGGG.', '...GGGGGGGGGGG..', '.....GGGGGG.....', '.....GGGGGG.....', '.....GGGGGG.....', '......DDDD......', '.....DDDDDD.....'];
 const lifesaver = ['................', '....WWRRWW......', '..WWWWRRWWWW....', '.RRRR....RRRR...', '.RRRR....RRRR...', '..WWWWRRWWWW....', '....WWRRWW......', '................'];
 const trafficLight = ['....KKKKKK......', '....KRRRRK......', '....KRRRRK......', '....KYYYYK......', '....KYYYYK......', '....KGGGGK......', '....KGGGGK......', '....KKKKKK......', '......KK........', '......KK........', '......KK........', '.....KKKK.......'];
-const SPRITES = { dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
+const SPRITES = { 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
 export function spriteSize(type) {
   const rows = SPRITES[type] ?? person;
   return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
 }
 const PALETTES = {
+  'baby-trolley': { B:'#79b5bc', W:'#f6edda', S:'#e8bb98', E:'#34404a', K:'#465966', H:'#e6e2d4' },
   dinosaur: { G:'#75b39d', W:'#f8f2d9', K:'#345a50' },
   bird: { B:'#5795bd', L:'#a7d6df', W:'#fff7dd', K:'#314955', Y:'#efb968' },
   airplane: { W:'#f5f3e7', R:'#de766a', B:'#81b9cb' },
@@ -247,22 +258,40 @@ function cityscape(ctx, morning, phase) {
   rect(ctx, sky, 0, 0, 320, 180);
   rect(ctx, morning ? '#f8dfa7' : '#f7d8a0', 261, 15, 18, 18);
   cloud(ctx, 22 + Math.sin(phase) * 2, 27, morning ? '#f9f4e3' : '#d7e1e2');
-  const distant = morning ? ['#adcbd0','#c0d8d5','#9fbfc5'] : ['#a8b7c3','#91a7b5','#b4c3c6'];
-  for (let i=0;i<20;i++) { const x=i*17-4, h=32+(i*19)%37; rect(ctx,distant[i%3],x,122-h,15,h); }
-  const facades = morning ? ['#839e9d','#c3a89a','#91aab3','#a6aaa2','#c0a497'] : ['#647a90','#928b9a','#718e9b','#a59092','#68798d'];
-  for (let i=0;i<11;i++) {
-    const x=i*30-5, h=50+(i*23)%40, top=133-h;
-    rect(ctx,facades[i%facades.length],x,top,27,h);
-    rect(ctx,morning?'#e7d0ac':'#c7aca0',x+2,top+3,23,2);
-    for (let y=top+10;y<116;y+=11) for(let k=0;k<2;k++) rect(ctx, morning?'#dce9e0':(i+k)%3?'#f3d9a0':'#b9d4db',x+5+k*11,y,5,6);
-    // Store awnings and a lit shop window add life at street level.
-    rect(ctx,i%2?'#eacfa4':'#c2d8d2',x+2,119,23,5); rect(ctx,'#536f78',x+5,125,17,8);
-    rect(ctx,morning?'#d9e8d9':'#e6c982',x+7,126,5,5);
-    for (let stripe=0;stripe<4;stripe++) rect(ctx,stripe%2?'#f5e4ce':(i%2?'#ce8e7d':'#80aaa5'),x+3+stripe*5,119,4,3);
+  // Broad, taller facades and near-life-size doors keep the people in scale.
+  const facades = morning ? ['#839e9d','#c3a89a','#91aab3','#a6aaa2','#c0a497','#8fa6a0'] : ['#647a90','#928b9a','#718e9b','#a59092','#68798d','#7e8897'];
+  const heights = [118, 148, 127, 154, 132, 145];
+  for (let i=0;i<6;i++) {
+    const x=i*56-8, width=52, top=133-heights[i];
+    rect(ctx,facades[i],x,top,width,133-top);
+    rect(ctx,morning?'#d8c6b0':'#b8a49d',x+2,Math.max(1,top+5),width-4,3);
+    // Upper stories have larger windows and visible sills.
+    for (let y=Math.max(top+16,8);y<91;y+=19) for(let k=0;k<3;k++) {
+      const wx=x+6+k*15;
+      rect(ctx,'#70868a',wx-1,y-1,11,14);
+      rect(ctx,morning?'#deece4':(i+k)%3?'#f2d89e':'#b6d2d7',wx,y,9,12);
+      rect(ctx,morning?'#a1b6ad':'#8c9fa0',wx+4,y,1,12);
+      rect(ctx,morning?'#d3d5c1':'#a6aaa2',wx-1,y+12,11,2);
+    }
+    // Ground-floor shop fronts are tall enough to match the foreground figures.
+    rect(ctx,morning?'#e1d1b6':'#c5b7a7',x+2,91,width-4,6);
+    rect(ctx,'#536f78',x+3,97,width-6,36);
+    rect(ctx,morning?'#c2e0dc':'#e9d59e',x+6,101,17,20);
+    rect(ctx,morning?'#c2e0dc':'#e9d59e',x+29,101,15,20);
+    rect(ctx,'#415d66',x+24,104,5,29);
+    rect(ctx,'#f1e4c9',x+25,115,1,2);
+    // Striped awnings and signs make each shop easy to recognize.
+    rect(ctx,i%2?'#e9cda6':'#c4d9ce',x+3,96,width-6,5);
+    for (let stripe=0;stripe<6;stripe++) rect(ctx,stripe%2?'#f5e4ce':(i%2?'#ce8e7d':'#80aaa5'),x+4+stripe*7,96,6,4);
+    rect(ctx,i%2?'#8a6e66':'#608984',x+8,92,17,2);
   }
-  // Distant birds or softly lit lamps distinguish the morning and evening streets.
-  if (morning) { distantBird(ctx,87+Math.round(Math.sin(phase)*5),30,phase,'#709a9c'); distantBird(ctx,105+Math.round(Math.sin(phase+0.6)*4),39,phase+0.8,'#709a9c'); }
-  for (const x of [63,239]) { rect(ctx,'#5d7779',x,112,2,21);rect(ctx,'#5d7779',x-3,112,8,2);rect(ctx,morning?'#e2ddc6':'#f4dda1',x-3,114,4,3); }
+  // Lamp posts stand at a believable height beside the shop doors.
+  if (morning) { distantBird(ctx,87+Math.round(Math.sin(phase)*5),20,phase,'#709a9c'); distantBird(ctx,105+Math.round(Math.sin(phase+0.6)*4),29,phase+0.8,'#709a9c'); }
+  for (const x of [57,249]) {
+    rect(ctx,'#526e72',x,99,3,34);rect(ctx,'#526e72',x-4,98,11,3);
+    rect(ctx,morning?'#e6e4cc':'#f4dda1',x-3,101,5,5);
+    rect(ctx,'#526e72',x-2,130,7,3);
+  }
   // Sidewalks and two roads meet in a simple downtown intersection.
   rect(ctx,'#d9d3c4',0,133,320,7);
   rect(ctx,'#75878c',0,140,320,40);
@@ -272,11 +301,14 @@ function cityscape(ctx, morning, phase) {
   for(let i=0;i<4;i++){ const y=136+i*10, width=3+i; rect(ctx,'#f8e6a8',158-width/2,y,width,5+i); }
   for(let i=0;i<4;i++){rect(ctx,'#f2e9d3',72+i*12,169,6,3);rect(ctx,'#f2e9d3',210+i*12,169,6,3);}
   // Slow, looping cross traffic behind the foreground characters.
-  const travel = (phase / (2 * Math.PI) * 360) % 360;
-  const carX = (travel + 90) % 360 - 20;
-  rect(ctx,'#e69b80',carX,135,13,5);rect(ctx,'#bde0dc',carX+3,133,6,3);rect(ctx,'#455c62',carX+2,139,3,2);rect(ctx,'#455c62',carX+9,139,3,2);
-  const avenueY = 138 + Math.round((0.5 + 0.5 * Math.sin(phase)) * 30);
-  rect(ctx,'#7eafb6',151,avenueY,8,7);rect(ctx,'#d4ebdd',152,avenueY+1,6,2);rect(ctx,'#536e78',150,avenueY+5,2,2);rect(ctx,'#536e78',159,avenueY+5,2,2);
+  const travel = (phase / (2 * Math.PI) * 380) % 380;
+  const carX = (travel + 90) % 380 - 30;
+  rect(ctx,'#e69b80',carX,133,28,8);rect(ctx,'#e69b80',carX+5,129,16,6);
+  rect(ctx,'#bde0dc',carX+7,130,6,4);rect(ctx,'#bde0dc',carX+15,130,5,4);
+  rect(ctx,'#455c62',carX+4,139,5,4);rect(ctx,'#455c62',carX+20,139,5,4);
+  const avenueY = 138 + Math.round((0.5 + 0.5 * Math.sin(phase)) * 28);
+  rect(ctx,'#7eafb6',153,avenueY,14,12);rect(ctx,'#d4ebdd',155,avenueY+2,10,4);
+  rect(ctx,'#536e78',151,avenueY+8,3,4);rect(ctx,'#536e78',167,avenueY+8,3,4);
 }
 function background(ctx, type, phase) {
   const wave = Math.sin(phase);
@@ -498,6 +530,11 @@ function sprite(ctx, item, phase, selected) {
     const spin = Math.sin(t*2) > 0;
     const wheelXs = item.type === 'car' ? [x+6,x+width-10] : item.type === 'ambulance' ? [x+10,x+width-10] : [x+4,x+width-8];
     wheelXs.forEach((wheelX) => rect(ctx, '#f4e3ba', wheelX+(spin?1:0), item.y-5,2,2));
+  }
+  if (item.type === 'baby-trolley') {
+    // The small wheel hubs move gently as the trolley rocks in place.
+    const wheelShift = Math.round(Math.sin(t * 2));
+    for (const wheelX of [x + 11, x + 31]) rect(ctx,'#f4eee0',wheelX+wheelShift,y+30+bounce,2,2);
   }
   if (item.type === 'helicopter') {
     // Rotor changes length with a gentle rotation, inside the selectable bounds.
