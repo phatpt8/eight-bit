@@ -69,7 +69,7 @@ const fragmentShader = `
       float twinkle = 0.55 + 0.45 * sin(time + seed * 6.283);
       color = mix(color, vec3(1.0, 0.94, 0.65), step(0.84, seed) * star * twinkle * intensity * 0.8);
     }
-    if (effect > 4.5) {
+    if (effect > 4.5 && effect < 5.5) {
       vec2 matrixGrid = vec2(48.0, 27.0);
       vec2 cell = floor(vUv * matrixGrid);
       vec2 local = fract(vUv * matrixGrid);
@@ -81,6 +81,43 @@ const fragmentShader = `
       float glyph = step(0.16, local.x) * step(local.x, 0.84) * step(0.18, local.y) * step(local.y, 0.82);
       glyph *= max(step(abs(local.x - 0.5), 0.10), step(abs(local.y - (symbol > 0.5 ? 0.34 : 0.65)), 0.10));
       color = mix(color, vec3(0.14, 1.0, 0.48), trail * glyph * intensity * 0.55);
+    }
+    if (effect > 5.5 && effect < 6.5) {
+      // Puffy pixel clouds float across the scene without covering its colors.
+      vec2 cloudGrid = vec2(8.0, 4.0);
+      vec2 cloudTravel = vec2(vUv.x - time / 6.283, vUv.y);
+      vec2 cell = floor(cloudTravel * cloudGrid);
+      vec2 local = fract(cloudTravel * cloudGrid);
+      float seed = fract(sin(dot(vec2(mod(cell.x, cloudGrid.x), cell.y), vec2(43.1, 91.7))) * 43758.5453);
+      vec2 p = floor(local * vec2(12.0, 8.0));
+      float base = step(2.0, p.x) * step(p.x, 9.0) * step(2.0, p.y) * step(p.y, 3.0);
+      float top = step(3.0, p.x) * step(p.x, 8.0) * step(4.0, p.y) * step(p.y, 5.0);
+      float cloud = max(base, top) * step(0.75, seed);
+      color = mix(color, vec3(1.0, 0.97, 0.88), cloud * intensity * 0.55);
+    }
+    if (effect > 6.5 && effect < 7.5) {
+      // Round bubbles rise on a repeating, pixel-snapped grid.
+      vec2 bubbleGrid = vec2(14.0, 9.0);
+      vec2 travel = vec2(vUv.x, vUv.y - time / 6.283);
+      vec2 cell = floor(travel * bubbleGrid);
+      vec2 local = (floor(fract(travel * bubbleGrid) * 16.0) + 0.5) / 16.0 - 0.5;
+      float seed = fract(sin(dot(vec2(cell.x, mod(cell.y, bubbleGrid.y)), vec2(17.3, 73.1))) * 43758.5453);
+      float radius = length(local);
+      float ring = step(0.26, radius) * (1.0 - step(0.38, radius)) * step(0.82, seed);
+      color = mix(color, vec3(0.65, 0.95, 1.0), ring * intensity * 0.75);
+    }
+    if (effect > 7.5 && effect < 8.5) {
+      // Pixel hearts drift up in repeating columns.
+      vec2 heartGrid = vec2(14.0, 9.0);
+      vec2 travel = vec2(vUv.x, vUv.y - time / 6.283);
+      vec2 cell = floor(travel * heartGrid);
+      vec2 pixel = floor(fract(travel * heartGrid) * 12.0);
+      float seed = fract(sin(dot(vec2(cell.x, mod(cell.y, heartGrid.y)), vec2(31.7, 57.3))) * 43758.5453);
+      float lobes = step(7.0, pixel.y) * step(pixel.y, 8.0) * max(step(3.0, pixel.x) * step(pixel.x, 4.0), step(7.0, pixel.x) * step(pixel.x, 8.0));
+      float body = step(5.0, pixel.y) * step(pixel.y, 6.0) * step(3.0, pixel.x) * step(pixel.x, 8.0);
+      float tip = step(3.0, pixel.y) * step(pixel.y, 4.0) * step(4.0, pixel.x) * step(pixel.x, 7.0);
+      float heart = max(lobes, max(body, tip)) * step(0.86, seed);
+      color = mix(color, vec3(1.0, 0.43, 0.52), heart * intensity * 0.8);
     }
     float scan = 1.0 - 0.035 * step(0.5, mod(floor(gl_FragCoord.y / pixelSize), 2.0));
     gl_FragColor = vec4(color * scan, 1.0);
@@ -150,6 +187,9 @@ export default function App() {
   const [cropY, setCropY] = useState(artwork.config.cropY ?? 0.5);
   const [effect, setEffect] = useState(() => preferredEffect(artwork.config.effect));
   const [intensity, setIntensity] = useState(artwork.config.intensity);
+  const [speed, setSpeed] = useState(1);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const [exporting, setExporting] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -163,6 +203,8 @@ export default function App() {
       if (active && loaded?.width && loaded?.height) setImageAspect(loaded.width / loaded.height);
     });
     let raf;
+    let lastFrame;
+    let phase = 0;
     const draw = (now) => {
       const { width, height } = canvas.getBoundingClientRect();
       const w = Math.max(1, Math.round(width));
@@ -172,7 +214,9 @@ export default function App() {
         scene.material.uniforms.resolution.value.set(w, h);
         scene.material.uniforms.viewportAspect.value = w / h;
       }
-      scene.material.uniforms.time.value = now * (Math.PI * 2 / 12000);
+      if (lastFrame !== undefined) phase = (phase + Math.min(now - lastFrame, 100) * speedRef.current * Math.PI * 2 / 10000) % (Math.PI * 2);
+      lastFrame = now;
+      scene.material.uniforms.time.value = phase;
       scene.renderer.render(scene.scene, scene.camera);
       raf = requestAnimationFrame(draw);
     };
@@ -275,9 +319,9 @@ export default function App() {
   const downloadGif = async () => {
     const liveScene = sceneRef.current;
     if (!liveScene || exporting) return;
-    setExporting(true); setMessage('Rendering 96 frames…');
+    setExporting(true); setMessage('Rendering 100 frames…');
     try {
-      const width = 480; const height = 270; const frames = 96; const rgbaFrames = [];
+      const width = 480; const height = 270; const frames = 100; const rgbaFrames = [];
       const tempCanvas = document.createElement('canvas');
       const exportScene = makeScene(tempCanvas, image.startsWith('/') ? withPrefix(image) : image, { pixelSize, colorLevels, effect, intensity, cropZoom, cropX, cropY });
       await exportScene.ready;
@@ -302,7 +346,7 @@ export default function App() {
       exportScene.texture.dispose(); exportScene.material.dispose(); exportScene.scene.children[0]?.geometry.dispose(); exportScene.renderer.dispose();
       const palette = quantize(rgbaFrames[0], 128, { format: 'rgb565' });
       const gif = GIFEncoder();
-      rgbaFrames.forEach((rgba, index) => gif.writeFrame(applyPalette(rgba, palette), width, height, { palette: index === 0 ? palette : undefined, delay: 1000 / 8, repeat: 0 }));
+      rgbaFrames.forEach((rgba, index) => gif.writeFrame(applyPalette(rgba, palette), width, height, { palette: index === 0 ? palette : undefined, delay: 100 / speed, repeat: 0 }));
       gif.finish();
       saveBlob(new Blob([gif.bytes()], { type: 'image/gif' }), 'eight-bit-wallpaper.gif');
       setMessage('Your looping GIF is ready.');
@@ -319,9 +363,9 @@ export default function App() {
       </header>
       <section className={`workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
         <section className="preview-area" aria-label="Wallpaper preview">
-          <div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><button onClick={() => { setPixelSize(preset.pixelSize ?? 4); setColorLevels(preset.colorLevels); setCropZoom(defaultZoom); setCropX(preset.cropX ?? 0.5); setCropY(preset.cropY ?? 0.5); setEffect(preferredEffect(preset.effect)); setIntensity(preset.intensity); }}><RotateCcw size={13} /> RESET</button>{!settingsOpen && <button className="settings-toggle" type="button" aria-expanded="false" aria-controls="wallpaper-settings" onClick={() => setSettingsOpen(true)}>SETTINGS <span aria-hidden="true">&gt;</span></button>}</div>
+          <div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><button onClick={() => { setPixelSize(preset.pixelSize ?? 4); setColorLevels(preset.colorLevels); setCropZoom(defaultZoom); setCropX(preset.cropX ?? 0.5); setCropY(preset.cropY ?? 0.5); setEffect(preferredEffect(preset.effect)); setIntensity(preset.intensity); setSpeed(1); }}><RotateCcw size={13} /> RESET</button>{!settingsOpen && <button className="settings-toggle" type="button" aria-expanded="false" aria-controls="wallpaper-settings" onClick={() => setSettingsOpen(true)}>SETTINGS <span aria-hidden="true">&gt;</span></button>}</div>
           <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={previewRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} aria-label="Pixel art wallpaper preview; use the crop sliders to adjust the image" onPointerDown={startCropDrag} onPointerMove={moveCropDrag} onPointerUp={endCropDrag} onPointerCancel={endCropDrag} onLostPointerCapture={endCropDrag} /><div className="corner corner-tl" /><div className="corner corner-tr" /><div className="corner corner-bl" /><div className="corner corner-br" /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen'}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />} </button></div>
-          <div className="preview-foot"><span>YOUR PIXEL WORLD</span><span>480 × 270 GIF · 12 SEC LOOP</span></div>
+          <div className="preview-foot"><span>YOUR PIXEL WORLD</span><span>480 × 270 GIF · {10 / speed} SEC LOOP</span></div>
           <div className="preview-intro"><h1>Make it <em>pixel.</em></h1><p>Turn a photo into your own pixel world.</p></div>
         </section>
         <div className="settings-panel">
@@ -356,9 +400,20 @@ export default function App() {
               <option value={3}>Sunbeam sweep</option>
               <option value={4}>Floating stars</option>
               <option value={5}>Matrix rain</option>
+              <option value={6}>Drifting clouds</option>
+              <option value={7}>Floating bubbles</option>
+              <option value={8}>Pixel hearts</option>
             </select>
             <label htmlFor="intensity">Intensity <output>{Math.round(intensity * 100)}%</output></label>
             <input id="intensity" type="range" min="0" max="1" step="0.05" value={intensity} disabled={effect === 0} onChange={(event) => setIntensity(Number(event.target.value))} />
+            <label htmlFor="speed">Speed</label>
+            <select id="speed" value={speed} disabled={effect === 0} onChange={(event) => setSpeed(Number(event.target.value))} aria-describedby="speed-hint">
+              <option value={0.5}>0.5× — Slow</option>
+              <option value={1}>1× — Normal</option>
+              <option value={1.25}>1.25× — Brisk</option>
+              <option value={2}>2× — Fast</option>
+            </select>
+            <small id="speed-hint">Applies to the preview and GIF. One loop: {10 / speed} seconds.</small>
           </fieldset>
           <div className="exports">
             <button className="export-main" onClick={downloadPng}><ArrowDownToLine size={16} /> Save still <span>PNG</span></button>

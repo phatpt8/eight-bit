@@ -3,7 +3,7 @@
 ## Task brief
 
 - **Goal:** Let someone turn a local photo into a pixel-art wallpaper, tune its pixel scale and color depth, preview a subtle animated treatment, and export a still PNG or looping GIF.
-- **Accepted interaction:** GIF export is a core feature. The current loop is twelve seconds at 480 × 270 and eight frames per second.
+- **Accepted interaction:** GIF export is a core feature. GIFs use 100 frames at 480 × 270; the selected speed sets a 5–20 second loop.
 - **Privacy:** Process the selected image in the browser. Do not send it to a server.
 - **Target profile:** Web, JavaScript, React, Gatsby, custom CSS, Three.js/WebGL rendering. The Agentic Design package is pinned to a public repository snapshot.
 - **Scope:** First usable desktop/mobile page, still PNG export, GIF export, editable controls, and a bundled sample image.
@@ -37,3 +37,7 @@ These are observed needs from this project, not claims that the broader design d
 - `npm run build` produces a Gatsby site with the `/eight-bit/` path prefix. Three.js bundle size and browser performance remain questions for the next iteration.
 - Manual checks still needed: upload several photo shapes, compare preview and downloads, inspect GIF orientation/loop/playback in more than one decoder, test a large photo, exercise keyboard and reduced-motion settings, and verify 320 CSS px reflow and enlarged text.
 - No WCAG conformance claim is made. Automated or build checks do not replace browser and assistive-technology review.
+
+## Motion controls iteration
+
+The effect picker and speed selector follow the Agentic Design native input and motion guidance: visible labels, native select semantics, a clear disabled state for still images, and a still default when reduced motion is requested. The animation phase is continuous when speed changes; GIF export uses one full cycle with frame delays derived from that same speed. The target still needs explicit media-specific contracts for loop timing and preview/export equivalence.

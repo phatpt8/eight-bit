@@ -205,3 +205,5 @@ input[type=range] { background: #006b64; }
 
 .fullscreen-button { right: 8px; bottom: 8px; padding: 8px; }
 .canvas-frame:fullscreen .fullscreen-button { right: 4px; bottom: 4px; }
+
+.effect-controls small { display: block; margin-top: 8px; color: #465f60; font-size: 11px; line-height: 1.5; }

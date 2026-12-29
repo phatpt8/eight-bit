@@ -9,8 +9,8 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 ## Features
 
 - Upload an image, frame it with crop controls or drag the preview, and adjust pixel scale and color depth.
-- Choose from still, shimmer, brightness pulse, sunbeam sweep, floating stars, and Matrix rain; control the intensity or use fullscreen.
-- Export a PNG or a 480 × 270 looping GIF (96 frames at 8 fps). GIF encoding runs in the browser and can take time on slower devices.
+- Choose from still, shimmer, brightness pulse, sunbeam sweep, floating stars, Matrix rain, drifting clouds, floating bubbles, and pixel hearts; control the intensity and speed or use fullscreen.
+- Export a PNG or a 480 × 270 looping GIF (100 frames; loop duration varies from 5 to 20 seconds with speed). GIF encoding runs in the browser and can take time on slower devices.
 - Start with a randomly selected artwork and its settings. Motion is disabled initially when the system requests reduced motion.
 
 ## Run locally
