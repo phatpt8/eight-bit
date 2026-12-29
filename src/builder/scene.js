@@ -164,6 +164,36 @@ const PALETTES = {
 function rect(ctx, color, x,y,w,h) { ctx.fillStyle=color; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
 function polygon(ctx,color,points) {ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();}
 function cloud(ctx,x,y,color='#fff9df') { rect(ctx,color,x,y,40,6);rect(ctx,color,x+6,y-5,24,7);rect(ctx,color,x+12,y-8,12,5); }
+function cityscape(ctx, morning, phase) {
+  const sky = morning ? '#b9dfe5' : '#9bacbf';
+  rect(ctx, sky, 0, 0, 320, 180);
+  rect(ctx, morning ? '#f8dfa7' : '#f7d8a0', 261, 15, 18, 18);
+  cloud(ctx, 22 + Math.sin(phase) * 2, 27, morning ? '#f9f4e3' : '#d7e1e2');
+  const distant = morning ? ['#adcbd0','#c0d8d5','#9fbfc5'] : ['#a8b7c3','#91a7b5','#b4c3c6'];
+  for (let i=0;i<20;i++) { const x=i*17-4, h=32+(i*19)%37; rect(ctx,distant[i%3],x,122-h,15,h); }
+  const facades = morning ? ['#839e9d','#c3a89a','#91aab3','#a6aaa2','#c0a497'] : ['#647a90','#928b9a','#718e9b','#a59092','#68798d'];
+  for (let i=0;i<11;i++) {
+    const x=i*30-5, h=50+(i*23)%40, top=133-h;
+    rect(ctx,facades[i%facades.length],x,top,27,h);
+    rect(ctx,morning?'#e7d0ac':'#c7aca0',x+2,top+3,23,2);
+    for (let y=top+10;y<116;y+=11) for(let k=0;k<2;k++) rect(ctx, morning?'#dce9e0':(i+k)%3?'#f3d9a0':'#b9d4db',x+5+k*11,y,5,6);
+    rect(ctx,i%2?'#eacfa4':'#c2d8d2',x+2,119,23,5); rect(ctx,'#536f78',x+5,125,17,8);
+  }
+  // Sidewalks and two roads meet in a simple downtown intersection.
+  rect(ctx,'#d9d3c4',0,133,320,7);
+  rect(ctx,'#75878c',0,140,320,40);
+  polygon(ctx,'#6b7d83',[[130,133],[190,133],[217,180],[103,180]]);
+  rect(ctx,'#eee5ca',0,140,320,2);
+  for(let i=0;i<6;i++) { rect(ctx,'#f8f2de',6+i*9,151,5,13); rect(ctx,'#f8f2de',264+i*9,151,5,13); }
+  for(let i=0;i<4;i++){ const y=136+i*10, width=3+i; rect(ctx,'#f8e6a8',158-width/2,y,width,5+i); }
+  for(let i=0;i<4;i++){rect(ctx,'#f2e9d3',72+i*12,169,6,3);rect(ctx,'#f2e9d3',210+i*12,169,6,3);}
+  // Slow, looping cross traffic behind the foreground characters.
+  const travel = (phase / (2 * Math.PI) * 360) % 360;
+  const carX = (travel + 90) % 360 - 20;
+  rect(ctx,'#e69b80',carX,135,13,5);rect(ctx,'#bde0dc',carX+3,133,6,3);rect(ctx,'#455c62',carX+2,139,3,2);rect(ctx,'#455c62',carX+9,139,3,2);
+  const avenueY = 138 + Math.round((0.5 + 0.5 * Math.sin(phase)) * 30);
+  rect(ctx,'#7eafb6',151,avenueY,8,7);rect(ctx,'#d4ebdd',152,avenueY+1,6,2);rect(ctx,'#536e78',150,avenueY+5,2,2);rect(ctx,'#536e78',159,avenueY+5,2,2);
+}
 function background(ctx, type, phase) {
   const wave = Math.sin(phase);
   if(type==='wheat') {
@@ -203,26 +233,16 @@ function background(ctx, type, phase) {
     rect(ctx,'#efd5a2',32,125,256,4);polygon(ctx,'#a77b69',[[35,129],[285,129],[320,180],[0,180]]);
     for(let x=-80;x<400;x+=50)polygon(ctx,'#c99d81',[[160,129],[x,180],[x+2,180]]);for(let y=144;y<180;y+=12)rect(ctx,'#bd927c',0,y,320,1);
   } else if(type==='boxing') {
-    rect(ctx,'#c9dddc',0,0,320,180);rect(ctx,'#a6c4c6',0,86,320,44);
-    for(let i=0;i<12;i++){const x=i*29;rect(ctx,i%2?'#8aa9a8':'#9db8b2',x,86+(i%3)*3,18,5);rect(ctx,i%2?'#d8c6a9':'#e5d7bd',x+6,80+(i%3)*3+Math.round(Math.sin(phase+i)*0.5),4,4);}
-    polygon(ctx,'#8baebb',[[43,101],[277,101],[310,165],[10,165]]);polygon(ctx,'#b4d2d1',[[51,107],[269,107],[294,155],[26,155]]);
-    for(let x=50;x<300;x+=55)polygon(ctx,'#9cc1c6',[[160,108],[x,155],[x+1,155]]);
-    rect(ctx,'#e5e4d7',25,91,270,3);rect(ctx,'#de8178',25,105,270,3);rect(ctx,'#e5e4d7',25,119,270,3);
-    rect(ctx,'#d26e68',22,83,7,76);rect(ctx,'#70a6b0',291,83,7,76);rect(ctx,'#f6e5c7',19,80,13,7);rect(ctx,'#f6e5c7',288,80,13,7);
-    rect(ctx,'#7c9fa6',0,166,320,14);
-  } else if(type==='city-morning') {
-    rect(ctx,'#b8dfe4',0,0,320,180);rect(ctx,'#f9dfa5',243,20,20,20);cloud(ctx,34+wave*2,35,'#f8f3dd');
-    const far=['#b5ced0','#a4c4c6','#c8d9d3'];
-    for(let i=0;i<16;i++){const x=i*22-3,h=30+(i*19)%28;rect(ctx,far[i%3],x,125-h,20,h);rect(ctx,'#d7e6db',x+4,130-h,4,4);}
-    const front=['#809d9f','#a8aba5','#8799a6','#c19f90','#88a9a0'];
-    for(let i=0;i<10;i++){const x=i*34-3,h=45+(i*23)%40;rect(ctx,front[i%5],x,145-h,30,h);rect(ctx,'#dfc4a4',x+2,142-h,26,3);for(let y=152-h;y<136;y+=10)for(let k=0;k<2;k++)rect(ctx,'#e1e9d8',x+5+k*12,y,5,5);}
-    rect(ctx,'#9babb0',0,145,320,35);rect(ctx,'#eadfc5',0,151,320,3);for(let i=0;i<7;i++)rect(ctx,'#f8edcf',i*50,168,25,2);
-  } else if(type==='city') {
-    rect(ctx,'#9fb5cf',0,0,320,180);rect(ctx,'#f7d8a0',246,20,20,20);cloud(ctx,31+wave*2,30,'#d9dfe0');
-    for(let i=0;i<16;i++){const x=i*22-3,h=24+(i*19)%29;rect(ctx,'#a8b7c3',x,122-h,20,h);}
-    const colors=['#667c94','#8b8da2','#718e9b','#a59092','#61758b'];
-    for(let i=0;i<11;i++){let x=i*31-4,h=42+(i*31)%49;rect(ctx,colors[i%5],x,140-h,27,h);rect(ctx,'#d5a1a0',x+3,136-h,21,3);for(let y=148-h;y<132;y+=10)for(let k=0;k<2;k++)rect(ctx,(i+k)%3?'#f6d990':'#c3d5d3',x+5+k*10,y,4,5);}
-    rect(ctx,'#707a84',0,140,320,40);rect(ctx,'#e0cfa6',0,148,320,3);for(let i=0;i<8;i++)rect(ctx,'#e8dbc4',i*44,166,22,2);
+    rect(ctx,'#c9dddc',0,0,320,180);rect(ctx,'#a6c4c6',0,68,320,38);
+    for(let i=0;i<12;i++){const x=i*29;rect(ctx,i%2?'#8aa9a8':'#9db8b2',x,75+(i%3)*3,18,5);rect(ctx,i%2?'#d8c6a9':'#e5d7bd',x+6,69+(i%3)*3+Math.round(Math.sin(phase+i)*0.5),4,4);}
+    // Straight edges make the ring a rectangle from the audience's view.
+    rect(ctx,'#7f9fa8',27,105,266,57);rect(ctx,'#b4d2d1',33,108,254,48);
+    rect(ctx,'#9cc1c6',33,128,254,1);rect(ctx,'#9cc1c6',33,143,254,1);
+    rect(ctx,'#e5e4d7',25,78,270,3);rect(ctx,'#de8178',25,90,270,3);rect(ctx,'#e5e4d7',25,102,270,3);
+    rect(ctx,'#d26e68',22,72,7,90);rect(ctx,'#70a6b0',291,72,7,90);rect(ctx,'#f6e5c7',19,69,13,7);rect(ctx,'#f6e5c7',288,69,13,7);
+    rect(ctx,'#698d95',27,158,266,8);rect(ctx,'#7c9fa6',0,166,320,14);
+  } else if(type==='city-morning' || type==='city') {
+    cityscape(ctx,type==='city-morning',phase);
   } else if(type==='space') {
     rect(ctx,'#172a49',0,0,320,180);rect(ctx,'#203c60',0,120,320,60);
     for(let i=0;i<65;i++){const x=(i*83+11)%320,y=8+(i*53)%118;const bright=Math.sin(phase+i*1.7)>0.25;rect(ctx,bright?'#f8eaca':'#839db5',x,y,i%9===0?2:1,i%9===0?2:1);}
