@@ -19,6 +19,7 @@ export const CHARACTERS = [
   { id: 'elder-woman', label: 'Grandma', emoji: '👵' }, { id: 'elder-man', label: 'Grandpa', emoji: '👴' },
   { id: 'astronaut', label: 'Astronaut', emoji: '🧑‍🚀' }, { id: 'businessman', label: 'Businessman', emoji: '👨‍💼' },
   { id: 'buzz', label: 'Buzz Lightyear', emoji: '🚀' },
+  { id: 'gundam', label: 'Gundam', emoji: '🤖' },
 ];
 export const VEHICLES = [
   { id: 'baby-trolley', label: 'Baby trolley', emoji: '👶' },
@@ -177,12 +178,27 @@ const scooter = ['....................', '..............D.....', '..............
 const ship = ['......................', '........WWWW..........', '........WBBWWW........', '....WWWWWWWWWWW.......', '....WBBWWBBWWBW.......', '....WWWWWWWWWWW.......', '.RRRRRRRRRRRRRRRRRRR..', '..RRRRRRRRRRRRRRRRR...', '...RRRRRRRRRRRRRRR....', '....SSSSSSSSSSSSS.....', '......................'];
 const boat = ['....................', '.........D..........', '.........DWW........', '.........DWWW.......', '.........DWWWW......', '.........DWWWWW.....', '.........DWWWWWW....', '..RRRRRRRRRRRRRRRR..', '...RRRRRRRRRRRRRR...', '....RRRRRRRRRRRR....', '....................'];
 const combine = ['..........................', '.........GGGGGGGG.........', '........GGWWWWWGG.........', '........GGWWWWWGG.........', '...GGGGGGGGGGGGGGGG.......', '..GGGGGGGGGGGGGGGGGG......', '..GGGGGGGGGGGGGGGGGGYYYYY.', '..GGGGGGGGGGGGGGGGGGYYYYY.', '...KKKK.........KKK.......', '..KKHHKK.......KKHKK......', '..KKHHKK.......KKHKK......', '...KKKK.........KKK.......', '..........................'];
+// A taller monster silhouette with a long tail, distinct dorsal plates and snout.
 const godzilla = [
-  '.....PP...GGGGGG.......','....PPP..GGGGGGGGG.....','...PPPP.GGGGWGGGGGG....',
-  '..PPPPPGGGGGGGGGGGGG...', '..PPPPGGGGGGGGGGGMM....', '.PPPPGGGGGGGGGGGGG.....',
-  'PPPPGGGGGGGGGGGGG......','..PGGGGGGGGGGGGGGG.....','..GGGGGGGGGGGGGGGGG....',
-  '..GGGGGGGGGGGGGGGGGG...','..GGGGGGGGGGGGGGGGGGG..','...GGGGGGGGGGGGGGGGGG..',
-  '....GGGGGGGGGGGGGGG....','....GGGG....GGGG.......','...KKKKK....KKKKK......','.......................',
+  '...............GGGGG....', '..............GGGGGGG...', '.............GGGWGGKGG..',
+  '..........P..GGGGGGGGGG.', '.........PPPPGGGGGGGGGGG', '..........PPPGGGGGGMMMM.',
+  '.........PPPGGGGGGGG....', '........PPPPGGGGGGG.....', '.......PPPPGGGGGGGG.....',
+  '........PPPGGGGGGGGG....', '......PPPPGGGGGGGGGGG...', '.....PPPPPGGGGGGGGGGGG..',
+  '......PPPPGGGGGGGG..GGG.', '....PPPPPGGGGGGGG...GGG.', '.....PPPPGGGGGGGG...KK..',
+  '...PPPPPGGGGGGGGG.......', '..PPPPPGGGGGGGGGG.......', '...PPGGGGGGGGGGGG.......',
+  'GGGGGGGGGGGGGGGGG.......', '.GGGGGGGGGGGGGGGG.......', '..GGGGGGGGGGGGGG........',
+  '.......GGGG.GGGG........', '.......GGGG.GGGG........', '......KKKKK.KKKKK.......',
+];
+// A friendly, colorful giant robot with a V-shaped crest and armored shoulders.
+const gundam = [
+  '..Y..............Y..', '...YY..........YY...', '....YY...RR...YY....',
+  '.....YYWWWWWWYY.....', '......WWWWWWWW......', '.....WWKKKKKKWW.....',
+  '.....WWKGGGGKWW.....', '.....WWWWRRWWWW.....', '......WWWWWWWW......',
+  '..WWWWBBBBBBBBWWWW..', '.WWWWBBYYBBYYBBWWWW.', '.WWWWBBBBRRBBBBWWWW.',
+  '..WWWBBBBBBBBBBWWW..', '..WW.BBBBBBBBBB.WW..', '..WW..WWWWWWWW..WW..',
+  '..KK..WWWRRWWW..KK..', '......WWWKKWWW......', '......WWW..WWW......',
+  '.....WWWW..WWWW.....', '.....WWWW..WWWW.....', '.....WWWW..WWWW.....',
+  '.....KKKK..KKKK.....', '....RRRRR..RRRRR....', '....................',
 ];
 const kong = [
   '.....HHHHHHHH.....','....HHHHHHHHHH....','...HHHHSSSSHHHH...', '..HHHHSSSSSSHHHH..',
@@ -197,7 +213,7 @@ const sunflower = ['.....YYYY.......', '...YYDDDDYY.....', '..YYDDDDDDYY....', '
 const cactus = ['......GGGG......', '.....GGGGGG.....', '.....GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GGGGGGGGGGGGG.', '...GGGGGGGGGGG..', '.....GGGGGG.....', '.....GGGGGG.....', '.....GGGGGG.....', '......DDDD......', '.....DDDDDD.....'];
 const lifesaver = ['................', '....WWRRWW......', '..WWWWRRWWWW....', '.RRRR....RRRR...', '.RRRR....RRRR...', '..WWWWRRWWWW....', '....WWRRWW......', '................'];
 const trafficLight = ['....KKKKKK......', '....KRRRRK......', '....KRRRRK......', '....KYYYYK......', '....KYYYYK......', '....KGGGGK......', '....KGGGGK......', '....KKKKKK......', '......KK........', '......KK........', '......KK........', '.....KKKK.......'];
-const SPRITES = { 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
+const SPRITES = { 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
 export function spriteSize(type) {
   const rows = SPRITES[type] ?? person;
   return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
@@ -217,6 +233,7 @@ const PALETTES = {
   girl: { H:'#57364a', S:'#f2c5a5', E:'#252c38', M:'#c46f74', O:'#d95c73', P:'#344b73', D:'#302e49' },
   businessman: { H:'#473630', S:'#dcae8c', E:'#252c38', M:'#a96a5e', O:'#394e70', P:'#303f5b', D:'#252f40', W:'#f5efe5', R:'#de766a', X:'#aa805a' },
   astronaut: { W:'#f2f4e9', B:'#91d9e8', S:'#e8bb98', E:'#293e48', R:'#e98672', G:'#8ac8a9', K:'#4c6170' },
+  gundam: { W:'#f2f3e8', B:'#638fbe', R:'#de7770', Y:'#d6ac48', K:'#465668', G:'#a3d8d4' },
   buzz: { P:'#7661a8', S:'#efc3a5', E:'#2a3448', M:'#b96d71', W:'#f6f7ed', G:'#8cbd64', K:'#48527b' },
   boy: { H:'#51372f', S:'#e9bb96', E:'#252c38', M:'#b76e67', O:'#3b89a0', P:'#3b5679', D:'#303449' },
   'elder-woman': { H:'#d9d4c9', S:'#edc4a4', E:'#3d4349', M:'#b06f76', O:'#8b75a5', P:'#555c7a', D:'#323649' },
@@ -236,7 +253,7 @@ const PALETTES = {
   ship: { W:'#f1eee1', B:'#84bac9', R:'#dc7470', S:'#657b91' },
   boat: { D:'#806c60', W:'#f9f0d7', R:'#be8066' },
   combine: { G:'#83a65c', W:'#b8dfe0', Y:'#f1c96e', K:'#414c4a', H:'#ded7ba' },
-  godzilla: { G:'#688b76', P:'#a3bfaa', W:'#f8f0db', M:'#dd8b80', K:'#3d544b' },
+  godzilla: { G:'#688b76', P:'#c7e4c6', W:'#f8f0db', M:'#dd8b80', K:'#3d544b' },
   kong: { H:'#876c5d', S:'#d0ae91', E:'#3d3635', M:'#a56f69', K:'#57443d' },
   tree: { G:'#78a574', L:'#a7c986', D:'#987453' },
   flower: { P:'#f4b4ac', Y:'#f7d176', G:'#77a86d' },
@@ -505,6 +522,13 @@ function sprite(ctx, item, phase, selected) {
   const pal=PALETTES[item.type]; const scale=2; const { width, height: h } = spriteSize(item.type);
   const x=Math.round(item.x-width/2), y=Math.round(item.y-h); const t=phase+item.seed;
   const bounce=isPlant || item.type === 'traffic-light' ? 0 : item.type === 'sheep' ? -Math.round(Math.max(0, Math.sin(t)) * 3) : Math.round(Math.sin(t * (isAnimal ? 2 : 1)) * 0.8);
+  if (item.type === 'godzilla') {
+    // Separate pointed dorsal plates sit behind the body, rather than a flat ridge.
+    for (let i=0;i<5;i++) {
+      const bx=x+22-i*4, by=y+8+i*5+bounce;
+      polygon(ctx,'#c7e4c6',[[bx,by],[bx-8,by-4],[bx-3,by+5],[bx+3,by+6]]);
+    }
+  }
   pixels.forEach((row,py)=>[...row].forEach((ch,px)=>{
     if (!pal[ch]) return;
     let dx=px*scale; let dy=py*scale+bounce;
@@ -515,6 +539,8 @@ function sprite(ctx, item, phase, selected) {
       const active = item.lightOn && (ch === ['R','Y','G'][Math.floor(((phase % (2 * Math.PI)) / (2 * Math.PI)) * 3) % 3]);
       rect(ctx, active ? pal[ch] : '#384442', x+dx,y+dy,scale,scale); return;
     }
+    if (item.type === 'gundam' && py >= 10 && py <= 14 && px >= 16) dy -= Math.round((1 + Math.sin(t)) * 1.5);
+    if (item.type === 'godzilla' && py >= 16 && px < 7) dy += Math.round(Math.sin(t) * 1.5);
     if (['astronaut','buzz','businessman'].includes(item.type) && py >= 8 && py <= 11 && px >= pixels[py].length - 4) dy -= Math.round((1 + Math.sin(t)) * 1.5);
     if (item.type === 'kong' && py >= 8 && py <= 11 && px <= 3) dy -= Math.round((1 + Math.sin(t)) * 2);
     if (item.type === 'bird' && ch === 'L') dy += Math.round(Math.sin(t * 2) * 2);
@@ -579,6 +605,9 @@ function sprite(ctx, item, phase, selected) {
     rect(ctx,'#d7f0ec',x+9,y+7+bounce,5,2); // visor glint
     rect(ctx,'#e98672',x+14,y+20+bounce,2,2);
   }
+  if (item.type === 'gundam') {
+    rect(ctx,'#e7f2d5',x+16,y+12+bounce,8,2); // gentle visor highlight
+  }
   if (item.type === 'buzz') {
     rect(ctx,'#8cbd64',x+2,y+12+bounce,3,6);rect(ctx,'#8cbd64',x+width-5,y+12+bounce,3,6);
   }
@@ -610,18 +639,13 @@ function sprite(ctx, item, phase, selected) {
   }
   if (item.type === 'grass') rect(ctx,'#a8cd83',x+12+Math.round(Math.sin(t)),y+5,2,4);
   if (item.type === 'cactus') { rect(ctx,'#d6e5ad',x+13,y+6,1,3);rect(ctx,'#d6e5ad',x+18,y+13,1,3); }
-  if (item.type === 'godzilla') {
-    // High-contrast dorsal plates help distinguish the monster from a dinosaur.
-    for (let i=0;i<4;i++) { const px=x+2+i*4, py=y+10-i*2+bounce; polygon(ctx,'#c7e4c6',[[px,py+5],[px+2,py],[px+5,py+5]]); }
-    rect(ctx,'#273b36',x+width-12,y+5+bounce,2,2);
-    rect(ctx, '#a3bfaa', x+width-9,y+6+bounce,3,2);
-    if (Math.sin(t) > 0.62) {
-      const flicker = Math.sin(t*5)>0 ? 2 : 0;
-      rect(ctx,'#ec8a5e',x+width-4,y+8+bounce,12,7);
-      rect(ctx,'#ec8a5e',x+width+7,y+6+bounce,8+flicker,8);
-      rect(ctx,'#f6c873',x+width-3,y+10+bounce,16+flicker,3);
-      rect(ctx,'#f6c873',x+width+15+flicker,y+7+bounce,3,3);
-    }
+  if (item.type === 'godzilla' && Math.sin(t) > 0.62) {
+    // A soft, looping burst of fire comes from the snout.
+    const flicker = Math.sin(t*5)>0 ? 2 : 0;
+    rect(ctx,'#ec8a5e',x+width-3,y+9+bounce,12,7);
+    rect(ctx,'#ec8a5e',x+width+8,y+7+bounce,8+flicker,8);
+    rect(ctx,'#f6c873',x+width-2,y+11+bounce,16+flicker,3);
+    rect(ctx,'#f6c873',x+width+16+flicker,y+8+bounce,3,3);
   }
   if (item.type === 'kong' && Math.sin(t)>0.25) rect(ctx, '#d0ae91', x+2,y+14+bounce,3,3);
   if (item.type === 'turtle') {
@@ -648,6 +672,7 @@ const THOUGHTS = {
   astronaut: ['Stars are amazing!', 'Ready to explore!', 'One giant hop!'],
   businessman: ['Time for a break!', 'Nice day for a walk!', 'Where\'s my lunch?'],
   buzz: ['Ready for adventure!', 'To the stars!', 'Mission: have fun!'],
+  gundam: ['Ready to explore!', 'Hello, friend!', 'Time to fly!'],
   dog: ['Woof woof!', 'Woof!', 'Arf arf!'],
   cat: ['Meow meow!', 'Meow!', 'Purr purr!'],
   sheep: ['Baa baa!', 'Baa!'],

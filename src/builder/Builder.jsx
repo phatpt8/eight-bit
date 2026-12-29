@@ -64,7 +64,8 @@ export default function Builder() {
       const bias = flying && candidate.y <= 95 ? 8 : 0;
       return clearance + bias > best.score ? { ...candidate, score: clearance + bias } : best;
     }, { x: 160, y: 145, score: -1 });
-    setCharacters((previous) => [...previous, { id, type, x: start.x, y: start.y, seed: id, ...(type === 'traffic-light' ? { lightOn: true } : {}) }]);
+    const startX = type === 'godzilla' ? Math.min(start.x, WIDTH - spriteSize(type).width / 2 - 28) : start.x;
+    setCharacters((previous) => [...previous, { id, type, x: startX, y: start.y, seed: id, ...(type === 'traffic-light' ? { lightOn: true } : {}) }]);
     setSelectedId(id); setStatus(`${labelFor(type)} added. Drag or use the move buttons to place them.`);
   };
   const move = (id, x, y) => setCharacters((previous) => previous.map((item) => {
