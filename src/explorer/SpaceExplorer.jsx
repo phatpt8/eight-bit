@@ -5,6 +5,7 @@ import foundationTokens from '../foundation.tokens.json';
 import '../App.css';
 import '../builder/builder.css';
 import './explorer.css';
+import { LanguageSelect, translate, useLocale } from '../i18n/locale';
 
 const PLANETS = [
   { name: 'Mercury', color: '#b8a69d', detail: '#817c80', size: 9, facts: ['Mercury is the closest planet to the Sun.', 'A year on Mercury lasts just 88 Earth days!', 'Mercury has lots of craters, like our Moon.'] },
@@ -73,7 +74,7 @@ function planetPosition(index, time) {
   return { x: CENTER.x + Math.cos(angle) * radius, y: CENTER.y + Math.sin(angle) * radius * 0.48 };
 }
 
-function PixelPlanet({ planet, position, selected, onVisit }) {
+function PixelPlanet({ planet, position, selected, onVisit, t }) {
   const r = planet.size;
   return <g transform={`translate(${position.x} ${position.y})`} onClick={onVisit} style={{ cursor: 'pointer' }}>
     {selected && <circle r={r + 9} fill="none" stroke="#b4f7e3" strokeWidth="2" strokeDasharray="3 4" />}
@@ -83,7 +84,7 @@ function PixelPlanet({ planet, position, selected, onVisit }) {
     <rect x="3" y={Math.max(3, r/2)} width={Math.max(4, r/2)} height="4" fill={planet.detail} opacity=".7" />
     {planet.name === 'Earth' && <rect x="-4" y="-12" width="8" height="8" fill={planet.detail} />}
     {planet.name === 'Jupiter' && <><rect x={-r+4} y="-14" width={r*2-8} height="5" fill={planet.detail} opacity=".65" /><rect x={-r+4} y="12" width={r*2-8} height="4" fill={planet.detail} opacity=".65" /></>}
-    <text y={-r-7} textAnchor="middle" fill="#eef9f4" stroke="#102139" strokeWidth="3" paintOrder="stroke" fontSize="10" fontWeight="700">{planet.name}</text>
+    <text y={-r-7} textAnchor="middle" fill="#eef9f4" stroke="#102139" strokeWidth="3" paintOrder="stroke" fontSize="10" fontWeight="700">{t(planet.name)}</text>
     <circle r={Math.max(r+10, 22)} fill="transparent" />
   </g>;
 }
@@ -100,7 +101,7 @@ function Astronaut({ position }) {
     <rect x="-8" y="16" width="6" height="6" fill="#a8d1d2" /><rect x="2" y="16" width="6" height="6" fill="#a8d1d2" />
   </g>;
 }
-function SpaceQuiz() {
+function SpaceQuiz({ t }) {
   const [started, setStarted] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -113,19 +114,21 @@ function SpaceQuiz() {
     if (questionIndex === questions.length - 1) setFinished(true);
     else { setQuestionIndex(questionIndex + 1); setAnswer(null); }
   };
-  return <section className="space-quiz" aria-label="Space explorer quiz">
-    {!started ? <><div className="quiz-kicker">✦ BONUS MISSION UNLOCKED</div><h3>Ready for a space quiz?</h3><p>You visited every planet! Try eight surprise questions, one for each planet. There’s no timer, and you can always try again.</p><button type="button" className="quiz-primary" onClick={restart}>Start the quiz <span aria-hidden="true">→</span></button></> : finished ? <div className="quiz-celebration" role="status">
+  return <section className="space-quiz" aria-label={t("Space explorer quiz")}>
+    {!started ? <><div className="quiz-kicker">✦ {t('BONUS MISSION UNLOCKED')}</div><h3>{t("Ready for a space quiz?")}</h3><p>{t("You visited every planet! Try eight surprise questions, one for each planet. There’s no timer, and you can always try again.")}</p><button type="button" className="quiz-primary" onClick={restart}>{t("Start the quiz")}<span aria-hidden="true">→</span></button></> : finished ? <div className="quiz-celebration" role="status">
       <div className="quiz-stars" aria-hidden="true"><span>✦</span><span>★</span><span>✦</span><span>★</span><span>✦</span></div>
-      <div className="quiz-badge" aria-hidden="true">★</div><div className="quiz-kicker">MISSION COMPLETE</div><h3>You're a space superstar!</h3><p>You explored the planets and finished the quiz. Stellar work, explorer!</p><button type="button" className="quiz-primary" onClick={restart}>Play again <span aria-hidden="true">↻</span></button>
+      <div className="quiz-badge" aria-hidden="true">★</div><div className="quiz-kicker">{t("MISSION COMPLETE")}</div><h3>{t("You're a space superstar!")}</h3><p>{t("You explored the planets and finished the quiz. Stellar work, explorer!")}</p><button type="button" className="quiz-primary" onClick={restart}>{t("Play again")}<span aria-hidden="true">↻</span></button>
     </div> : <>
-      <div className="quiz-kicker">✦ SPACE QUIZ · {questionIndex + 1} / {questions.length}</div><h3>{question.question}</h3>
-      <div className="quiz-choices" role="group" aria-label="Choose an answer">{question.choices.map((choice) => <button type="button" key={choice} disabled={correct} className={answer === choice ? (correct ? 'correct' : 'try-again') : ''} onClick={() => setAnswer(choice)}>{choice}</button>)}</div>
-      <div className="quiz-feedback" aria-live="polite">{answer && (correct ? `✨ You got it! ${question.fact}` : 'Not quite — give it another try!')}</div>
-      {correct && <button type="button" className="quiz-primary" onClick={next}>{questionIndex === questions.length - 1 ? 'Finish mission' : 'Next question'} <span aria-hidden="true">→</span></button>}
+      <div className="quiz-kicker">✦ {t('SPACE QUIZ')} · {questionIndex + 1} / {questions.length}</div><h3>{t(question.question)}</h3>
+      <div className="quiz-choices" role="group" aria-label={t("Choose an answer")}>{question.choices.map((choice) => <button type="button" key={choice} disabled={correct} className={answer === choice ? (correct ? 'correct' : 'try-again') : ''} onClick={() => setAnswer(choice)}>{t(choice)}</button>)}</div>
+      <div className="quiz-feedback" aria-live="polite">{answer && (correct ? `✨ ${t('You got it!')} ${t(question.fact)}` : t('Not quite — give it another try!'))}</div>
+      {correct && <button type="button" className="quiz-primary" onClick={next}>{questionIndex === questions.length - 1 ? t('Finish mission') : t('Next question')} <span aria-hidden="true">→</span></button>}
     </>}
   </section>;
 }
 export default function SpaceExplorer() {
+  const { locale, t } = useLocale();
+  useEffect(() => { document.title = `${translate(locale, 'Space explorer')} | Eight Bit Wallpaper Lab`; }, [locale]);
   const [current, setCurrent] = useState(-1);
   const [visited, setVisited] = useState([]);
   const [factIndex, setFactIndex] = useState(0);
@@ -143,26 +146,26 @@ export default function SpaceExplorer() {
   const reset = () => { setCurrent(-1); setVisited([]); setFactIndex(0); };
   const complete = visited.length === PLANETS.length;
   return <FoundationProvider as="main" className="app-shell explorer-shell" tokens={foundationTokens}>
-    <header className="topbar"><Link className="brand" to="/" aria-label="Eight Bit home"><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label="Explore Eight Bit"><Link to="/">Photo editor</Link><Link to="/create/">World builder</Link><Link to="/explore/" aria-current="page">Space explorer</Link></nav></header>
+    <header className="topbar"><Link className="brand" to="/" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label={t("Explore Eight Bit")}><Link to="/">{t("Photo editor")}</Link><Link to="/create/">{t("World builder")}</Link><Link to="/explore/" aria-current="page">{t("Space explorer")}</Link></nav><LanguageSelect /></header>
     <section className="explorer-layout">
-      <div className="explorer-main"><div className="explorer-kicker"><span>✦ MISSION 01</span><span>OUR SOLAR SYSTEM</span></div><h1>Ready, space explorer<span>?</span></h1><p className="explorer-intro">Guide your astronaut to eight amazing planets. Tap a planet or use the buttons to take off!</p>
-        <div className={`space-map ${motion ? 'is-moving' : ''}`}><div className="map-head"><span><i /> LIVE SOLAR SYSTEM</span><button type="button" className="motion-toggle" onClick={() => setMotion(!motion)} aria-pressed={motion}>{motion ? 'Ⅱ Pause motion' : '▶ Play motion'}</button></div><svg viewBox="0 0 920 470" role="img" aria-label="A pixel art solar system. Eight planets orbit the Sun; use the planet buttons to guide the astronaut. Sizes, distances and speeds are not to scale.">
+      <div className="explorer-main"><div className="explorer-kicker"><span>✦ {t('MISSION 01')}</span><span>{t("OUR SOLAR SYSTEM")}</span></div><h1>{t("Ready, space explorer")}<span>?</span></h1><p className="explorer-intro">{t("Guide your astronaut to eight amazing planets. Tap a planet or use the buttons to take off!")}</p>
+        <div className={`space-map ${motion ? 'is-moving' : ''}`}><div className="map-head"><span><i />{t("LIVE SOLAR SYSTEM")}</span><button type="button" className="motion-toggle" onClick={() => setMotion(!motion)} aria-pressed={motion}>{motion ? `Ⅱ ${t('Pause motion')}` : `▶ ${t('Play motion')}`}</button></div><svg viewBox="0 0 920 470" role="img" aria-label={t('A pixel art solar system. Eight planets orbit the Sun; use the planet buttons to guide the astronaut. Sizes, distances and speeds are not to scale.')}>
           <rect width="920" height="470" fill="#101f37" />
           {Array.from({ length: 95 }, (_, i) => <rect className={i%9===0?'star-twinkle':''} key={i} x={(i*137+23)%915} y={(i*83+21)%465} width={i%7===0?3:2} height={i%7===0?3:2} fill={i%3===0?'#ead9aa':'#90b5c5'} style={{ animationDelay: `${(i%5)*0.7}s` }} />)}
           <g className="space-comet"><path d="M 61 85 L 105 67 L 80 91 Z" fill="#80bfd0" opacity=".35" /><rect x="99" y="64" width="7" height="7" fill="#e3f7e5" /></g>
           {PLANETS.map((planet, index) => <ellipse key={planet.name} cx={CENTER.x} cy={CENTER.y} rx={52+index*46} ry={(52+index*46)*0.48} fill="none" stroke="#8eb2bc" strokeWidth="1" opacity=".38" strokeDasharray="3 6" />)}
           <g transform={`translate(${CENTER.x} ${CENTER.y})`}><circle r="35" fill="#eaa95b" opacity=".17" /><path d="M -22 -16 H -16 V -22 H 16 V -16 H 22 V 16 H 16 V 22 H -16 V 16 H -22 Z" fill="#f3bb64" /><rect x="-14" y="-14" width="28" height="28" fill="#fbe3a1" /><rect x="-10" y="-10" width="9" height="5" fill="#fff0c1" /></g>
-          {PLANETS.map((planet, index) => <PixelPlanet key={planet.name} planet={planet} position={positions[index]} selected={current===index} onVisit={() => visit(index)} />)}
+          {PLANETS.map((planet, index) => <PixelPlanet key={planet.name} planet={planet} t={t} position={positions[index]} selected={current===index} onVisit={() => visit(index)} />)}
           <Astronaut position={astronaut} />
-        </svg><div className="map-caption">✦ ORBITS, SIZES, DISTANCES &amp; SPEEDS ARE SIMPLIFIED</div></div>
-        <div className="planet-picker" aria-label="Choose a planet">{PLANETS.map((planet, index) => <button key={planet.name} type="button" className={current === index ? 'active' : ''} aria-pressed={current === index} onClick={() => visit(index)}><span aria-hidden="true">{visited.includes(index) ? '✦' : String(index + 1).padStart(2, '0')}</span>{planet.name}</button>)}</div>
+        </svg><div className="map-caption">✦ {t('ORBITS, SIZES, DISTANCES & SPEEDS ARE SIMPLIFIED')}</div></div>
+        <div className="planet-picker" aria-label={t("Choose a planet")}>{PLANETS.map((planet, index) => <button key={planet.name} type="button" className={current === index ? 'active' : ''} aria-pressed={current === index} onClick={() => visit(index)}><span aria-hidden="true">{visited.includes(index) ? '✦' : String(index + 1).padStart(2, '0')}</span>{t(planet.name)}</button>)}</div>
       </div>
-      <aside className="mission-card" aria-label="Mission control"><div className="mission-tag">✦ MISSION CONTROL</div><h2>{complete ? 'Amazing exploring!' : 'Let’s explore!'}</h2><p>Visit every planet and collect a little space fact along the way.</p><div className="mission-progress"><strong>{visited.length} <span>/ 8 planets visited</span></strong><div className="progress-track" role="progressbar" aria-label="Planets visited" aria-valuemin={0} aria-valuemax={8} aria-valuenow={visited.length}><span style={{ width: `${visited.length / 8 * 100}%` }} /></div></div>
-        {complete && <SpaceQuiz />}
-        <div className="planet-fact" aria-live="polite"><span>{current < 0 ? 'YOUR MISSION' : `PLANET ${current + 1} OF 8`}</span><h3>{current < 0 ? 'Hello, astronaut!' : PLANETS[current].name}</h3><p>{current < 0 ? 'Our Sun has eight planets. Let’s visit them, starting with the closest one!' : PLANETS[current].facts[factIndex]}</p>{current >= 0 && <button className="more-facts" type="button" onClick={() => setFactIndex((factIndex + 1) % PLANETS[current].facts.length)}>Another fact <span aria-hidden="true">↻</span></button>}</div>
-        <button className="mission-next" type="button" onClick={() => visit(current < 0 || current === 7 ? 0 : current + 1)}>{current < 0 ? 'Start exploring' : current === 7 ? 'Back to Mercury' : `Next: ${PLANETS[current + 1].name}`} <span aria-hidden="true">→</span></button>
-        <button className="mission-reset" type="button" onClick={reset}>Start over</button><p className="mission-source">Facts checked with <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noreferrer">NASA Science ↗</a></p>
+      <aside className="mission-card" aria-label={t('Mission control')}><div className="mission-tag">✦ {t('MISSION CONTROL')}</div><h2>{t(complete ? 'Amazing exploring!' : 'Let’s explore!')}</h2><p>{t("Visit every planet and collect a little space fact along the way.")}</p><div className="mission-progress"><strong>{visited.length} <span>/ 8 {t('planets visited')}</span></strong><div className="progress-track" role="progressbar" aria-label={t("Planets visited")} aria-valuemin={0} aria-valuemax={8} aria-valuenow={visited.length}><span style={{ width: `${visited.length / 8 * 100}%` }} /></div></div>
+        {complete && <SpaceQuiz t={t} />}
+        <div className="planet-fact" aria-live="polite"><span>{current < 0 ? t('YOUR MISSION') : `${t('PLANET')} ${current + 1} ${t('OF')} 8`}</span><h3>{current < 0 ? t('Hello, astronaut!') : t(PLANETS[current].name)}</h3><p>{t(current < 0 ? 'Our Sun has eight planets. Let’s visit them, starting with the closest one!' : PLANETS[current].facts[factIndex])}</p>{current >= 0 && <button className="more-facts" type="button" onClick={() => setFactIndex((factIndex + 1) % PLANETS[current].facts.length)}>{t("Another fact")}<span aria-hidden="true">↻</span></button>}</div>
+        <button className="mission-next" type="button" onClick={() => visit(current < 0 || current === 7 ? 0 : current + 1)}>{current < 0 ? t('Start exploring') : current === 7 ? t('Back to Mercury') : `${t('Next:')} ${t(PLANETS[current + 1].name)}`} <span aria-hidden="true">→</span></button>
+        <button className="mission-reset" type="button" onClick={reset}>{t("Start over")}</button><p className="mission-source">{t("Facts checked with")} <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noreferrer">NASA Science ↗</a></p>
       </aside>
-    </section><footer><span>© 2026 EIGHTBIT LAB</span><span>KEEP LOOKING UP</span><span>✦ ✦ ✦</span></footer>
+    </section><footer><span>© 2026 EIGHTBIT LAB</span><span>{t("KEEP LOOKING UP")}</span><span>✦ ✦ ✦</span></footer>
   </FoundationProvider>;
 }

@@ -1,3 +1,4 @@
+import { translate } from '../i18n/locale';
 export const WIDTH = 320;
 export const HEIGHT = 180;
 export const LANDSCAPES = [
@@ -842,7 +843,24 @@ const BUBBLE_FONT = {
 };
 function drawBubbleText(ctx, text, x, y) {
   for (const [index, letter] of [...text].entries()) {
-    const glyph = BUBBLE_FONT[letter] ?? BUBBLE_FONT['?'];
+    const decomposed = letter.normalize('NFD');
+    const base = decomposed[0] === 'Đ' ? 'D' : decomposed[0];
+    const glyph = BUBBLE_FONT[base] ?? BUBBLE_FONT['?'];
+    const marks = decomposed.slice(1);
+    if (marks) {
+      // Draw diacritics separately above or below the seven-pixel letter.
+      const cx = x + index * 6;
+      if (marks.includes('\u0308')) { rect(ctx, '#29443e', cx+1, y-2, 1, 1); rect(ctx, '#29443e', cx+3, y-2, 1, 1); }
+      if (marks.includes('\u0302')) { rect(ctx, '#29443e', cx+2, y-3, 1, 1); rect(ctx, '#29443e', cx+1, y-2, 1, 1); rect(ctx, '#29443e', cx+3, y-2, 1, 1); }
+      if (marks.includes('\u0306')) { rect(ctx, '#29443e', cx+1, y-3, 1, 1); rect(ctx, '#29443e', cx+3, y-3, 1, 1); rect(ctx, '#29443e', cx+2, y-2, 1, 1); }
+      if (marks.includes('\u031b')) rect(ctx, '#29443e', cx+4, y-2, 1, 2);
+      if (marks.includes('\u0301')) rect(ctx, '#29443e', cx+3, y-3, 1, 1);
+      if (marks.includes('\u0300')) rect(ctx, '#29443e', cx+1, y-3, 1, 1);
+      if (marks.includes('\u0309')) { rect(ctx, '#29443e', cx+3, y-3, 1, 1); rect(ctx, '#29443e', cx+2, y-2, 1, 1); }
+      if (marks.includes('\u0303')) { rect(ctx, '#29443e', cx+1, y-3, 2, 1); rect(ctx, '#29443e', cx+3, y-2, 1, 1); }
+      if (marks.includes('\u0323')) rect(ctx, '#29443e', cx+2, y+7, 1, 1);
+    }
+    if (letter === 'Đ') rect(ctx, '#29443e', x + index * 6, y + 3, 3, 1);
     glyph.forEach((row, rowIndex) => [...row].forEach((pixel, column) => {
       if (pixel === '1') rect(ctx, '#29443e', x + index * 6 + column, y + rowIndex, 1, 1);
     }));
@@ -851,7 +869,7 @@ function drawBubbleText(ctx, text, x, y) {
 export function thoughtSpeakerCount(characters) {
   return characters.filter((item) => THOUGHTS[item.type]).length;
 }
-function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
+function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit, locale) {
   const speakers = characters.filter((item) => THOUGHTS[item.type]);
   if (!speakers.length) return;
   const turn = Math.floor(phase / Math.PI);
@@ -861,7 +879,8 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
   const item = speakers[(turn + thoughtSeed) % speakers.length];
   const phrases = THOUGHTS[item.type];
   const action = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
-  const text = (item.type === 'goku' ? phrases[action < 0.36 ? 0 : 1] : phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length]).toUpperCase();
+  const phrase = item.type === 'goku' ? phrases[action < 0.36 ? 0 : 1] : phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length];
+  const text = translate(locale, phrase).toUpperCase().replace(/’/g, "'").replace(/,/g, '.');
   ctx.save();
   const width = text.length * 6 + 13;
   const height = 19;
@@ -881,7 +900,7 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
   drawBubbleText(ctx, text, left + 7, top + 6);
   ctx.restore();
 }
-export function renderScene(ctx, landscape, characters, phase, selectedId = null, thoughts = false, thoughtSeed = 0, thoughtLimit = Infinity) {
+export function renderScene(ctx, landscape, characters, phase, selectedId = null, thoughts = false, thoughtSeed = 0, thoughtLimit = Infinity, locale = 'en') {
   ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.imageSmoothingEnabled=false;background(ctx,landscape,phase);
   const ships = characters.filter((item) => item.type === 'spaceship');
   const cows = characters.filter((item) => item.type === 'cow');
@@ -905,5 +924,5 @@ export function renderScene(ctx, landscape, characters, phase, selectedId = null
       rect(ctx,'#f6d880',x-wing,y-1,wing,2);rect(ctx,'#f6d880',x+2,y-1,wing,2);
     }
   });
-  if (thoughts) drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit);
+  if (thoughts) drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit, locale);
 }

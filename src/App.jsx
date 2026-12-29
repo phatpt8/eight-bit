@@ -7,6 +7,7 @@ import { FoundationProvider } from 'agentic-design/react';
 import foundationTokens from './foundation.tokens.json';
 import './App.css';
 import './builder/builder.css';
+import { LanguageSelect, translate, useLocale } from './i18n/locale';
 
 const ARTWORKS = [
   { src: '/nyan-cat.gif', title: 'Nyan Cat (still frame)', artist: 'Christopher Torres', date: '', url: 'https://www.nyan.cat/credits.php', copyright: '© Christopher Torres', config: { colorLevels: 10, effect: 4, intensity: 0.45 } },
@@ -167,6 +168,8 @@ function makeScene(canvas, image, settings) {
 }
 
 export default function App() {
+  const { locale, t } = useLocale();
+  useEffect(() => { document.title = `${translate(locale, 'Photo editor')} | Eight Bit Wallpaper Lab`; }, [locale]);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
   const sceneRef = useRef(null);
@@ -266,9 +269,9 @@ export default function App() {
     try {
       if (document.fullscreenElement === previewRef.current) await document.exitFullscreen();
       else if (previewRef.current?.requestFullscreen) await previewRef.current.requestFullscreen();
-      else setMessage('Fullscreen is not supported in this browser.');
+      else setMessage(t('Fullscreen is not supported in this browser.'));
     } catch {
-      setMessage('Could not open fullscreen. Please try again.');
+      setMessage(t('Could not open fullscreen. Please try again.'));
     }
   };
 
@@ -322,8 +325,8 @@ export default function App() {
 
   const onFile = (file) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setMessage('Choose an image file to continue.'); return; }
-    if (file.size > 20 * 1024 * 1024) { setMessage('That image is over 20 MB. Try a smaller file.'); return; }
+    if (!file.type.startsWith('image/')) { setMessage(t('Choose an image file to continue.')); return; }
+    if (file.size > 20 * 1024 * 1024) { setMessage(t('That image is over 20 MB. Try a smaller file.')); return; }
     const next = URL.createObjectURL(file);
     setImage((old) => { if (old.startsWith('blob:')) URL.revokeObjectURL(old); return next; });
     setFilename(file.name);
@@ -339,7 +342,7 @@ export default function App() {
   const downloadGif = async () => {
     const liveScene = sceneRef.current;
     if (!liveScene || exporting) return;
-    setExporting(true); setMessage('Rendering 100 frames…');
+    setExporting(true); setMessage(t('Rendering 100 frames…'));
     try {
       const width = 480; const height = 270; const frames = 100; const rgbaFrames = [];
       const tempCanvas = document.createElement('canvas');
@@ -360,7 +363,7 @@ export default function App() {
           rgba.set(pixels.subarray(row, row + width * 4), (height - y - 1) * width * 4);
         }
         rgbaFrames.push(rgba);
-        if (i === 0 || (i + 1) % 6 === 0 || i === frames - 1) setMessage(`Rendering ${i + 1} of ${frames} frames…`);
+        if (i === 0 || (i + 1) % 6 === 0 || i === frames - 1) setMessage(`${t('Rendering')} ${i + 1} ${t('of')} ${frames} ${t('frames…')}`);
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
       exportScene.texture.dispose(); exportScene.material.dispose(); exportScene.scene.children[0]?.geometry.dispose(); exportScene.renderer.dispose();
@@ -369,88 +372,88 @@ export default function App() {
       rgbaFrames.forEach((rgba, index) => gif.writeFrame(applyPalette(rgba, palette), width, height, { palette: index === 0 ? palette : undefined, delay: 100 / speed, repeat: 0 }));
       gif.finish();
       saveBlob(new Blob([gif.bytes()], { type: 'image/gif' }), 'eight-bit-wallpaper.gif');
-      setMessage('Your looping GIF is ready.');
+      setMessage(t('Your looping GIF is ready.'));
     } catch (error) {
-      setMessage(`GIF export failed: ${error.message}`);
+      setMessage(`${t('GIF export failed:')} ${error.message}`);
     } finally { setExporting(false); }
   };
 
   return (
     <FoundationProvider as="main" className="app-shell" tokens={foundationTokens}>
       <header className="topbar">
-        <a className="brand" href="#home" aria-label="Eight Bit home"><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></a>
-        <nav className="builder-nav" aria-label="Wallpaper tools"><Link to="/" aria-current="page">Photo editor</Link><Link to="/create/">World builder</Link><Link to="/explore/">Space explorer</Link></nav>
+        <a className="brand" href="#home" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></a>
+        <nav className="builder-nav" aria-label={t("Wallpaper tools")}><Link to="/" aria-current="page">{t("Photo editor")}</Link><Link to="/create/">{t("World builder")}</Link><Link to="/explore/">{t("Space explorer")}</Link></nav><LanguageSelect />
       </header>
       <section className={`workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
-        <section className="preview-area" aria-label="Wallpaper preview">
-          <div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><button onClick={() => { setPixelSize(preset.pixelSize ?? 4); setColorLevels(preset.colorLevels); setCropZoom(defaultZoom); setCropX(preset.cropX ?? 0.5); setCropY(preset.cropY ?? 0.5); setEffect(preferredEffect(preset.effect)); setIntensity(preset.intensity); setSpeed(1); }}><RotateCcw size={13} /> RESET</button>{!settingsOpen && <button className="settings-toggle" type="button" aria-expanded="false" aria-controls="wallpaper-settings" onClick={() => setSettingsOpen(true)}>SETTINGS <span aria-hidden="true">&gt;</span></button>}</div>
-          <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={previewRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} aria-label="Pixel art wallpaper preview; use the crop sliders to adjust the image" onPointerDown={startCropDrag} onPointerMove={moveCropDrag} onPointerUp={endCropDrag} onPointerCancel={endCropDrag} onLostPointerCapture={endCropDrag} /><div className="corner corner-tl" /><div className="corner corner-tr" /><div className="corner corner-bl" /><div className="corner corner-br" /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen'}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />} </button></div>
-          <div className="preview-foot"><span>YOUR PIXEL WORLD</span><span>480 × 270 GIF · {10 / speed} SEC LOOP</span></div>
-          <div className="preview-intro"><h1>Make it <em>pixel.</em></h1><p>Turn a photo into your own pixel world.</p></div>
+        <section className="preview-area" aria-label={t('Wallpaper preview')}>
+          <div className="preview-toolbar"><div><span className="live-dot" />{t("LIVE PREVIEW")}</div><button onClick={() => { setPixelSize(preset.pixelSize ?? 4); setColorLevels(preset.colorLevels); setCropZoom(defaultZoom); setCropX(preset.cropX ?? 0.5); setCropY(preset.cropY ?? 0.5); setEffect(preferredEffect(preset.effect)); setIntensity(preset.intensity); setSpeed(1); }}><RotateCcw size={13} />{t("RESET")}</button>{!settingsOpen && <button className="settings-toggle" type="button" aria-expanded="false" aria-controls="wallpaper-settings" onClick={() => setSettingsOpen(true)}>{t("SETTINGS")}<span aria-hidden="true">&gt;</span></button>}</div>
+          <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={previewRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} aria-label={t('Pixel art wallpaper preview; use the crop sliders to adjust the image')} onPointerDown={startCropDrag} onPointerMove={moveCropDrag} onPointerUp={endCropDrag} onPointerCancel={endCropDrag} onLostPointerCapture={endCropDrag} /><div className="corner corner-tl" /><div className="corner corner-tr" /><div className="corner corner-bl" /><div className="corner corner-br" /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={t(fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen')}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />} </button></div>
+          <div className="preview-foot"><span>{t("YOUR PIXEL WORLD")}</span><span>480 × 270 GIF · {10 / speed} {t("SEC LOOP")}</span></div>
+          <div className="preview-intro"><h1>{t("Make it")} <em>{t("pixel.")}</em></h1><p>{t("Turn a photo into your own pixel world.")}</p></div>
         </section>
         <div className="settings-panel">
-          {settingsOpen && <button className="panel-close" type="button" aria-controls="wallpaper-settings" aria-expanded="true" onClick={() => setSettingsOpen(false)}>&lt; Close</button>}
-          <aside id="wallpaper-settings" className="controls" aria-label="Wallpaper settings" inert={!settingsOpen}>
-          <label className="artwork-label" htmlFor="default-artwork">Choose a default image</label>
+          {settingsOpen && <button className="panel-close" type="button" aria-controls="wallpaper-settings" aria-expanded="true" onClick={() => setSettingsOpen(false)}>&lt; {t('Close')}</button>}
+          <aside id="wallpaper-settings" className="controls" aria-label={t('Wallpaper settings')} inert={!settingsOpen}>
+          <label className="artwork-label" htmlFor="default-artwork">{t("Choose a default image")}</label>
           <select className="artwork-select" id="default-artwork" value={artwork?.src ?? ''} onChange={(event) => selectArtwork(event.target.value)}>
-            {!artwork && <option value="">Your uploaded photo</option>}
-            {ARTWORKS.map((item) => <option key={item.src} value={item.src}>{item.title} — {item.artist}</option>)}
+            {!artwork && <option value="">{t("Your uploaded photo")}</option>}
+            {ARTWORKS.map((item) => <option key={item.src} value={item.src}>{t(item.title)} — {item.artist}</option>)}
           </select>
-          <div className="artwork-divider">OR</div>
-          <button className="upload-button" onClick={() => fileRef.current?.click()}><Upload size={16} /> Upload a photo</button>
+          <div className="artwork-divider">{t("OR")}</div>
+          <button className="upload-button" onClick={() => fileRef.current?.click()}><Upload size={16} />{t("Upload a photo")}</button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
-          <div className="file-label"><ImagePlus size={14} /> <span>{filename}</span></div>
-          {artwork && <p className="art-credit">Default artwork: {artwork.url ? <a href={artwork.url} target="_blank" rel="noreferrer">{artwork.title}</a> : artwork.title} by {artwork.artist}{artwork.date ? `, ${artwork.date}` : ''}. {artwork.copyright ?? (artwork.url ? 'Public domain.' : '')}</p>}
+          <div className="file-label"><ImagePlus size={14} /> <span>{artwork ? `${t(artwork.title)} — ${artwork.artist}${artwork.date ? `, ${artwork.date}` : ''}` : filename}</span></div>
+          {artwork && <p className="art-credit">{t("Default artwork:")} {artwork.url ? <a href={artwork.url} target="_blank" rel="noreferrer">{t(artwork.title)}</a> : t(artwork.title)} {t('by')} {artwork.artist}{artwork.date ? `, ${artwork.date}` : ''}. {artwork.copyright ?? (artwork.url ? t('Public domain.') : '')}</p>}
           <div className="rule" />
-          <div className="control-head"><span>01 / PIXEL SCALE</span><strong>{pixelSize}px</strong></div>
-          <input aria-label="Pixel scale" type="range" min="3" max="22" value={pixelSize} onChange={(event) => setPixelSize(Number(event.target.value))} />
-          <div className="range-labels"><span>FINE</span><span>CHUNKY</span></div>
-          <div className="control-head second"><span>02 / COLOR DEPTH</span><strong>{colorLevels} tones</strong></div>
-          <input aria-label="Color depth" type="range" min="3" max="12" value={colorLevels} onChange={(event) => setColorLevels(Number(event.target.value))} />
+          <div className="control-head"><span>01 / {t('PIXEL SCALE')}</span><strong>{pixelSize}px</strong></div>
+          <input aria-label={t("Pixel scale")} type="range" min="3" max="22" value={pixelSize} onChange={(event) => setPixelSize(Number(event.target.value))} />
+          <div className="range-labels"><span>{t("FINE")}</span><span>{t("CHUNKY")}</span></div>
+          <div className="control-head second"><span>02 / {t('COLOR DEPTH')}</span><strong>{colorLevels} {t('tones')}</strong></div>
+          <input aria-label={t("Color depth")} type="range" min="3" max="12" value={colorLevels} onChange={(event) => setColorLevels(Number(event.target.value))} />
           <div className="range-labels"><span>GAME BOY</span><span>ARCADE</span></div>
           <fieldset className="crop-controls">
-            <legend>03 / FRAME YOUR PHOTO</legend>
-            <label>Zoom <output>{cropZoom.toFixed(2)}×</output><input type="range" min={defaultZoom} max="3" step="0.01" value={cropZoom} onChange={(event) => setCropZoom(Number(event.target.value))} /></label>
-            <label>Move left / right <output>{Math.round(cropX * 100)}%</output><input type="range" min="0" max="1" step="0.01" disabled={!canMoveHorizontally} value={cropX} onChange={(event) => setCropX(Number(event.target.value))} /></label>
-            <label>Move up / down <output>{Math.round(cropY * 100)}%</output><input type="range" min="0" max="1" step="0.01" disabled={!canMoveVertically} value={cropY} onChange={(event) => setCropY(Number(event.target.value))} /></label>
-            <small>Drag the preview or use the sliders. Zoom in to move in every direction.</small>
-            <button type="button" className="crop-reset" onClick={() => { setCropZoom(defaultZoom); setCropX(0.5); setCropY(0.5); }}>Reset crop ({defaultZoom.toFixed(2)}×, 50%, 50%)</button>
+            <legend>03 / {t('FRAME YOUR PHOTO')}</legend>
+            <label>{t("Zoom")}<output>{cropZoom.toFixed(2)}×</output><input type="range" min={defaultZoom} max="3" step="0.01" value={cropZoom} onChange={(event) => setCropZoom(Number(event.target.value))} /></label>
+            <label>{t("Move left / right")}<output>{Math.round(cropX * 100)}%</output><input type="range" min="0" max="1" step="0.01" disabled={!canMoveHorizontally} value={cropX} onChange={(event) => setCropX(Number(event.target.value))} /></label>
+            <label>{t("Move up / down")}<output>{Math.round(cropY * 100)}%</output><input type="range" min="0" max="1" step="0.01" disabled={!canMoveVertically} value={cropY} onChange={(event) => setCropY(Number(event.target.value))} /></label>
+            <small>{t("Drag the preview or use the sliders. Zoom in to move in every direction.")}</small>
+            <button type="button" className="crop-reset" onClick={() => { setCropZoom(defaultZoom); setCropX(0.5); setCropY(0.5); }}>{t('Reset crop')} ({defaultZoom.toFixed(2)}×, 50%, 50%)</button>
           </fieldset>
           <fieldset className="effect-controls">
-            <legend>04 / MOTION</legend>
-            <label htmlFor="effect">Choose an effect</label>
+            <legend>04 / {t('MOTION')}</legend>
+            <label htmlFor="effect">{t("Choose an effect")}</label>
             <select id="effect" value={effect} onChange={(event) => setEffect(Number(event.target.value))}>
-              <option value={0}>Still image</option>
-              <option value={1}>Pixel shimmer</option>
-              <option value={2}>Brightness pulse</option>
-              <option value={3}>Sunbeam sweep</option>
-              <option value={4}>Floating stars</option>
-              <option value={5}>Matrix rain</option>
-              <option value={6}>Drifting clouds</option>
-              <option value={7}>Floating bubbles</option>
-              <option value={8}>Pixel hearts</option>
+              <option value={0}>{t("Still image")}</option>
+              <option value={1}>{t("Pixel shimmer")}</option>
+              <option value={2}>{t("Brightness pulse")}</option>
+              <option value={3}>{t("Sunbeam sweep")}</option>
+              <option value={4}>{t("Floating stars")}</option>
+              <option value={5}>{t("Matrix rain")}</option>
+              <option value={6}>{t("Drifting clouds")}</option>
+              <option value={7}>{t("Floating bubbles")}</option>
+              <option value={8}>{t("Pixel hearts")}</option>
             </select>
-            <label htmlFor="intensity">Intensity <output>{Math.round(intensity * 100)}%</output></label>
+            <label htmlFor="intensity">{t("Intensity")}<output>{Math.round(intensity * 100)}%</output></label>
             <input id="intensity" type="range" min="0" max="1" step="0.05" value={intensity} disabled={effect === 0} onChange={(event) => setIntensity(Number(event.target.value))} />
-            <label htmlFor="speed">Speed</label>
+            <label htmlFor="speed">{t("Speed")}</label>
             <select id="speed" value={speed} disabled={effect === 0} onChange={(event) => setSpeed(Number(event.target.value))} aria-describedby="speed-hint">
-              <option value={0.5}>0.5× — Slow</option>
-              <option value={1}>1× — Normal</option>
-              <option value={1.25}>1.25× — Brisk</option>
-              <option value={2}>2× — Fast</option>
+              <option value={0.5}>0.5× — {t('Slow')}</option>
+              <option value={1}>1× — {t('Normal')}</option>
+              <option value={1.25}>1.25× — {t('Brisk')}</option>
+              <option value={2}>2× — {t('Fast')}</option>
             </select>
-            <small id="speed-hint">Applies to the preview and GIF. One loop: {10 / speed} seconds.</small>
+            <small id="speed-hint">{t('Applies to the preview and GIF. One loop:')} {10 / speed} {t('seconds.')}</small>
           </fieldset>
           <div className="exports">
-            <button className="export-main" onClick={downloadPng}><ArrowDownToLine size={16} /> Save still <span>PNG</span></button>
-            <button className="export-gif" onClick={downloadGif} disabled={exporting}>{exporting ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={15} />} {exporting ? 'Making your loop…' : 'Export loop'} <span>GIF</span></button>
+            <button className="export-main" onClick={downloadPng}><ArrowDownToLine size={16} />{t("Save still")}<span>PNG</span></button>
+            <button className="export-gif" onClick={downloadGif} disabled={exporting}>{exporting ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={15} />} {exporting ? t('Making your loop…') : t('Export loop')} <span>GIF</span></button>
           </div>
           {message && <p className="status" role="status">{message}</p>}
-          <p className="privacy">Your photo stays on your device.</p>
+          <p className="privacy">{t("Your photo stays on your device.")}</p>
           </aside>
         </div>
       </section>
-      <footer><span>© 2026 EIGHTBIT LAB</span><span>MADE FOR YOUR DESKTOP, BUILT IN YOUR BROWSER</span><span>INSERT COIN <b>▮</b></span></footer>
+      <footer><span>© 2026 EIGHTBIT LAB</span><span>{t("MADE FOR YOUR DESKTOP, BUILT IN YOUR BROWSER")}</span><span>{t("INSERT COIN")}<b>▮</b></span></footer>
     </FoundationProvider>
   );
 }
