@@ -1,0 +1,53 @@
+export const PETS = [
+  { id:'dog', label:'Dog', food:'A bowl of kibble', habit:'Loves a game of fetch.', hungerHours:6, sleepHours:10, playHours:5, poopHours:0.35 },
+  { id:'chicken', label:'Chicken', food:'A little grain', habit:'Likes to scratch and peck.', hungerHours:5, sleepHours:9, playHours:7, poopHours:0.25 },
+  { id:'cat', label:'Cat', food:'A bowl of cat food', habit:'Loves a cozy nap and a toy.', hungerHours:7, sleepHours:8, playHours:6, poopHours:0.45 },
+  { id:'owl', label:'Owl', food:'An owl-friendly meal', habit:'Feels most awake at night.', hungerHours:8, sleepHours:9, playHours:7, poopHours:0.45 },
+  { id:'rabbit', label:'Rabbit', food:'A bundle of hay', habit:'Loves gentle hops and hay.', hungerHours:5, sleepHours:10, playHours:6, poopHours:0.25 },
+  { id:'mouse', label:'Mouse', food:'A tiny seed mix', habit:'Loves exploring little corners.', hungerHours:4, sleepHours:8, playHours:4, poopHours:0.25 },
+  { id:'horse', label:'Horse', food:'A bundle of hay', habit:'Loves a friendly trot.', hungerHours:6, sleepHours:11, playHours:6, poopHours:0.35 },
+];
+export const STORE_KEY = 'eight-bit-pocket-pets-v1';
+const HOUR = 3600000;
+const limit = (n) => Math.max(0, Math.min(100, n));
+export const isNight = (timestamp) => { const hour = new Date(timestamp).getHours(); return hour >= 20 || hour < 7; };
+export const resting = (pet, species, now) => now >= (pet.wakeUntil || 0) && (pet.energy < 24 || (species.id === 'owl' ? !isNight(now) : isNight(now)));
+export function newPet(now = Date.now()) { return { food:80, energy:80, joy:80, poop:0, sick:false, poopCarry:0.85, wakeUntil:0, recoveryUntil:0, last:now }; }
+export function advance(pet, species, now = Date.now()) {
+  const end = Math.max(pet.last, now); let cursor = Math.max(pet.last, end - 4 * HOUR); const next = { ...pet };
+  // At most four hours of change while away; pets are never lost or harmed.
+  while (cursor < end) {
+    const step = Math.min(5 * 60000, end - cursor); const hours = step / HOUR;
+    const sleeping = resting(next, species, cursor);
+    next.food = limit(next.food - 100 * hours / species.hungerHours);
+    next.joy = limit(next.joy - 100 * hours / species.playHours * (sleeping ? 0.3 : 1));
+    next.energy = limit(next.energy + (sleeping ? 22 : -100 / species.sleepHours) * hours);
+    next.poopCarry += hours / species.poopHours;
+    if (next.poopCarry >= 1) { const count = Math.floor(next.poopCarry); next.poop = Math.min(3, next.poop + count); next.poopCarry -= count; }
+    if (cursor >= (next.recoveryUntil || 0) && (next.food < 18 || next.poop >= 3)) next.sick = true;
+    cursor += step;
+  }
+  next.last = end; return next;
+}
+export function care(pet, species, action, now = Date.now()) {
+  const next = advance(pet, species, now);
+  if (action === 'feed') next.food = limit(next.food + 28);
+  if (action === 'play') { next.joy = limit(next.joy + 30); next.energy = limit(next.energy - 5); }
+  if (action === 'clean') next.poop = 0;
+  if (action === 'medicine') { next.sick = false; next.recoveryUntil = now + HOUR; }
+  // A brief wake-up lets children interact even when it is bedtime.
+  if (action === 'feed' || action === 'play') next.wakeUntil = now + 10 * 60000;
+  return next;
+}
+export function readSave(raw, now = Date.now()) {
+  try {
+    const value = JSON.parse(raw); if (value?.version !== 1 || typeof value.pets !== 'object' || value.pets === null) return null;
+    const pets = {};
+    for (const species of PETS) {
+      const p = value.pets[species.id];
+      if (!p || ![p.food,p.energy,p.joy,p.poop,p.poopCarry,p.last,p.wakeUntil].every(Number.isFinite) || typeof p.sick !== 'boolean') continue;
+      pets[species.id] = { food:limit(p.food), energy:limit(p.energy), joy:limit(p.joy), poop:Math.max(0,Math.min(3,Math.floor(p.poop))), sick:p.sick, poopCarry:Math.max(0,Math.min(1,p.poopCarry)), wakeUntil:Math.max(0,Math.min(now+10*60000,p.wakeUntil)), recoveryUntil:Number.isFinite(p.recoveryUntil) ? Math.max(0,Math.min(now+HOUR,p.recoveryUntil)) : 0, last:Math.max(0,Math.min(now,p.last)) };
+    }
+    return { selected:PETS.some((p) => p.id === value.selected) && pets[value.selected] ? value.selected : null, pets };
+  } catch { return null; }
+}

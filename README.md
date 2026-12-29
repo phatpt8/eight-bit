@@ -8,9 +8,19 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 
 ## Features
 
+### Pocket pet
+
+Choose a dog, chicken, cat, owl, rabbit, mouse, or horse and care for them with food, play, cleaning, and medicine. Each animal has its own care rhythm, a favorite food, and day/night habits; the owl prefers nighttime. Pet progress is saved separately for each animal on this device. The simulation applies at most four hours of change when you return, and pets are never lost for being away.
+
+The small, versioned save uses [localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage): it persists between visits in the same browser, but clearing site data or closing private browsing can remove it. If storage is unavailable, the page still works for the current visit and shows a notice. There is no account or cross-device sync.
+
+### Space explorer
+
+Visit eight orbiting planets, discover facts, and unlock a randomized quiz. The editor, builder, explorer, and Pocket Pet support English, German, and Vietnamese.
+
 ### World builder
 
-Choose a wheat field, beach, mountain, city, morning city, office, theater stage, boxing ring, or outer-space scene; add and arrange up to twelve original pixel characters and vehicles. Drag them in the preview or select one and use the move buttons. Choose characters, vehicles, animals, plants, and tools from labeled categories. Objects have playful animations, and traffic lights can be turned on or off. Flowers attract butterflies, sheep hop over puddles, and a spaceship above a cow makes a gentle beam. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
+Choose a wheat field, beach, mountain, city, morning city, office, theater stage, boxing ring, or outer-space scene; add and arrange up to twenty original pixel characters and vehicles. Drag them in the preview or select one and use the move buttons. Choose characters, vehicles, animals, plants, and tools from labeled categories. Objects have playful animations, and traffic lights can be turned on or off. Flowers attract butterflies, sheep hop over puddles, and a spaceship above a cow makes a gentle beam. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
 
 ### Photo editor
 
@@ -34,6 +44,8 @@ Open the local Gatsby URL shown in the terminal. For a production build matching
 npm run build
 npm run serve
 ```
+
+Run the care-model checks with `node --test tests/pocket-pet.test.mjs`.
 
 The site is built with Gatsby, React, Three.js, gifenc, and the Agentic Design foundation provider. See [field notes](AGENTIC_DESIGN_NOTES.md) for observations from applying Agentic Design.
 
