@@ -12,7 +12,7 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 
 Choose a dog, chicken, cat, owl, rabbit, mouse, or horse and care for them with food, play, cleaning, and medicine. Each animal has its own care rhythm, a favorite food, and day/night habits; the owl prefers nighttime. Pet progress is saved separately for each animal on this device. The simulation applies at most four hours of change when you return, and pets are never lost for being away.
 
-The small, versioned save uses [localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage): it persists between visits in the same browser, but clearing site data or closing private browsing can remove it. If storage is unavailable, the page still works for the current visit and shows a notice. There is no account or cross-device sync.
+The small, versioned pet save uses [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) with transactional updates. Existing localStorage saves are copied safely on first visit, with the original retained as a backup. If IndexedDB is unavailable before migration, the app can use localStorage; if an existing IndexedDB save cannot be opened, it avoids restoring a stale backup and works in memory with a notice. Progress stays in this browser on this device: clearing site data or closing private browsing can remove it. There is no account or cross-device sync. The app writes care actions immediately and checkpoints time-based changes every five minutes.
 
 ### Space explorer
 
@@ -45,7 +45,7 @@ npm run build
 npm run serve
 ```
 
-Run the care-model checks with `node --test tests/pocket-pet.test.mjs`.
+Run the care-model checks with `node --test tests/*.test.mjs`.
 
 The site is built with Gatsby, React, Three.js, gifenc, and the Agentic Design foundation provider. See [field notes](AGENTIC_DESIGN_NOTES.md) for observations from applying Agentic Design.
 

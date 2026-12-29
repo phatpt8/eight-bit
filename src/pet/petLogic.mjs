@@ -29,6 +29,12 @@ export function advance(pet, species, now = Date.now()) {
   }
   next.last = end; return next;
 }
+// Save a checkpoint only when useful; intermediate display updates are derived from time.
+export function checkpoint(book, now = Date.now()) {
+  const species = PETS.find((item) => item.id === book.selected);
+  if (!species || !book.pets[species.id]) return book;
+  return { ...book, pets:{ ...book.pets, [species.id]:advance(book.pets[species.id], species, now) } };
+}
 export function care(pet, species, action, now = Date.now()) {
   const next = advance(pet, species, now);
   if (action === 'feed') next.food = limit(next.food + 28);

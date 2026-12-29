@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PETS, advance, care, newPet, readSave, resting } from '../src/pet/petLogic.mjs';
+import { PETS, advance, care, checkpoint, newPet, readSave, resting } from '../src/pet/petLogic.mjs';
 const dog = PETS.find((pet) => pet.id === 'dog');
 const mouse = PETS.find((pet) => pet.id === 'mouse');
 const owl = PETS.find((pet) => pet.id === 'owl');
@@ -44,4 +44,15 @@ test('long absences are capped and saved records are validated', () => {
   const result = readSave(JSON.stringify({version:1,selected:'dog',pets:{dog:pet}}), daytime);
   assert.equal(result.selected, 'dog');
   assert.equal(result.pets.dog.food, 80);
+});
+
+test('checkpoints advance only the selected pet and keep the others intact', () => {
+  const dogState = newPet(daytime);
+  const mouseState = newPet(daytime);
+  const book = { selected:'dog', pets:{dog:dogState, mouse:mouseState} };
+  const saved = checkpoint(book, daytime + 30 * 60000);
+  assert.ok(saved.pets.dog.food < dogState.food);
+  assert.equal(saved.pets.mouse, mouseState);
+  assert.equal(saved.selected, 'dog');
+  assert.equal(checkpoint({selected:null, pets:{}}, daytime).selected, null);
 });

@@ -1,32 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'gatsby';
 import { FoundationProvider } from 'agentic-design/react';
 import { Apple, Heart, Sparkles, Stethoscope, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
-import { PETS, STORE_KEY, advance, care, isNight, newPet, readSave, resting } from './petLogic.mjs';
+import { PETS, advance, care, checkpoint, isNight, newPet, resting } from './petLogic.mjs';
+import { openPetStore } from './petStorage.mjs';
 import PetArt from './PetArt';
 import '../App.css';
 import '../builder/builder.css';
 import './pet.css';
 
-const emptyBook = () => ({ selected:null, pets:{} });
-function loadBook() {
-  try { const raw = window.localStorage.getItem(STORE_KEY); return { book:raw ? readSave(raw) ?? emptyBook() : emptyBook(), available:true }; }
-  catch { return { book:emptyBook(), available:false }; }
-}
 function PixelPoop() {
   return <svg viewBox="0 0 12 10" shapeRendering="crispEdges" aria-hidden="true"><path fill="#8b5f49" d="M5 0h3v2h1v2h2v2h1v3h-1v1H1V9H0V6h1V4h2V3h2z" /><path fill="#bc8867" d="M3 4h6v1H3zM2 7h8v1H2z" /><path fill="#fbe9c7" d="M3 6h1v1H3zm5 0h1v1H8z" /></svg>;
 }
 function Stat({ label, value, icon }) {
   return <div className="pet-stat"><div><span>{icon} {label}</span><b>{Math.round(value)}%</b></div><div className="pet-stat-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}><span style={{ width:`${value}%` }} /></div></div>;
 }
-export default function PocketPet() {
+function PocketPetContent({ store }) {
   const { locale, t } = useLocale();
-  const [initial] = useState(loadBook);
-  const [book, setBook] = useState(initial.book);
-  const [storageAvailable, setStorageAvailable] = useState(initial.available);
-  const [choosing, setChoosing] = useState(!initial.book.selected);
+  const [book, setBook] = useState(store.initial);
+  const [storageAvailable, setStorageAvailable] = useState(store.mode !== 'memory');
+  const [choosing, setChoosing] = useState(!store.initial.selected);
   const [now, setNow] = useState(() => Date.now());
   const [reaction, setReaction] = useState('');
   const [reactionNumber, setReactionNumber] = useState(0);
@@ -39,32 +34,40 @@ export default function PocketPet() {
   const sleeping = displayPet ? resting(displayPet, species, now) : false;
   const night = isNight(now);
   useEffect(() => { document.title = `${translate(locale, 'Pocket pet')} | Eight Bit Wallpaper Lab`; }, [locale]);
+  const updateBook = useCallback(async (change) => {
+    const saved = await store.update(change);
+    setBook(saved); setStorageAvailable(store.mode !== 'memory');
+    return saved;
+  }, [store]);
   useEffect(() => {
-    let saved = true;
-    try { window.localStorage.setItem(STORE_KEY, JSON.stringify({ version:1, ...book })); }
-    catch { saved = false; }
-    const notice = window.setTimeout(() => setStorageAvailable(saved), 0);
-    return () => window.clearTimeout(notice);
-  }, [book]);
-  useEffect(() => {
-    const timer = window.setInterval(() => {
+    if (!book.selected) return undefined;
+    let nextCheckpoint = Date.now() + 5 * 60000;
+    const tick = () => {
       const timestamp = Date.now(); setNow(timestamp);
-      setBook((previous) => {
-        const type = PETS.find((item) => item.id === previous.selected);
-        if (!type || !previous.pets[type.id]) return previous;
-        return { ...previous, pets:{ ...previous.pets, [type.id]:advance(previous.pets[type.id], type, timestamp) } };
-      });
-    }, 30000);
-    return () => window.clearInterval(timer);
-  }, []);
+      if (timestamp >= nextCheckpoint) {
+        void updateBook((previous) => checkpoint(previous, timestamp));
+        nextCheckpoint = timestamp + 5 * 60000;
+      }
+    };
+    const timer = window.setInterval(tick, 30000);
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, [book.selected, updateBook]);
   useEffect(() => {
-    const onStorage = (event) => { if (event.key !== STORE_KEY || !event.newValue) return; const saved = readSave(event.newValue); if (saved) { setBook(saved); setChoosing(!saved.selected); setNow(Date.now()); } };
-    window.addEventListener('storage', onStorage); return () => window.removeEventListener('storage', onStorage);
-  }, []);
+    let active = true;
+    const unsubscribe = store.subscribe(() => {
+      store.read().then((saved) => { if (active) { setBook(saved); setNow(Date.now()); } }).catch(() => { if (active) setStorageAvailable(false); });
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [store]);
   useEffect(() => () => clearTimeout(reactionTimer.current), []);
-  const choose = (type) => {
+  const choose = async (type) => {
     const timestamp = Date.now();
-    setBook((previous) => ({ selected:type.id, pets:{ ...previous.pets, [type.id]:previous.pets[type.id] ? advance(previous.pets[type.id], type, timestamp) : newPet(timestamp) } }));
+    await updateBook((previous) => {
+      const saved = checkpoint(previous, timestamp);
+      return { selected:type.id, pets:{ ...saved.pets, [type.id]:saved.pets[type.id] ? advance(saved.pets[type.id], type, timestamp) : newPet(timestamp) } };
+    });
     setNow(timestamp); setChoosing(false); setReaction('hello'); setReactionNumber((value) => value + 1); setMessage('');
     requestAnimationFrame(() => roomRef.current?.focus());
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
@@ -74,12 +77,12 @@ export default function PocketPet() {
     setReaction('hello'); setReactionNumber((value) => value + 1); setMessage('Hello, friend!');
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
   };
-  const act = (action) => {
+  const act = async (action) => {
     if (!species || !displayPet) return;
     if (action === 'clean' && displayPet.poop === 0) { setMessage('All clean already!'); return; }
     if (action === 'medicine' && !displayPet.sick) { setMessage('Your friend is feeling well!'); return; }
     const timestamp = Date.now();
-    setBook((previous) => ({ ...previous, pets:{ ...previous.pets, [species.id]:care(previous.pets[species.id], species, action, timestamp) } }));
+    await updateBook((previous) => ({ ...previous, pets:{ ...previous.pets, [species.id]:care(previous.pets[species.id] ?? newPet(timestamp), species, action, timestamp) } }));
     setNow(timestamp); setReaction(action); setReactionNumber((value) => value + 1);
     setMessage(({ feed:'Yum! That was tasty.', clean:'Fresh and clean!', play:'That was fun!', medicine:'Feeling better already!' })[action]);
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
@@ -118,4 +121,15 @@ export default function PocketPet() {
       <p className="pet-storage-info">{t('Pet progress is saved in this browser on this device. Clearing site data or using private browsing can remove it.')}</p>
     </section><footer><span>© 2026 EIGHTBIT LAB</span><span>{t('A LITTLE FRIEND FOR YOU')}</span><span>✦ ♡ ✦</span></footer>
   </FoundationProvider>;
+}
+
+export default function PocketPet() {
+  const { t } = useLocale();
+  const [store, setStore] = useState(null);
+  useEffect(() => {
+    let active = true, opened;
+    openPetStore().then((value) => { if (active) { opened = value; setStore(value); } else value.close(); });
+    return () => { active = false; opened?.close(); };
+  }, []);
+  return store ? <PocketPetContent store={store} /> : <main className="app-shell pet-loading" role="status">{t('Loading your pocket pet…')}</main>;
 }
