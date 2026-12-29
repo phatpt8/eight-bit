@@ -1,0 +1,40 @@
+# Eight Bit Wallpaper Lab
+
+Turn a photo into a pixel-art wallpaper, experiment with motion, and download a still or looping GIF. Photos are processed locally in your browser.
+
+[Open the wallpaper lab](https://phatpt8.github.io/eight-bit/)
+
+![Wallpaper editor with preview and settings](docs/screenshot.png)
+
+## Features
+
+- Upload an image, frame it with crop controls or drag the preview, and adjust pixel scale and color depth.
+- Choose from still, shimmer, brightness pulse, soft glow, twinkle, and Matrix rain; control the intensity or use fullscreen.
+- Export a PNG or a 480 × 270 looping GIF (96 frames at 8 fps). GIF encoding runs in the browser and can take time on slower devices.
+- Start with a randomly selected artwork and its settings. Motion is disabled initially when the system requests reduced motion.
+
+## Run locally
+
+Requires Node.js 24 and npm. The Agentic Design foundation provider is pinned to a public repository snapshot.
+
+```sh
+npm ci --legacy-peer-deps
+npm run dev
+```
+
+Open the local Gatsby URL shown in the terminal. For a production build matching GitHub Pages:
+
+```sh
+npm run build
+npm run serve
+```
+
+The site is built with Gatsby, React, Three.js, gifenc, and the Agentic Design foundation provider. See [field notes](AGENTIC_DESIGN_NOTES.md) for observations from applying Agentic Design.
+
+## Artwork credits
+
+The default pool includes public-domain works: [South Wind, Clear Sky](https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg) and [The Lake at Hakone](https://commons.wikimedia.org/wiki/File:The_lake_of_Hakone_in_the_Segami_province.jpg) by Katsushika Hokusai; [Sailing Boats, Morning](https://commons.wikimedia.org/wiki/File:Sailing_Boats,_Morning,_Hiroshi_Yoshida.jpg) by Hiroshi Yoshida; and [Evening Moon at Ryogoku Bridge](https://commons.wikimedia.org/wiki/File:Evening_moon_at_Ryogoku_Bridge_LCCN2008661032.jpg) and [The Moon-Viewing Promontory](https://commons.wikimedia.org/wiki/File:Clevelandart_1985.320.jpg) by Utagawa Hiroshige. Pixel Valley is an original illustration.
+
+## License
+
+The application source is licensed under the [MIT License](LICENSE). Historical artworks in the default pool have their own public-domain status as linked above; third-party dependencies have their own licenses.

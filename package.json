@@ -1,0 +1,26 @@
+{
+  "name": "eight-bit",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "gatsby develop",
+    "build": "gatsby build --prefix-paths",
+    "serve": "gatsby serve --prefix-paths",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "agentic-design": "https://codeload.github.com/phatpt8/agentic-design/tar.gz/e18f71e",
+    "gatsby": "^5.16.2",
+    "gifenc": "^1.0.3",
+    "lucide-react": "^1.96.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "ajv": "^8.21.0",
+    "oxlint": "^1.98.0"
+  }
+}

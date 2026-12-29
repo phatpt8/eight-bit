@@ -1,0 +1,366 @@
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { withPrefix } from 'gatsby';
+import { GIFEncoder, applyPalette, quantize } from 'gifenc';
+import { ArrowDownToLine, ImagePlus, LoaderCircle, RotateCcw, Sparkles, Upload, Maximize, Minimize } from 'lucide-react';
+import { FoundationProvider } from 'agentic-design/react';
+import foundationTokens from './foundation.tokens.json';
+import './App.css';
+
+const ARTWORKS = [
+  { src: '/red-fuji.jpg', title: 'South Wind, Clear Sky', artist: 'Katsushika Hokusai', date: 'c. 1830–1832', url: 'https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg', aspect: 1920 / 1282, config: { colorLevels: 8, effect: 3, intensity: 0.45 } },
+  { src: '/sailing-boats.jpg', title: 'Sailing Boats, Morning', artist: 'Hiroshi Yoshida', date: '1926', url: 'https://commons.wikimedia.org/wiki/File:Sailing_Boats,_Morning,_Hiroshi_Yoshida.jpg', aspect: 1167 / 1600, config: { colorLevels: 9, effect: 2, intensity: 0.45 } },
+  { src: '/hakone-lake.jpg', title: 'The Lake at Hakone', artist: 'Katsushika Hokusai', date: 'c. 1830–1832', url: 'https://commons.wikimedia.org/wiki/File:The_lake_of_Hakone_in_the_Segami_province.jpg', config: { colorLevels: 8, effect: 1, intensity: 0.35 } },
+  { src: '/evening-moon.jpg', title: 'Evening Moon at Ryogoku Bridge', artist: 'Utagawa Hiroshige', date: '', url: 'https://commons.wikimedia.org/wiki/File:Evening_moon_at_Ryogoku_Bridge_LCCN2008661032.jpg', config: { colorLevels: 9, effect: 3, intensity: 0.5 } },
+  { src: '/moon-viewing.jpg', title: 'The Moon-Viewing Promontory', artist: 'Utagawa Hiroshige', date: '1857', url: 'https://commons.wikimedia.org/wiki/File:Clevelandart_1985.320.jpg', config: { colorLevels: 10, effect: 2, intensity: 0.4 } },
+  { src: '/pixel-valley.svg', title: 'Pixel Valley', artist: 'Eight Bit', date: '', aspect: 16 / 9, config: { colorLevels: 8, effect: 4, intensity: 0.45 } },
+];
+
+const preferredEffect = (value) => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : value;
+const vertexShader = `
+  varying vec2 vUv;
+  void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+const fragmentShader = `
+  uniform sampler2D image;
+  uniform vec2 resolution;
+  uniform float imageAspect;
+  uniform float viewportAspect;
+  uniform float cropZoom;
+  uniform vec2 cropPosition;
+  uniform float pixelSize;
+  uniform float colorLevels;
+  uniform float effect;
+  uniform float intensity;
+  uniform float time;
+  varying vec2 vUv;
+  void main() {
+    vec2 grid = max(vec2(1.0), resolution / pixelSize);
+    vec2 uv = floor(vUv * grid) / grid;
+    vec2 visible = vec2(min(1.0, viewportAspect / imageAspect), min(1.0, imageAspect / viewportAspect)) / cropZoom;
+    uv = (1.0 - visible) * cropPosition + uv * visible;
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+      gl_FragColor = vec4(0.08, 0.12, 0.14, 1.0);
+      return;
+    }
+    if (effect > 0.5 && effect < 1.5) uv.y += sin(uv.x * 6.283 + time) * intensity * 0.006;
+    vec3 linearColor = texture2D(image, uv).rgb;
+    vec3 color = mix(12.92 * linearColor, 1.055 * pow(linearColor, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), linearColor));
+    float dither = (mod(floor(uv.x * grid.x) + floor(uv.y * grid.y), 2.0) - 0.5) * 0.012;
+    color = floor(clamp(color + dither, 0.0, 1.0) * colorLevels) / colorLevels;
+    float cycle = 0.5 + 0.5 * sin(time * 2.0);
+    if (effect > 1.5 && effect < 2.5) color *= 1.0 - intensity * 0.32 * (1.0 - cycle);
+    if (effect > 2.5 && effect < 3.5) {
+      float lights = smoothstep(0.25, 0.75, dot(color, vec3(0.2126, 0.7152, 0.0722)));
+      color = mix(color, vec3(1.0), lights * intensity * 0.32 * cycle);
+    }
+    if (effect > 3.5 && effect < 4.5) {
+      vec2 cell = floor(vUv * grid);
+      float seed = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+      float sparkle = smoothstep(0.95, 0.995, seed) * (0.5 + 0.5 * sin(time + seed * 6.283));
+      color = mix(color, vec3(1.0), sparkle * intensity * 0.28);
+    }
+    if (effect > 4.5) {
+      vec2 matrixGrid = vec2(48.0, 27.0);
+      vec2 cell = floor(vUv * matrixGrid);
+      vec2 local = fract(vUv * matrixGrid);
+      float columnSeed = fract(sin(cell.x * 91.73) * 43758.5453);
+      float head = fract(columnSeed + time / 6.283);
+      float distance = mod(head - (1.0 - vUv.y) + 1.0, 1.0);
+      float trail = (1.0 - smoothstep(0.0, 0.30, distance)) * step(0.35, columnSeed);
+      float symbol = step(0.45, fract(sin(dot(cell, vec2(23.17, 91.41))) * 43758.5453));
+      float glyph = step(0.16, local.x) * step(local.x, 0.84) * step(0.18, local.y) * step(local.y, 0.82);
+      glyph *= max(step(abs(local.x - 0.5), 0.10), step(abs(local.y - (symbol > 0.5 ? 0.34 : 0.65)), 0.10));
+      color = mix(color, vec3(0.14, 1.0, 0.48), trail * glyph * intensity * 0.55);
+    }
+    float scan = 1.0 - 0.035 * step(0.5, mod(floor(gl_FragCoord.y / pixelSize), 2.0));
+    gl_FragColor = vec4(color * scan, 1.0);
+  }
+`;
+
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function makeScene(canvas, image, settings) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false });
+  renderer.setPixelRatio(1);
+  renderer.setClearColor(0x11151c);
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  camera.position.z = 2;
+  let material;
+  let resolveTexture;
+  const ready = new Promise((resolve) => { resolveTexture = resolve; });
+  const texture = new THREE.TextureLoader().load(image, (loaded) => {
+    if (material) material.uniforms.imageAspect.value = loaded.image.width / loaded.image.height;
+    resolveTexture();
+  }, undefined, (error) => { resolveTexture(); console.error('Could not load preview image', error); });
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.NearestFilter;
+  texture.magFilter = THREE.NearestFilter;
+  material = new THREE.ShaderMaterial({
+    uniforms: {
+      image: { value: texture }, resolution: { value: new THREE.Vector2(800, 450) }, imageAspect: { value: 16 / 9 }, viewportAspect: { value: 16 / 9 },
+      cropZoom: { value: settings.cropZoom }, cropPosition: { value: new THREE.Vector2(settings.cropX, 1 - settings.cropY) },
+      pixelSize: { value: settings.pixelSize }, colorLevels: { value: settings.colorLevels },
+      effect: { value: settings.effect }, intensity: { value: settings.intensity }, time: { value: 0 },
+    },
+    vertexShader, fragmentShader,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  scene.add(mesh);
+  return { renderer, scene, camera, material, texture, ready };
+}
+
+export default function App() {
+  const canvasRef = useRef(null);
+  const dragRef = useRef(null);
+  const sceneRef = useRef(null);
+  const fileRef = useRef(null);
+  const previewRef = useRef(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(true);
+  const [showFullscreenControl, setShowFullscreenControl] = useState(true);
+  const hideControlTimer = useRef(null);
+  const [artwork] = useState(() => ARTWORKS[Math.floor(Math.random() * ARTWORKS.length)]);
+  const [image, setImage] = useState(artwork.src);
+  const [filename, setFilename] = useState(`${artwork.title} — ${artwork.artist}${artwork.date ? `, ${artwork.date}` : ''}`);
+  const preset = image === artwork.src ? artwork.config : { colorLevels: 8, effect: 3, intensity: 0.5 };
+  const defaultZoom = preset.zoom ?? 1;
+  const [pixelSize, setPixelSize] = useState(artwork.config.pixelSize ?? 4);
+  const [colorLevels, setColorLevels] = useState(artwork.config.colorLevels);
+  const [imageAspect, setImageAspect] = useState(16 / 9);
+  const [cropZoom, setCropZoom] = useState(artwork.config.zoom ?? 1);
+  const [cropX, setCropX] = useState(artwork.config.cropX ?? 0.5);
+  const [cropY, setCropY] = useState(artwork.config.cropY ?? 0.5);
+  const [effect, setEffect] = useState(() => preferredEffect(artwork.config.effect));
+  const [intensity, setIntensity] = useState(artwork.config.intensity);
+  const [exporting, setExporting] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const scene = makeScene(canvas, image.startsWith('/') ? withPrefix(image) : image, { pixelSize, colorLevels, effect, intensity, cropZoom, cropX, cropY });
+    sceneRef.current = scene;
+    let active = true;
+    scene.ready.then(() => {
+      const loaded = scene.texture.image;
+      if (active && loaded?.width && loaded?.height) setImageAspect(loaded.width / loaded.height);
+    });
+    let raf;
+    const draw = (now) => {
+      const { width, height } = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(width));
+      const h = Math.max(1, Math.round(height));
+      if (canvas.width !== w || canvas.height !== h) {
+        scene.renderer.setSize(w, h, false);
+        scene.material.uniforms.resolution.value.set(w, h);
+        scene.material.uniforms.viewportAspect.value = w / h;
+      }
+      scene.material.uniforms.time.value = now * (Math.PI * 2 / 12000);
+      scene.renderer.render(scene.scene, scene.camera);
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => {
+      active = false;
+      cancelAnimationFrame(raf);
+      scene.texture.dispose(); scene.material.dispose(); scene.scene.children[0]?.geometry.dispose(); scene.renderer.dispose();
+    };
+  }, [image]);
+
+  useEffect(() => {
+    const uniforms = sceneRef.current?.material.uniforms;
+    if (!uniforms) return;
+    uniforms.cropZoom.value = cropZoom;
+    uniforms.cropPosition.value.set(cropX, 1 - cropY);
+    uniforms.pixelSize.value = pixelSize;
+    uniforms.colorLevels.value = colorLevels;
+    uniforms.effect.value = effect;
+    uniforms.intensity.value = intensity;
+  }, [pixelSize, colorLevels, effect, intensity, cropZoom, cropX, cropY]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => setFullscreen(document.fullscreenElement === previewRef.current);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  const revealFullscreenControl = () => {
+    setShowFullscreenControl(true);
+    clearTimeout(hideControlTimer.current);
+    if (document.fullscreenElement === previewRef.current) {
+      hideControlTimer.current = setTimeout(() => setShowFullscreenControl(false), 2500);
+    }
+  };
+
+  useEffect(() => {
+    if (fullscreen) revealFullscreenControl();
+    else { clearTimeout(hideControlTimer.current); setShowFullscreenControl(true); }
+    return () => clearTimeout(hideControlTimer.current);
+  }, [fullscreen]);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement === previewRef.current) await document.exitFullscreen();
+      else if (previewRef.current?.requestFullscreen) await previewRef.current.requestFullscreen();
+      else setMessage('Fullscreen is not supported in this browser.');
+    } catch {
+      setMessage('Could not open fullscreen. Please try again.');
+    }
+  };
+
+  const canMoveHorizontally = Math.min(1, (16 / 9) / imageAspect) / cropZoom < 0.999;
+  const canMoveVertically = Math.min(1, imageAspect / (16 / 9)) / cropZoom < 0.999;
+
+  const startCropDrag = (event) => {
+    if (event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const aspect = rect.width / rect.height;
+    const visibleX = Math.min(1, aspect / imageAspect) / cropZoom;
+    const visibleY = Math.min(1, imageAspect / aspect) / cropZoom;
+    if (1 - visibleX <= 0.001 && 1 - visibleY <= 0.001) return;
+    dragRef.current = { x: event.clientX, y: event.clientY, cropX, cropY, nextX: cropX, nextY: cropY, width: rect.width, height: rect.height, visibleX, visibleY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveCropDrag = (event) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const clamp = (value) => Math.max(0, Math.min(1, value));
+    if (1 - drag.visibleX > 0.001) drag.nextX = clamp(drag.cropX - (event.clientX - drag.x) / drag.width * drag.visibleX / (1 - drag.visibleX));
+    if (1 - drag.visibleY > 0.001) drag.nextY = clamp(drag.cropY - (event.clientY - drag.y) / drag.height * drag.visibleY / (1 - drag.visibleY));
+    sceneRef.current?.material.uniforms.cropPosition.value.set(drag.nextX, 1 - drag.nextY);
+  };
+
+  const endCropDrag = () => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    setCropX(drag.nextX);
+    setCropY(drag.nextY);
+  };
+
+  const onFile = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setMessage('Choose an image file to continue.'); return; }
+    if (file.size > 20 * 1024 * 1024) { setMessage('That image is over 20 MB. Try a smaller file.'); return; }
+    const next = URL.createObjectURL(file);
+    setImage((old) => { if (old.startsWith('blob:')) URL.revokeObjectURL(old); return next; });
+    setFilename(file.name);
+    setCropZoom(1); setCropX(0.5); setCropY(0.5);
+    setMessage('');
+  };
+
+  const downloadPng = () => {
+    const canvas = canvasRef.current;
+    canvas.toBlob((blob) => blob && saveBlob(blob, 'eight-bit-wallpaper.png'));
+  };
+
+  const downloadGif = async () => {
+    const liveScene = sceneRef.current;
+    if (!liveScene || exporting) return;
+    setExporting(true); setMessage('Rendering 96 frames…');
+    try {
+      const width = 480; const height = 270; const frames = 96; const rgbaFrames = [];
+      const tempCanvas = document.createElement('canvas');
+      const exportScene = makeScene(tempCanvas, image.startsWith('/') ? withPrefix(image) : image, { pixelSize, colorLevels, effect, intensity, cropZoom, cropX, cropY });
+      await exportScene.ready;
+      exportScene.renderer.setSize(width, height, false);
+      exportScene.material.uniforms.resolution.value.set(width, height);
+      exportScene.material.uniforms.viewportAspect.value = width / height;
+      for (let i = 0; i < frames; i += 1) {
+        exportScene.material.uniforms.time.value = (i / frames) * 6.283;
+        exportScene.renderer.render(exportScene.scene, exportScene.camera);
+        const gl = exportScene.renderer.getContext();
+        const pixels = new Uint8Array(width * height * 4);
+        gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        const rgba = new Uint8Array(pixels.length);
+        for (let y = 0; y < height; y += 1) {
+          const row = y * width * 4;
+          rgba.set(pixels.subarray(row, row + width * 4), (height - y - 1) * width * 4);
+        }
+        rgbaFrames.push(rgba);
+        if (i === 0 || (i + 1) % 6 === 0 || i === frames - 1) setMessage(`Rendering ${i + 1} of ${frames} frames…`);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      exportScene.texture.dispose(); exportScene.material.dispose(); exportScene.scene.children[0]?.geometry.dispose(); exportScene.renderer.dispose();
+      const palette = quantize(rgbaFrames[0], 128, { format: 'rgb565' });
+      const gif = GIFEncoder();
+      rgbaFrames.forEach((rgba, index) => gif.writeFrame(applyPalette(rgba, palette), width, height, { palette: index === 0 ? palette : undefined, delay: 1000 / 8, repeat: 0 }));
+      gif.finish();
+      saveBlob(new Blob([gif.bytes()], { type: 'image/gif' }), 'eight-bit-wallpaper.gif');
+      setMessage('Your looping GIF is ready.');
+    } catch (error) {
+      setMessage(`GIF export failed: ${error.message}`);
+    } finally { setExporting(false); }
+  };
+
+  return (
+    <FoundationProvider as="main" className="app-shell" tokens={foundationTokens}>
+      <header className="topbar">
+        <a className="brand" href="#home" aria-label="Eight Bit home"><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></a>
+        <div className="top-note"><span className="online-dot" /> YOUR IMAGE STAYS ON THIS DEVICE</div>
+      </header>
+      <section className={`workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
+        <section className="preview-area" aria-label="Wallpaper preview">
+          <div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><button onClick={() => { setPixelSize(preset.pixelSize ?? 4); setColorLevels(preset.colorLevels); setCropZoom(defaultZoom); setCropX(preset.cropX ?? 0.5); setCropY(preset.cropY ?? 0.5); setEffect(preferredEffect(preset.effect)); setIntensity(preset.intensity); }}><RotateCcw size={13} /> RESET</button>{!settingsOpen && <button className="settings-toggle" type="button" aria-expanded="false" aria-controls="wallpaper-settings" onClick={() => setSettingsOpen(true)}>SETTINGS <span aria-hidden="true">&gt;</span></button>}</div>
+          <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={previewRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} aria-label="Pixel art wallpaper preview; use the crop sliders to adjust the image" onPointerDown={startCropDrag} onPointerMove={moveCropDrag} onPointerUp={endCropDrag} onPointerCancel={endCropDrag} onLostPointerCapture={endCropDrag} /><div className="corner corner-tl" /><div className="corner corner-tr" /><div className="corner corner-bl" /><div className="corner corner-br" /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen'}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />} </button></div>
+          <div className="preview-foot"><span>YOUR PIXEL WORLD</span><span>480 × 270 GIF · 12 SEC LOOP</span></div>
+          <div className="preview-intro"><h1>Make it <em>pixel.</em></h1><p>Turn a photo into your own pixel world.</p></div>
+        </section>
+        <div className="settings-panel">
+          {settingsOpen && <button className="panel-close" type="button" aria-controls="wallpaper-settings" aria-expanded="true" onClick={() => setSettingsOpen(false)}>&lt; Close</button>}
+          <aside id="wallpaper-settings" className="controls" aria-label="Wallpaper settings" inert={!settingsOpen}>
+          <button className="upload-button" onClick={() => fileRef.current?.click()}><Upload size={16} /> Upload a photo</button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
+          <div className="file-label"><ImagePlus size={14} /> <span>{filename}</span></div>
+          {image === artwork.src && <p className="art-credit">Default artwork: {artwork.url ? <a href={artwork.url} target="_blank" rel="noreferrer">{artwork.title}</a> : artwork.title} by {artwork.artist}{artwork.date ? `, ${artwork.date}` : ''}{artwork.url ? '. Public domain.' : '.'}</p>}
+          <div className="rule" />
+          <div className="control-head"><span>01 / PIXEL SCALE</span><strong>{pixelSize}px</strong></div>
+          <input aria-label="Pixel scale" type="range" min="3" max="22" value={pixelSize} onChange={(event) => setPixelSize(Number(event.target.value))} />
+          <div className="range-labels"><span>FINE</span><span>CHUNKY</span></div>
+          <div className="control-head second"><span>02 / COLOR DEPTH</span><strong>{colorLevels} tones</strong></div>
+          <input aria-label="Color depth" type="range" min="3" max="12" value={colorLevels} onChange={(event) => setColorLevels(Number(event.target.value))} />
+          <div className="range-labels"><span>GAME BOY</span><span>ARCADE</span></div>
+          <fieldset className="crop-controls">
+            <legend>03 / FRAME YOUR PHOTO</legend>
+            <label>Zoom <output>{cropZoom.toFixed(2)}×</output><input type="range" min={defaultZoom} max="3" step="0.01" value={cropZoom} onChange={(event) => setCropZoom(Number(event.target.value))} /></label>
+            <label>Move left / right <output>{Math.round(cropX * 100)}%</output><input type="range" min="0" max="1" step="0.01" disabled={!canMoveHorizontally} value={cropX} onChange={(event) => setCropX(Number(event.target.value))} /></label>
+            <label>Move up / down <output>{Math.round(cropY * 100)}%</output><input type="range" min="0" max="1" step="0.01" disabled={!canMoveVertically} value={cropY} onChange={(event) => setCropY(Number(event.target.value))} /></label>
+            <small>Drag the preview or use the sliders. Zoom in to move in every direction.</small>
+            <button type="button" className="crop-reset" onClick={() => { setCropZoom(defaultZoom); setCropX(0.5); setCropY(0.5); }}>Reset crop ({defaultZoom.toFixed(2)}×, 50%, 50%)</button>
+          </fieldset>
+          <fieldset className="effect-controls">
+            <legend>04 / MOTION</legend>
+            <label htmlFor="effect">Choose an effect</label>
+            <select id="effect" value={effect} onChange={(event) => setEffect(Number(event.target.value))}>
+              <option value={0}>Still image</option>
+              <option value={1}>Pixel shimmer</option>
+              <option value={2}>Brightness pulse</option>
+              <option value={3}>Soft glow</option>
+              <option value={4}>Subtle twinkle</option>
+              <option value={5}>Matrix rain</option>
+            </select>
+            <label htmlFor="intensity">Intensity <output>{Math.round(intensity * 100)}%</output></label>
+            <input id="intensity" type="range" min="0" max="1" step="0.05" value={intensity} disabled={effect === 0} onChange={(event) => setIntensity(Number(event.target.value))} />
+          </fieldset>
+          <div className="exports">
+            <button className="export-main" onClick={downloadPng}><ArrowDownToLine size={16} /> Save still <span>PNG</span></button>
+            <button className="export-gif" onClick={downloadGif} disabled={exporting}>{exporting ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={15} />} {exporting ? 'Making your loop…' : 'Export loop'} <span>GIF</span></button>
+          </div>
+          {message && <p className="status" role="status">{message}</p>}
+          <p className="privacy">Your photo stays on your device.</p>
+          </aside>
+        </div>
+      </section>
+      <footer><span>© 2026 EIGHTBIT LAB</span><span>MADE FOR YOUR DESKTOP, BUILT IN YOUR BROWSER</span><span>INSERT COIN <b>▮</b></span></footer>
+    </FoundationProvider>
+  );
+}

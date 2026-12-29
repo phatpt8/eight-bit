@@ -1,0 +1,12 @@
+{
+  "accent": "#006b64",
+  "surface": "#f6faf7",
+  "text": "#142d30",
+  "muted": "#465f60",
+  "gap": 16,
+  "radius": 4,
+  "elevation": 2,
+  "blur": 8,
+  "fontScale": 16,
+  "duration": 200
+}
