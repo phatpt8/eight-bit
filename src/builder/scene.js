@@ -197,11 +197,24 @@ function cityscape(ctx, morning, phase) {
 function background(ctx, type, phase) {
   const wave = Math.sin(phase);
   if(type==='wheat') {
-    rect(ctx,'#b7dfe2',0,0,320,180);rect(ctx,'#f8e6a3',242,18,22,22);cloud(ctx,34+wave*3,37);cloud(ctx,172-wave*2,24);
-    polygon(ctx,'#90b8a0',[[0,108],[48,75],[101,103],[166,68],[237,99],[282,70],[320,91],[320,140],[0,140]]);
-    polygon(ctx,'#aac8a6',[[0,112],[64,91],[123,110],[187,86],[252,110],[320,87],[320,130],[0,130]]);
-    rect(ctx,'#e7c56e',0,111,320,69);polygon(ctx,'#f2d995',[[144,111],[158,111],[220,180],[84,180]]);polygon(ctx,'#d7ad5b',[[0,143],[58,126],[115,143],[171,124],[232,140],[320,120],[320,180],[0,180]]);
-    for(let i=0;i<86;i++){const x=(i*47)%320,y=118+(i*29)%62; const sway=Math.round(Math.sin(phase+i)*1.5);rect(ctx,'#a68148',x,y,1,7);rect(ctx,i%2?'#f7dd82':'#bd8a45',x+sway,y-2,3,4);}
+    rect(ctx,'#b7dfe2',0,0,320,180);rect(ctx,'#f8e6a3',242,18,22,22);cloud(ctx,34+wave*3,35);cloud(ctx,172-wave*2,22);
+    // Rounded, layered valley hills, with the wheat field in front.
+    polygon(ctx,'#b4d2b2',[[0,103],[24,99],[48,96],[72,97],[96,101],[120,106],[144,110],[168,111],[192,109],[216,105],[240,102],[264,100],[288,101],[320,105],[320,130],[0,130]]);
+    polygon(ctx,'#91b89a',[[0,113],[24,110],[48,109],[72,111],[96,115],[120,119],[144,122],[168,122],[192,119],[216,114],[240,111],[264,111],[288,113],[320,117],[320,135],[0,135]]);
+    rect(ctx,'#e7c56e',0,122,320,58);
+    polygon(ctx,'#efd38a',[[0,144],[48,134],[96,136],[144,147],[192,143],[242,130],[320,135],[320,180],[0,180]]);
+    polygon(ctx,'#d7ad5b',[[0,161],[55,148],[112,156],[175,142],[232,151],[320,137],[320,180],[0,180]]);
+    // A little windmill on the horizon. Its sails rotate over the same six-second loop.
+    polygon(ctx,'#eee0bd',[[247,121],[252,83],[266,83],[271,121]]);
+    polygon(ctx,'#af7865',[[249,84],[259,74],[269,84]]);
+    rect(ctx,'#8e6f60',256,107,6,14);rect(ctx,'#9cc4c1',255,91,7,6);
+    const angle = phase; const hubX=259, hubY=88;
+    for (let i=0;i<4;i++) {
+      const a=angle+i*Math.PI/2, bx=Math.cos(a), by=Math.sin(a), px=-by, py=bx;
+      polygon(ctx,'#f9f0d7',[[hubX+bx*3+px,hubY+by*3+py],[hubX+bx*18+px*2,hubY+by*18+py*2],[hubX+bx*18-px*2,hubY+by*18-py*2],[hubX+bx*3-px,hubY+by*3-py]]);
+    }
+    rect(ctx,'#8e6f60',hubX-1,hubY-1,3,3);
+    for(let i=0;i<86;i++){const x=(i*47)%320,y=126+(i*29)%54; const sway=Math.round(Math.sin(phase+i)*1.5);rect(ctx,'#a68148',x,y,1,7);rect(ctx,i%2?'#f7dd82':'#bd8a45',x+sway,y-2,3,4);}
   } else if(type==='beach') {
     rect(ctx,'#9bd8e2',0,0,320,180);rect(ctx,'#ffdea4',248,20,20,20);cloud(ctx,35+wave*3,32);cloud(ctx,178-wave*2,41);
     polygon(ctx,'#9acdc8',[[0,94],[48,80],[82,93],[135,78],[186,93],[244,83],[320,94],[320,101],[0,101]]);
@@ -233,14 +246,29 @@ function background(ctx, type, phase) {
     rect(ctx,'#efd5a2',32,125,256,4);polygon(ctx,'#a77b69',[[35,129],[285,129],[320,180],[0,180]]);
     for(let x=-80;x<400;x+=50)polygon(ctx,'#c99d81',[[160,129],[x,180],[x+2,180]]);for(let y=144;y<180;y+=12)rect(ctx,'#bd927c',0,y,320,1);
   } else if(type==='boxing') {
-    rect(ctx,'#c9dddc',0,0,320,180);rect(ctx,'#a6c4c6',0,68,320,38);
-    for(let i=0;i<12;i++){const x=i*29;rect(ctx,i%2?'#8aa9a8':'#9db8b2',x,75+(i%3)*3,18,5);rect(ctx,i%2?'#d8c6a9':'#e5d7bd',x+6,69+(i%3)*3+Math.round(Math.sin(phase+i)*0.5),4,4);}
-    // Straight edges make the ring a rectangle from the audience's view.
-    rect(ctx,'#7f9fa8',27,105,266,57);rect(ctx,'#b4d2d1',33,108,254,48);
-    rect(ctx,'#9cc1c6',33,128,254,1);rect(ctx,'#9cc1c6',33,143,254,1);
-    rect(ctx,'#e5e4d7',25,78,270,3);rect(ctx,'#de8178',25,90,270,3);rect(ctx,'#e5e4d7',25,102,270,3);
-    rect(ctx,'#d26e68',22,72,7,90);rect(ctx,'#70a6b0',291,72,7,90);rect(ctx,'#f6e5c7',19,69,13,7);rect(ctx,'#f6e5c7',288,69,13,7);
-    rect(ctx,'#698d95',27,158,266,8);rect(ctx,'#7c9fa6',0,166,320,14);
+    rect(ctx,'#273d53',0,0,320,180);rect(ctx,'#40586a',0,30,320,85);
+    // Fans in two rows raise and lower their arms as they cheer.
+    const shirts=['#dc8d7c','#6fa9a9','#e1bf73','#a391ba','#a1b995'];
+    const skin=['#f0c4a0','#d3a487','#b98268','#edd5b8'];
+    for (let row=0;row<2;row++) for (let i=0;i<20;i++) {
+      const x=i*17+(row%2)*8-2, y=32+row*25;
+      const cheer=Math.sin(phase*2+i*0.8+row)>0;
+      rect(ctx,skin[(i+row)%skin.length],x+4,y,7,7);
+      rect(ctx,shirts[(i+row*2)%shirts.length],x+2,y+7,11,10);
+      rect(ctx,shirts[(i+row*2)%shirts.length],x,y+(cheer?1:7),2,8);
+      rect(ctx,shirts[(i+row*2)%shirts.length],x+13,y+(cheer?1:7),2,8);
+    }
+    rect(ctx,'#596f7b',0,80,320,100);
+    // The mat has equal width and height in the scene's pixel grid.
+    rect(ctx,'#e5e9d8',108,62,104,104);rect(ctx,'#a9ccd1',112,66,96,96);
+    rect(ctx,'#96bbc2',112,113,96,1);rect(ctx,'#96bbc2',112,137,96,1);
+    for(const y of [76,88,100]) { rect(ctx,y===88?'#de8178':'#f3eddb',108,y,104,3); }
+    rect(ctx,'#d26e68',105,58,7,108);rect(ctx,'#70a6b0',208,58,7,108);
+    rect(ctx,'#f6e5c7',102,55,13,7);rect(ctx,'#f6e5c7',205,55,13,7);
+    // Two commentators sit at a desk beside the ring.
+    rect(ctx,'#e0c2a3',235,122,70,6);rect(ctx,'#6b7880',239,128,62,31);rect(ctx,'#92a7a5',244,132,52,15);
+    for (let i=0;i<2;i++) {const x=247+i*24;rect(ctx,skin[i+1],x,108,10,10);rect(ctx,i?'#8a789b':'#6a9c92',x-2,118,14,9);rect(ctx,'#343f4d',x-1,107,12,2);rect(ctx,'#343f4d',x-2,109,2,6);rect(ctx,'#343f4d',x+10,109,2,6);rect(ctx,'#33434b',x+11,116,7,1);}
+    rect(ctx,'#d76f69',260,137,18,5);
   } else if(type==='city-morning' || type==='city') {
     cityscape(ctx,type==='city-morning',phase);
   } else if(type==='space') {
@@ -248,6 +276,16 @@ function background(ctx, type, phase) {
     for(let i=0;i<65;i++){const x=(i*83+11)%320,y=8+(i*53)%118;const bright=Math.sin(phase+i*1.7)>0.25;rect(ctx,bright?'#f8eaca':'#839db5',x,y,i%9===0?2:1,i%9===0?2:1);}
     rect(ctx,'#dda889',225,19,37,29);rect(ctx,'#e8bb98',231,14,24,39);rect(ctx,'#c98e7d',230,36,8,4);rect(ctx,'#c98e7d',245,22,9,3);
     rect(ctx,'#b1b8c5',35,51,18,3);rect(ctx,'#a5bac4',39,46,10,12);rect(ctx,'#e0d6bb',42,43,5,18);
+    // A comet crosses the sky; the alien craft fades in and out.
+    const cycle = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
+    const cometX = 340 - cycle * 385, cometY = 25 + cycle * 50;
+    rect(ctx,'#d59878',cometX+8,cometY-4,15,2);rect(ctx,'#f4c985',cometX+4,cometY-2,13,3);rect(ctx,'#fff0c7',cometX,cometY,6,4);
+    const visible = Math.max(0, Math.sin(phase));
+    if (visible > 0) {
+      ctx.save();ctx.globalAlpha = visible * 0.9;
+      rect(ctx,'#91c7c6',155,36,14,4);rect(ctx,'#bfe5d5',158,31,8,5);rect(ctx,'#72b398',152,40,20,4);
+      rect(ctx,'#e9ebaa',156,41,2,2);rect(ctx,'#e9ebaa',166,41,2,2);ctx.restore();
+    }
     polygon(ctx,'#566b80',[[0,147],[45,128],[93,145],[138,125],[197,144],[257,128],[320,145],[320,180],[0,180]]);
     polygon(ctx,'#8090a1',[[0,165],[52,149],[110,167],[173,147],[233,164],[279,149],[320,161],[320,180],[0,180]]);
     for(let i=0;i<12;i++) rect(ctx,'#a7acb4',(i*79+15)%320,151+(i*13)%26,6,2);
