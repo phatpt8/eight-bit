@@ -34,3 +34,6 @@
 .category-buttons button.chosen { background:#006b64; border-color:#006b64; color:#fff; }
 .light-toggle { min-height:38px; margin-top:12px; padding:8px 12px; border:1px solid #a7d3bd; border-radius:7px; color:#07564e; background:#e9f8ed; font-size:12px; font-weight:700; }
 .light-toggle[aria-pressed=false] { color:#52645e; background:#f3f5f2; border-color:#d6e5dc; }
+
+.landscape-thumb.city-morning { background:#b8dfe4; }
+.landscape-thumb.city-morning:after { height:26px; background:#9aaba9; clip-path:polygon(0 35%,14% 35%,14% 5%,28% 5%,28% 45%,44% 45%,44% 0,62% 0,62% 35%,78% 35%,78% 15%,100% 15%,100% 100%,0 100%); }
