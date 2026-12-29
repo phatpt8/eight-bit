@@ -64,7 +64,8 @@ export default function Builder() {
       const bias = flying && candidate.y <= 95 ? 8 : 0;
       return clearance + bias > best.score ? { ...candidate, score: clearance + bias } : best;
     }, { x: 160, y: 145, score: -1 });
-    const startX = type === 'godzilla' ? Math.min(start.x, WIDTH - spriteSize(type).width / 2 - 28) : start.x;
+    const effectClearance = type === 'goku' ? 45 : type === 'godzilla' ? 28 : 0;
+    const startX = effectClearance ? Math.min(start.x, WIDTH - spriteSize(type).width / 2 - effectClearance) : start.x;
     setCharacters((previous) => [...previous, { id, type, x: startX, y: start.y, seed: id, ...(type === 'traffic-light' ? { lightOn: true } : {}) }]);
     setSelectedId(id); setStatus(`${labelFor(type)} added. Drag or use the move buttons to place them.`);
   };
@@ -93,7 +94,7 @@ export default function Builder() {
       for (let i=0; i<frames; i++) {
         ctx.drawImage(renderExport(animated ? i / 50 * Math.PI * 2 : 0, speakerCount), 0, 0, output.width, output.height);
         const rgba = ctx.getImageData(0,0,output.width,output.height).data;
-        if (!palette) palette = [...quantize(rgba, 245), [236, 138, 94], [246, 200, 115], [238, 118, 113], [135, 200, 145], [255, 240, 173], [224, 213, 167], [196, 195, 160], [255, 253, 240], [41, 68, 62], [43, 54, 69], [154, 92, 90]];
+        if (!palette) palette = [...quantize(rgba, 242), [236, 138, 94], [246, 200, 115], [238, 118, 113], [135, 200, 145], [255, 240, 173], [224, 213, 167], [196, 195, 160], [255, 253, 240], [41, 68, 62], [43, 54, 69], [154, 92, 90], [117, 215, 236], [175, 234, 243], [232, 251, 242]];
         gif.writeFrame(applyPalette(rgba, palette), output.width, output.height, { palette: i === 0 ? palette : undefined, delay: 120, repeat: 0 });
         if ((i+1)%12===0) { setStatus(`Creating animation: ${i+1} of ${frames} frames…`); await new Promise((resolve) => setTimeout(resolve,0)); }
       }

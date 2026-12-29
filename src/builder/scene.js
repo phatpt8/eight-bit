@@ -20,6 +20,7 @@ export const CHARACTERS = [
   { id: 'astronaut', label: 'Astronaut', emoji: '🧑‍🚀' }, { id: 'businessman', label: 'Businessman', emoji: '👨‍💼' },
   { id: 'buzz', label: 'Buzz Lightyear', emoji: '🚀' },
   { id: 'gundam', label: 'Gundam', emoji: '🤖' },
+  { id: 'goku', label: 'Goku', emoji: '🥋' },
 ];
 export const VEHICLES = [
   { id: 'baby-trolley', label: 'Baby trolley', emoji: '👶' },
@@ -222,6 +223,16 @@ const gundam = [
   '.....WWWW..WWWW.....', '.....WWWW..WWWW.....', '.....WWWW..WWWW.....',
   '.....KKKK..KKKK.....', '....RRRRR..RRRRR....', '....................',
 ];
+// Spiky hair, orange gi and blue belt make this little martial artist recognizable.
+const goku = [
+  '...H...H...H........', '..HH..HH..HHH.......', '.HHHHHHHHHHHH.......',
+  '..HHHHHHHHHH........', '...HHSSSSSHH........', '...HSSESS ESH........'.replace(' ', ''),
+  '....SSSSSSSS........', '.....SSMSSS.........', '....BBOOOBB.........',
+  '...BOOOOOOBB........', '..BBOOOOOOOSS.......', '..SSOOOOOOOSSS......',
+  '...SOOOOOOBSSSS.....', '....BBBBBBBB........', '....OOOOOOOO........',
+  '....OOOOOOOO........', '....OOOOOOOO........', '....OOO..OOO........',
+  '....OOO..OOO........', '....BBB..BBB........', '...KKKK..KKKK.......',
+];
 const kong = [
   '.....HHHHHHHH.....','....HHHHHHHHHH....','...HHHHSSSSHHHH...', '..HHHHSSSSSSHHHH..',
   '..HHHSSESS ESSHHH..'.replace(' ', ''),'..HHHSSMMMMSSHHH..','...HHHSSSSSSHHH...', '..HHHHHHHHHHHHHH..',
@@ -235,7 +246,7 @@ const sunflower = ['.....YYLY.......', '...YLD DDDYY.....'.replace(' ', ''), '..
 const cactus = ['......PPLP......', '.....GGGGGG.....', '.....GLGGGG..GG.', '..GG.GLGLGG..GG.', '..GG.GLGLGG..GG.', '..GGGGLGLGGGGGG.', '...GGGLGLGGGGG..', '.....GLGLGG.....', '.....GLGLGG.....', '.....GGGGGG.....', '......DDDD......', '.....DDDDDD.....'];
 const lifesaver = ['................', '....WWRRWW......', '..WWWWRRWWWW....', '.RRRR....RRRR...', '.RRRR....RRRR...', '..WWWWRRWWWW....', '....WWRRWW......', '................'];
 const trafficLight = ['....KKKKKK......', '....KRRRRK......', '....KRRRRK......', '....KYYYYK......', '....KYYYYK......', '....KGGGGK......', '....KGGGGK......', '....KKKKKK......', '......KK........', '......KK........', '......KK........', '.....KKKK.......'];
-const SPRITES = { 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
+const SPRITES = { 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, goku, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
 export function spriteSize(type) {
   const rows = SPRITES[type] ?? person;
   return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
@@ -255,6 +266,7 @@ const PALETTES = {
   girl: { H:'#57364a', S:'#f2c5a5', E:'#252c38', M:'#c46f74', O:'#d95c73', P:'#344b73', D:'#302e49' },
   businessman: { H:'#473630', S:'#dcae8c', E:'#252c38', M:'#a96a5e', O:'#394e70', P:'#303f5b', D:'#252f40', W:'#f5efe5', R:'#de766a', X:'#aa805a' },
   astronaut: { W:'#f2f4e9', B:'#91d9e8', S:'#e8bb98', E:'#293e48', R:'#e98672', G:'#8ac8a9', K:'#4c6170' },
+  goku: { H:'#27323c', S:'#efc19e', E:'#26333a', M:'#a65f5a', O:'#ef9551', B:'#557fb3', K:'#394c6d' },
   gundam: { W:'#f2f3e8', B:'#638fbe', R:'#de7770', Y:'#d6ac48', K:'#465668', G:'#a3d8d4' },
   buzz: { P:'#7661a8', S:'#efc3a5', E:'#2a3448', M:'#b96d71', W:'#f6f7ed', G:'#8cbd64', K:'#48527b' },
   boy: { H:'#51372f', S:'#e9bb96', E:'#252c38', M:'#b76e67', O:'#3b89a0', P:'#3b5679', D:'#303449' },
@@ -707,6 +719,27 @@ function sprite(ctx, item, phase, selected) {
   }
   if (item.type === 'grass') rect(ctx,'#a8cd83',x+12+Math.round(Math.sin(t)),y+5,2,4);
   if (item.type === 'cactus') { rect(ctx,'#d6e5ad',x+13,y+6,1,3);rect(ctx,'#d6e5ad',x+18,y+13,1,3); }
+  if (item.type === 'goku') {
+    // One slow charge and release per scene loop; the first and last frames are quiet.
+    const action = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
+    if (action > 0.18 && action < 0.82) {
+      const travel = Math.max(0, Math.min(1, (action - 0.36) / 0.42));
+      const orbX = x + width - 5 + Math.round(30 * travel);
+      const orbY = y + 23 + bounce;
+      const alpha = Math.min(1, (action - 0.18) / 0.08, (0.82 - action) / 0.08);
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      if (travel > 0) {
+        rect(ctx, '#75d7ec', x + width - 5, orbY + 3, Math.max(1, orbX - (x + width - 5)), 4);
+        rect(ctx, '#afeaf3', x + width - 5, orbY + 4, Math.max(1, orbX - (x + width - 5)), 2);
+      }
+      rect(ctx, '#75d7ec', orbX - 2, orbY, 12, 10);
+      rect(ctx, '#75d7ec', orbX, orbY - 2, 8, 14);
+      rect(ctx, '#afeaf3', orbX, orbY + 1, 8, 8);
+      rect(ctx, '#e8fbf2', orbX + 2, orbY + 3, 5, 4);
+      ctx.restore();
+    }
+  }
   if (item.type === 'godzilla' && Math.sin(t) > 0.62) {
     // A soft, looping burst of fire comes from the snout.
     const flicker = Math.sin(t*5)>0 ? 2 : 0;
@@ -741,6 +774,7 @@ const THOUGHTS = {
   businessman: ['Time for a break!', 'Nice day for a walk!', 'Where\'s my lunch?'],
   buzz: ['Ready for adventure!', 'To the stars!', 'Mission: have fun!'],
   gundam: ['Ready to explore!', 'Hello, friend!', 'Time to fly!'],
+  goku: ['Let\'s train!', 'Here we go!', 'Hello, friend!'],
   dog: ['Woof woof!', 'Woof!', 'Arf arf!'],
   cat: ['Meow meow!', 'Meow!', 'Purr purr!'],
   sheep: ['Baa baa!', 'Baa!'],
