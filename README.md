@@ -10,7 +10,7 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 
 ### World builder
 
-Choose a wheat field, beach, mountain, or city scene; add and arrange up to twelve original pixel characters. Drag them in the preview or select one and use the move buttons. People, cats, dogs, and sheep have looping animations. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
+Choose a wheat field, beach, mountain, city, or outer-space scene; add and arrange up to twelve original pixel characters and vehicles. Drag them in the preview or select one and use the move buttons. People, cats, dogs, sheep, turtles, and vehicles have looping animations. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
 
 ### Photo editor
 

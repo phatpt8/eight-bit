@@ -5,11 +5,17 @@ export const LANDSCAPES = [
   { id: 'beach', label: 'Beach waves', icon: '🌊' },
   { id: 'mountain', label: 'Mountains', icon: '⛰️' },
   { id: 'city', label: 'City lights', icon: '🏙️' },
+  { id: 'space', label: 'Outer space', icon: '🪐' },
 ];
 export const CHARACTERS = [
   { id: 'girl', label: 'Girl', emoji: '👧' }, { id: 'boy', label: 'Boy', emoji: '👦' },
   { id: 'elder-woman', label: 'Elderly woman', emoji: '👵' }, { id: 'elder-man', label: 'Elderly man', emoji: '👴' },
   { id: 'dog', label: 'Dog', emoji: '🐕' }, { id: 'cat', label: 'Cat', emoji: '🐈' }, { id: 'sheep', label: 'Sheep', emoji: '🐑' },
+];
+export const VEHICLES = [
+  { id: 'car', label: 'Car', emoji: '🚗' }, { id: 'bike', label: 'Bike', emoji: '🚲' },
+  { id: 'spaceship', label: 'Spaceship', emoji: '🛸' }, { id: 'rocket', label: 'Rocket', emoji: '🚀' },
+  { id: 'turtle', label: 'Turtle', emoji: '🐢' },
 ];
 const person = [
   '....HHHH....', '...HHHHHH...', '..HHSSSSHH..', '..HSSSSSSH..', '..HSSESESH..',
@@ -19,6 +25,35 @@ const person = [
 const dog = ['............', '..EE.....EE.', '..EEE...EEE.', '...DDDDDDD..', '..DDWDDWDDD.', '..DDDKKDDDD.', '...DDMMMDD..', '....DDDDD...', '..DDDDDDDD..', '.DDDDDDDDD..', '.DD.DD.DD...', '....KK.KK...'];
 const cat = ['............', '..CC.....CC.', '..CCC...CCC.', '..CCCCCCCCC.', '..CCWCCCWCC.', '..CCCCKCCCC.', '...CCMMMCC..', '....CCCCC...', '...CCCCCCC..', '..CCCCCCCC..', '.CC.CC.CC...', '....KK.KK...'];
 const sheep = ['............', '....WWWWW...', '..WWWWWWWWW.', '.WWWWWWWWWW.', '.WWWWFFWWWW.', '.WWWFEFWWWW.', '..WWFFMWWWW.', '..WWWWWWWWW.', '...WWWWWWW..', '....FF.FF...', '....KK.KK...', '............'];
+const car = [
+  '....................', '.....RRRRRRRR.......', '....RRWWWWWWRR......', '...RRWWWWWWWWRR.....',
+  '..RRRRRRRRRRRRRRRR..', '.RRRRRRRRRRRRRRRRRR.', '.RRRYRRRRRRRRRRRYRR.', '.RRRRRRRRRRRRRRRRRR.',
+  '..KKK..........KKK..', '..KHK..........KHK..', '..KKK..........KKK..', '....................',
+];
+const bike = [
+  '....................', '............DD......', '.......DD...DD......', '.......DDD..D.......',
+  '......D...DDD.......', '.....D....D.D.......', '..KKKD....D..DKKK...', '.KK.HKDDD.DDDKK.HK..',
+  '.K.H.K..DDD..K.H.K..', '.KK.HK.......KK.HK..', '..KKK.........KKK...', '....................',
+];
+const spaceship = [
+  '....................', '........WWWW........', '......WWBBBBWW......', '.....WWBBBBBBWW.....',
+  '....WWWWWWWWWWWW....', '..SSSSSSSSSSSSSSSS..', '.SSSYSSYSSYSSYSSYSS.', '..SSSSSSSSSSSSSSSS..',
+  '.....SSSSSSSSSS.....', '.......FF..FF.......', '.......F....F.......', '....................',
+];
+const rocket = [
+  '....RRRR....', '...RRWWRR...', '..RRWWWWRR..', '..RWWWWWWR..', '..RWWBBWWR..', '..RWWBBWWR..',
+  '..RWWWWWWR..', '..RWWWWWWR..', '..RWWWWWWR..', '.RRWWWWWWRR.', '.RRWWWWWWRR.', '.RRWWWWWWRR.',
+  '.RRRRRRRRRR.', '.RR......RR.', '...FF..FF...', '...FF..FF...', '....F..F....', '............',
+];
+const turtle = [
+  '................', '....GGGGGG......', '..GGGGGGGGGG....', '.GGGHHGGHHGGG...', '.GGGGGGGGGGGGTT.',
+  '.GGHHGGHHGGGGTE.', '..GGGGGGGGGGGTT.', '...GGGGGGGGG....', '..TTT.....TTT...', '..TTT.....TTT...', '................',
+];
+const SPRITES = { dog, cat, sheep, car, bike, spaceship, rocket, turtle };
+export function spriteSize(type) {
+  const rows = SPRITES[type] ?? person;
+  return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
+}
 const PALETTES = {
   girl: { H:'#57364a', S:'#f2c5a5', E:'#252c38', M:'#c46f74', O:'#d95c73', P:'#344b73', D:'#302e49' },
   boy: { H:'#51372f', S:'#e9bb96', E:'#252c38', M:'#b76e67', O:'#3b89a0', P:'#3b5679', D:'#303449' },
@@ -27,6 +62,11 @@ const PALETTES = {
   dog: { E:'#8c573f', D:'#c88b55', W:'#fff4d8', K:'#49362f', M:'#efc0a3' },
   cat: { C:'#b49a86', W:'#f9f0cf', K:'#493b39', M:'#e99ca5' },
   sheep: { W:'#f4efd9', F:'#7c6d63', E:'#343641', M:'#e4a5a1', K:'#4e4b50' },
+  car: { R:'#e9635f', W:'#b8e4ed', Y:'#ffe6a1', K:'#334450', H:'#c7d1ca' },
+  bike: { D:'#efbe5c', K:'#34474d', H:'#d4e4db' },
+  spaceship: { W:'#e4f2e8', B:'#72d4dc', S:'#a5b7c8', Y:'#ffdf8a', F:'#f2a76e' },
+  rocket: { R:'#ec746c', W:'#f5efdf', B:'#81cbdc', F:'#f5c46d' },
+  turtle: { G:'#659d6e', H:'#4f7d5d', T:'#a1be7c', E:'#303c39' },
 };
 function rect(ctx, color, x,y,w,h) { ctx.fillStyle=color; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
 function polygon(ctx,color,points) {ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();}
@@ -49,17 +89,25 @@ function background(ctx, type, phase) {
     polygon(ctx,'#edf0e3',[[45,70],[64,48],[81,72],[70,68],[64,73],[57,66]]);polygon(ctx,'#edf0e3',[[145,64],[166,39],[187,69],[176,63],[169,70],[161,61],[154,67]]);
     polygon(ctx,'#5e8a7e',[[0,132],[55,105],[109,135],[165,108],[230,130],[279,101],[320,121],[320,180],[0,180]]);
     rect(ctx,'#a6c58e',0,140,320,40);for(let i=0;i<17;i++){let x=(i*43)%320,y=112+(i*17)%28;rect(ctx,'#416c61',x+5,y+9,3,10);polygon(ctx,'#477765',[[x,y+12],[x+7,y-4],[x+14,y+12]]);}
-  } else {
+  } else if(type==='city') {
     rect(ctx,'#9fb5cf',0,0,320,180);rect(ctx,'#f7d8a0',246,20,20,20);cloud(ctx,31+wave*2,30,'#d9dfe0');
     const colors=['#667c94','#8b8da2','#718e9b','#a59092','#61758b'];
     for(let i=0;i<11;i++){let x=i*31-4,h=42+(i*31)%49;rect(ctx,colors[i%5],x,140-h,27,h);rect(ctx,'#d5a1a0',x+3,136-h,21,3);for(let y=148-h;y<132;y+=10)for(let k=0;k<2;k++)rect(ctx,(i+k)%3?'#f6d990':'#c3d5d3',x+5+k*10,y,4,5);}
     rect(ctx,'#707a84',0,140,320,40);rect(ctx,'#e0cfa6',0,148,320,3);for(let i=0;i<8;i++)rect(ctx,'#e8dbc4',i*44,166,22,2);
+  } else if(type==='space') {
+    rect(ctx,'#172a49',0,0,320,180);rect(ctx,'#203c60',0,120,320,60);
+    for(let i=0;i<65;i++){const x=(i*83+11)%320,y=8+(i*53)%118;const bright=Math.sin(phase+i*1.7)>0.25;rect(ctx,bright?'#f8eaca':'#839db5',x,y,i%9===0?2:1,i%9===0?2:1);}
+    rect(ctx,'#dda889',225,19,37,29);rect(ctx,'#e8bb98',231,14,24,39);rect(ctx,'#c98e7d',230,36,8,4);rect(ctx,'#c98e7d',245,22,9,3);
+    rect(ctx,'#b1b8c5',35,51,18,3);rect(ctx,'#a5bac4',39,46,10,12);rect(ctx,'#e0d6bb',42,43,5,18);
+    polygon(ctx,'#566b80',[[0,147],[45,128],[93,145],[138,125],[197,144],[257,128],[320,145],[320,180],[0,180]]);
+    polygon(ctx,'#8090a1',[[0,165],[52,149],[110,167],[173,147],[233,164],[279,149],[320,161],[320,180],[0,180]]);
+    for(let i=0;i<12;i++) rect(ctx,'#a7acb4',(i*79+15)%320,151+(i*13)%26,6,2);
   }
 }
 function sprite(ctx, item, phase, selected) {
-  const isAnimal = ['dog','cat','sheep'].includes(item.type);
-  const pixels = item.type==='dog'?dog:item.type==='cat'?cat:item.type==='sheep'?sheep:person;
-  const pal=PALETTES[item.type]; const scale=2; const width=24; const h=pixels.length*scale;
+  const isAnimal = ['dog','cat','sheep','turtle'].includes(item.type);
+  const pixels = SPRITES[item.type] ?? person;
+  const pal=PALETTES[item.type]; const scale=2; const { width, height: h } = spriteSize(item.type);
   const x=Math.round(item.x-width/2), y=Math.round(item.y-h); const t=phase+item.seed;
   const bounce=Math.round(Math.sin(t * (isAnimal ? 2 : 1)) * (item.type === 'sheep' ? 0.4 : 0.8));
   rect(ctx,'#263d3d55',x-3,item.y-1,width+6,3);
@@ -73,6 +121,16 @@ function sprite(ctx, item, phase, selected) {
     if (item.type === 'sheep' && ch === 'W' && py <= 2) dy -= Math.sin(t) > 0.5 ? 1 : 0;
     rect(ctx,pal[ch],x+dx,y+dy,scale,scale);
   }));
+  if (item.type === 'spaceship' || item.type === 'rocket') {
+    const flame = Math.sin(t*2) > 0 ? 5 : 2;
+    rect(ctx,'#f3bf72',x+Math.round(width/2)-2,item.y-5,4,flame);
+  }
+  if (item.type === 'car' || item.type === 'bike') {
+    const spin = Math.sin(t*2) > 0;
+    const wheelXs = item.type === 'car' ? [x+6,x+width-10] : [x+4,x+width-8];
+    wheelXs.forEach((wheelX) => rect(ctx, '#f4e3ba', wheelX+(spin?1:0), item.y-5,2,2));
+  }
+  if (item.type === 'turtle') rect(ctx, '#a1be7c', x+width-7, y+7+bounce, 3, 2);
   if (item.type === 'dog') rect(ctx,'#8c573f',x-2,y+14+Math.round(3*Math.sin(t*2)),3,3);
   if (item.type === 'cat') { rect(ctx,'#9b806f',x-3,y+17+Math.round(2*Math.sin(t)),3,7); rect(ctx,'#9b806f',x-5,y+15+Math.round(2*Math.sin(t)),3,3); }
   if (item.type === 'elder-man') { rect(ctx,'#8b664a',x+23,y+18+bounce,2,13); rect(ctx,'#8b664a',x+21,y+17+bounce,4,2); }

@@ -4,12 +4,12 @@ import { FoundationProvider } from 'agentic-design/react';
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { ArrowDownToLine, Maximize, Minimize, Plus, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
-import { CHARACTERS, LANDSCAPES, WIDTH, HEIGHT, renderScene } from './scene';
+import { CHARACTERS, VEHICLES, LANDSCAPES, WIDTH, HEIGHT, renderScene, spriteSize } from './scene';
 import '../App.css';
 import './builder.css';
 
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
-const labelFor = (type) => CHARACTERS.find((item) => item.id === type)?.label ?? type;
+const labelFor = (type) => [...CHARACTERS, ...VEHICLES].find((item) => item.id === type)?.label ?? type;
 function download(blob, name) { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 
 export default function Builder() {
@@ -45,16 +45,26 @@ export default function Builder() {
     return () => clearTimeout(hideControlTimer.current);
   }, [fullscreen]);
   const addCharacter = (type) => {
-    if (characters.length >= 12) { setStatus('Your scene is full. Remove a character to add another.'); return; }
-    const id = nextId.current++; const offset = (characters.length * 31) % 150;
-    setCharacters((previous) => [...previous, { id, type, x: 85 + offset, y: 145 + (characters.length % 3) * 7, seed: id }]);
+    if (characters.length >= 12) { setStatus('Your scene is full. Remove an item to add another.'); return; }
+    const id = nextId.current++;
+    const candidates = [75, 120, 160].flatMap((y) => [35, 96, 160, 224, 285].map((x) => ({ x, y })));
+    const start = candidates.reduce((best, candidate) => {
+      const clearance = characters.length ? Math.min(...characters.map((item) => Math.hypot(candidate.x - item.x, candidate.y - item.y))) : Infinity;
+      const bias = ['spaceship', 'rocket'].includes(type) && candidate.y === 75 ? 8 : 0;
+      return clearance + bias > best.score ? { ...candidate, score: clearance + bias } : best;
+    }, { x: 160, y: 145, score: -1 });
+    setCharacters((previous) => [...previous, { id, type, x: start.x, y: start.y, seed: id }]);
     setSelectedId(id); setStatus(`${labelFor(type)} added. Drag or use the move buttons to place them.`);
   };
-  const move = (id, x, y) => setCharacters((previous) => previous.map((item) => item.id === id ? { ...item, x: clamp(x, 14, WIDTH - 14), y: clamp(y, 38, HEIGHT - 4) } : item));
+  const move = (id, x, y) => setCharacters((previous) => previous.map((item) => {
+    if (item.id !== id) return item;
+    const { width, height } = spriteSize(item.type);
+    return { ...item, x: clamp(x, width / 2 + 2, WIDTH - width / 2 - 2), y: clamp(y, height + 4, HEIGHT - 4) };
+  }));
   const point = (event) => { const rect = canvasRef.current.getBoundingClientRect(); return { x: (event.clientX - rect.left) / rect.width * WIDTH, y: (event.clientY - rect.top) / rect.height * HEIGHT }; };
   const onPointerDown = (event) => {
     if (event.button !== 0) return; const p = point(event);
-    const hit = [...characters].sort((a,b) => b.y-a.y).find((item) => p.x >= item.x - 16 && p.x <= item.x + 16 && p.y >= item.y - 36 && p.y <= item.y + 5);
+    const hit = [...characters].sort((a,b) => b.y-a.y).find((item) => { const { width, height } = spriteSize(item.type); return p.x >= item.x - width / 2 - 4 && p.x <= item.x + width / 2 + 4 && p.y >= item.y - height - 4 && p.y <= item.y + 5; });
     if (!hit) { setSelectedId(null); return; }
     setSelectedId(hit.id); dragRef.current = { id: hit.id, dx: hit.x - p.x, dy: hit.y - p.y }; event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -84,15 +94,16 @@ export default function Builder() {
     <section className="workbench builder-workbench">
       <section className="preview-area builder-preview" aria-label="Scene preview">
         <div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><span>DRAG TO ARRANGE</span></div>
-        <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={frameRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label="Pixel landscape preview. Use character selection and move buttons to position characters." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} onLostPointerCapture={() => { dragRef.current = null; }} /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen'}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button></div>
+        <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={frameRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label="Pixel landscape preview. Use item selection and move buttons to position items." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} onLostPointerCapture={() => { dragRef.current = null; }} /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen'}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button></div>
         <div className="preview-foot"><span>YOUR LITTLE WORLD</span><span>480 × 270 GIF · 6 SEC LOOP</span></div>
         <div className="preview-intro"><span className="builder-kicker">A LITTLE WORLD, MADE BY YOU ✦</span><h1>Make a place<br /><em>to get lost in.</em></h1><p>Pick a view, invite some friends, and make it yours.</p></div>
       </section>
       <aside className="builder-settings" aria-label="World builder settings">
         <div className="builder-panel-title"><div><span className="builder-overline">THE WORLD BUILDER</span><h2>Make it yours<span>.</span></h2></div><span aria-hidden="true">✳</span></div>
         <fieldset className="builder-group"><legend><span>01</span> Choose a landscape</legend><div className="landscape-grid">{LANDSCAPES.map((item) => <button key={item.id} type="button" className={`landscape-option ${landscape === item.id ? 'chosen' : ''}`} aria-pressed={landscape === item.id} onClick={() => setLandscape(item.id)}><span className={`landscape-thumb ${item.id}`} aria-hidden="true"><i /></span><span>{item.label}</span></button>)}</div></fieldset>
-        <fieldset className="builder-group"><legend><span>02</span> Add your characters</legend><p className="builder-hint">Tap to add, then drag them into place.</p><div className="character-grid">{CHARACTERS.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div><small>Up to 12 characters per scene.</small></fieldset>
-        <fieldset className="builder-group"><legend><span>03</span> Arrange the scene</legend>{characters.length === 0 ? <p className="builder-hint">Add a character to start your scene.</p> : <><label htmlFor="scene-character">Select a character</label><select id="scene-character" value={selectedId ?? ''} onChange={(event) => setSelectedId(event.target.value ? Number(event.target.value) : null)}><option value="">Choose a character</option>{characters.map((item,index) => <option key={item.id} value={item.id}>{labelFor(item.type)} {index + 1}</option>)}</select><div className="move-controls"><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x - 4, selected.y)} aria-label="Move selected character left">←</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y - 4)} aria-label="Move selected character up">↑</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y + 4)} aria-label="Move selected character down">↓</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x + 4, selected.y)} aria-label="Move selected character right">→</button><button type="button" disabled={!selected} onClick={removeSelected} aria-label="Remove selected character"><Trash2 size={15} /></button></div></>}</fieldset>
+        <fieldset className="builder-group"><legend><span>02</span> Add your characters</legend><p className="builder-hint">Tap to add, then drag them into place.</p><div className="character-grid">{CHARACTERS.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div><small>People, animals, and vehicles share a limit of 12 per scene.</small></fieldset>
+        <fieldset className="builder-group"><legend><span>03</span> Add vehicles &amp; a turtle</legend><p className="builder-hint">Take a ride or invite a slow-moving friend.</p><div className="character-grid">{VEHICLES.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div></fieldset>
+        <fieldset className="builder-group"><legend><span>04</span> Arrange the scene</legend>{characters.length === 0 ? <p className="builder-hint">Add a character or vehicle to start your scene.</p> : <><label htmlFor="scene-character">Select an item</label><select id="scene-character" value={selectedId ?? ''} onChange={(event) => setSelectedId(event.target.value ? Number(event.target.value) : null)}><option value="">Choose an item</option>{characters.map((item,index) => <option key={item.id} value={item.id}>{labelFor(item.type)} {index + 1}</option>)}</select><div className="move-controls"><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x - 4, selected.y)} aria-label="Move selected item left">←</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y - 4)} aria-label="Move selected item up">↑</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y + 4)} aria-label="Move selected item down">↓</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x + 4, selected.y)} aria-label="Move selected item right">→</button><button type="button" disabled={!selected} onClick={removeSelected} aria-label="Remove selected item"><Trash2 size={15} /></button></div></>}</fieldset>
         <div className="builder-animation"><div><b>Bring it to life</b><small>Gentle looping animation</small></div><button type="button" className={`builder-switch ${animated ? 'on' : ''}`} aria-label="Animate scene" aria-pressed={animated} onClick={() => setAnimated(!animated)}><span /></button></div>
         <div className="exports builder-exports"><button className="export-main" onClick={saveStill}><ArrowDownToLine size={16}/> Save still <span>PNG</span></button><button className="export-gif" onClick={saveGif} disabled={exporting}>{exporting ? 'Creating…' : 'Export loop'} <span>GIF</span></button></div>
         <p className="status" role="status">{status}</p><p className="privacy">Created right here, on your device.</p>
