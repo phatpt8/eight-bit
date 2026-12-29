@@ -41,3 +41,7 @@ These are observed needs from this project, not claims that the broader design d
 ## Motion controls iteration
 
 The effect picker and speed selector follow the Agentic Design native input and motion guidance: visible labels, native select semantics, a clear disabled state for still images, and a still default when reduced motion is requested. The animation phase is continuous when speed changes; GIF export uses one full cycle with frame delays derived from that same speed. The target still needs explicit media-specific contracts for loop timing and preview/export equivalence.
+
+## World builder iteration
+
+The world builder adds a responsive preview-and-settings workspace with native buttons, fieldsets, labeled selection, status feedback, reduced-motion behavior, and button alternatives to dragging. The preview uses a canvas renderer; pixel characters and landscapes are original project artwork. A media-editor pattern in Agentic Design could specify how to keep object selection, keyboard placement, animation settings, and export behavior consistent.

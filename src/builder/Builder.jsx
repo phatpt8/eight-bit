@@ -1,0 +1,103 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'gatsby';
+import { FoundationProvider } from 'agentic-design/react';
+import { GIFEncoder, applyPalette, quantize } from 'gifenc';
+import { ArrowDownToLine, Maximize, Minimize, Plus, Trash2 } from 'lucide-react';
+import foundationTokens from '../foundation.tokens.json';
+import { CHARACTERS, LANDSCAPES, WIDTH, HEIGHT, renderScene } from './scene';
+import '../App.css';
+import './builder.css';
+
+const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+const labelFor = (type) => CHARACTERS.find((item) => item.id === type)?.label ?? type;
+function download(blob, name) { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+
+export default function Builder() {
+  const [landscape, setLandscape] = useState('wheat');
+  const [characters, setCharacters] = useState([{ id: 1, type: 'girl', x: 154, y: 145, seed: 1 }, { id: 2, type: 'dog', x: 202, y: 153, seed: 2 }]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [animated, setAnimated] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [exporting, setExporting] = useState(false);
+  const [status, setStatus] = useState('');
+  const [fullscreen, setFullscreen] = useState(false);
+  const [showFullscreenControl, setShowFullscreenControl] = useState(true);
+  const hideControlTimer = useRef(null);
+  const canvasRef = useRef(null); const frameRef = useRef(null); const dragRef = useRef(null); const nextId = useRef(3);
+  const sceneRef = useRef({ landscape, characters, selectedId, animated });
+  sceneRef.current = { landscape, characters, selectedId, animated };
+  const selected = characters.find((item) => item.id === selectedId);
+
+  useEffect(() => {
+    const canvas = canvasRef.current; const ctx = canvas.getContext('2d');
+    let raf; let started;
+    function draw(now) { if (started === undefined) started = now; const s = sceneRef.current; const phase = s.animated ? ((now - started) / 6000) * Math.PI * 2 : 0; renderScene(ctx, s.landscape, s.characters, phase, s.selectedId); raf = requestAnimationFrame(draw); }
+    raf = requestAnimationFrame(draw); return () => cancelAnimationFrame(raf);
+  }, []);
+  useEffect(() => { const onChange = () => setFullscreen(document.fullscreenElement === frameRef.current); document.addEventListener('fullscreenchange', onChange); return () => document.removeEventListener('fullscreenchange', onChange); }, []);
+  const revealFullscreenControl = () => {
+    setShowFullscreenControl(true);
+    clearTimeout(hideControlTimer.current);
+    if (document.fullscreenElement === frameRef.current) hideControlTimer.current = setTimeout(() => setShowFullscreenControl(false), 2500);
+  };
+  useEffect(() => {
+    if (fullscreen) revealFullscreenControl();
+    else { clearTimeout(hideControlTimer.current); setShowFullscreenControl(true); }
+    return () => clearTimeout(hideControlTimer.current);
+  }, [fullscreen]);
+  const addCharacter = (type) => {
+    if (characters.length >= 12) { setStatus('Your scene is full. Remove a character to add another.'); return; }
+    const id = nextId.current++; const offset = (characters.length * 31) % 150;
+    setCharacters((previous) => [...previous, { id, type, x: 85 + offset, y: 145 + (characters.length % 3) * 7, seed: id }]);
+    setSelectedId(id); setStatus(`${labelFor(type)} added. Drag or use the move buttons to place them.`);
+  };
+  const move = (id, x, y) => setCharacters((previous) => previous.map((item) => item.id === id ? { ...item, x: clamp(x, 14, WIDTH - 14), y: clamp(y, 38, HEIGHT - 4) } : item));
+  const point = (event) => { const rect = canvasRef.current.getBoundingClientRect(); return { x: (event.clientX - rect.left) / rect.width * WIDTH, y: (event.clientY - rect.top) / rect.height * HEIGHT }; };
+  const onPointerDown = (event) => {
+    if (event.button !== 0) return; const p = point(event);
+    const hit = [...characters].sort((a,b) => b.y-a.y).find((item) => p.x >= item.x - 16 && p.x <= item.x + 16 && p.y >= item.y - 36 && p.y <= item.y + 5);
+    if (!hit) { setSelectedId(null); return; }
+    setSelectedId(hit.id); dragRef.current = { id: hit.id, dx: hit.x - p.x, dy: hit.y - p.y }; event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onPointerMove = (event) => { if (!dragRef.current) return; const p = point(event); const drag = dragRef.current; move(drag.id, p.x + drag.dx, p.y + drag.dy); };
+  const removeSelected = () => { if (!selected) return; setCharacters((previous) => previous.filter((item) => item.id !== selected.id)); setStatus(`${labelFor(selected.type)} removed.`); setSelectedId(null); };
+  const renderExport = (phase) => { const canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT; renderScene(canvas.getContext('2d'), landscape, characters, phase); return canvas; };
+  const saveStill = () => { const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080; const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(renderExport(0), 0, 0, canvas.width, canvas.height); canvas.toBlob((blob) => { if (blob) download(blob, 'pixel-world.png'); else setStatus('Could not export the image. Please try again.'); }); };
+  const saveGif = async () => {
+    if (exporting) return; setExporting(true); setStatus('Creating your animation…');
+    try {
+      const frames = 50; const output = document.createElement('canvas'); output.width = 480; output.height = 270; const ctx = output.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingEnabled = false;
+      const gif = GIFEncoder(); let palette;
+      for (let i=0; i<frames; i++) {
+        ctx.drawImage(renderExport(animated ? i / frames * Math.PI * 2 : 0), 0, 0, output.width, output.height);
+        const rgba = ctx.getImageData(0,0,output.width,output.height).data;
+        if (!palette) palette = quantize(rgba, 256);
+        gif.writeFrame(applyPalette(rgba, palette), output.width, output.height, { palette: i === 0 ? palette : undefined, delay: 120, repeat: 0 });
+        if ((i+1)%12===0) { setStatus(`Creating animation: ${i+1} of ${frames} frames…`); await new Promise((resolve) => setTimeout(resolve,0)); }
+      }
+      gif.finish(); download(new Blob([gif.bytes()], { type:'image/gif' }), 'pixel-world.gif'); setStatus('Your GIF is ready.');
+    } catch { setStatus('Could not export the GIF. Please try again.'); } finally { setExporting(false); }
+  };
+  const toggleFullscreen = async () => { try { if (document.fullscreenElement === frameRef.current) await document.exitFullscreen(); else if (frameRef.current?.requestFullscreen) await frameRef.current.requestFullscreen(); else setStatus('Fullscreen is not supported in this browser.'); } catch { setStatus('Could not open fullscreen. Please try again.'); } };
+
+  return <FoundationProvider as="main" className="app-shell builder-shell" tokens={foundationTokens}>
+    <header className="topbar"><Link className="brand" to="/" aria-label="Eight Bit home"><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label="Wallpaper tools"><Link to="/">Photo editor</Link><Link to="/create/" aria-current="page">World builder</Link></nav></header>
+    <section className="workbench builder-workbench">
+      <section className="preview-area builder-preview" aria-label="Scene preview">
+        <div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><span>DRAG TO ARRANGE</span></div>
+        <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={frameRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label="Pixel landscape preview. Use character selection and move buttons to position characters." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} onLostPointerCapture={() => { dragRef.current = null; }} /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen'}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button></div>
+        <div className="preview-foot"><span>YOUR LITTLE WORLD</span><span>480 × 270 GIF · 6 SEC LOOP</span></div>
+        <div className="preview-intro"><span className="builder-kicker">A LITTLE WORLD, MADE BY YOU ✦</span><h1>Make a place<br /><em>to get lost in.</em></h1><p>Pick a view, invite some friends, and make it yours.</p></div>
+      </section>
+      <aside className="builder-settings" aria-label="World builder settings">
+        <div className="builder-panel-title"><div><span className="builder-overline">THE WORLD BUILDER</span><h2>Make it yours<span>.</span></h2></div><span aria-hidden="true">✳</span></div>
+        <fieldset className="builder-group"><legend><span>01</span> Choose a landscape</legend><div className="landscape-grid">{LANDSCAPES.map((item) => <button key={item.id} type="button" className={`landscape-option ${landscape === item.id ? 'chosen' : ''}`} aria-pressed={landscape === item.id} onClick={() => setLandscape(item.id)}><span className={`landscape-thumb ${item.id}`} aria-hidden="true"><i /></span><span>{item.label}</span></button>)}</div></fieldset>
+        <fieldset className="builder-group"><legend><span>02</span> Add your characters</legend><p className="builder-hint">Tap to add, then drag them into place.</p><div className="character-grid">{CHARACTERS.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div><small>Up to 12 characters per scene.</small></fieldset>
+        <fieldset className="builder-group"><legend><span>03</span> Arrange the scene</legend>{characters.length === 0 ? <p className="builder-hint">Add a character to start your scene.</p> : <><label htmlFor="scene-character">Select a character</label><select id="scene-character" value={selectedId ?? ''} onChange={(event) => setSelectedId(event.target.value ? Number(event.target.value) : null)}><option value="">Choose a character</option>{characters.map((item,index) => <option key={item.id} value={item.id}>{labelFor(item.type)} {index + 1}</option>)}</select><div className="move-controls"><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x - 4, selected.y)} aria-label="Move selected character left">←</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y - 4)} aria-label="Move selected character up">↑</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y + 4)} aria-label="Move selected character down">↓</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x + 4, selected.y)} aria-label="Move selected character right">→</button><button type="button" disabled={!selected} onClick={removeSelected} aria-label="Remove selected character"><Trash2 size={15} /></button></div></>}</fieldset>
+        <div className="builder-animation"><div><b>Bring it to life</b><small>Gentle looping animation</small></div><button type="button" className={`builder-switch ${animated ? 'on' : ''}`} aria-label="Animate scene" aria-pressed={animated} onClick={() => setAnimated(!animated)}><span /></button></div>
+        <div className="exports builder-exports"><button className="export-main" onClick={saveStill}><ArrowDownToLine size={16}/> Save still <span>PNG</span></button><button className="export-gif" onClick={saveGif} disabled={exporting}>{exporting ? 'Creating…' : 'Export loop'} <span>GIF</span></button></div>
+        <p className="status" role="status">{status}</p><p className="privacy">Created right here, on your device.</p>
+      </aside>
+    </section>
+    <footer><span>© 2026 EIGHTBIT LAB</span><span>MAKE SOMETHING THAT FEELS LIKE YOU</span><span>✦ ✦ ✦</span></footer>
+  </FoundationProvider>;
+}

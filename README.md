@@ -8,6 +8,12 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 
 ## Features
 
+### World builder
+
+Choose a wheat field, beach, mountain, or city scene; add and arrange up to twelve original pixel characters. Drag them in the preview or select one and use the move buttons. People, cats, dogs, and sheep have looping animations. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
+
+### Photo editor
+
 - Upload an image, frame it with crop controls or drag the preview, and adjust pixel scale and color depth.
 - Choose from still, shimmer, brightness pulse, sunbeam sweep, floating stars, Matrix rain, drifting clouds, floating bubbles, and pixel hearts; control the intensity and speed or use fullscreen.
 - Export a PNG or a 480 × 270 looping GIF (100 frames; loop duration varies from 5 to 20 seconds with speed). GIF encoding runs in the browser and can take time on slower devices.

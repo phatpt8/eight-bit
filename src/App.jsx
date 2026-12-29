@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { withPrefix } from 'gatsby';
+import { Link, withPrefix } from 'gatsby';
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { ArrowDownToLine, ImagePlus, LoaderCircle, RotateCcw, Sparkles, Upload, Maximize, Minimize } from 'lucide-react';
 import { FoundationProvider } from 'agentic-design/react';
 import foundationTokens from './foundation.tokens.json';
 import './App.css';
+import './builder/builder.css';
 
 const ARTWORKS = [
   { src: '/nyan-cat.gif', title: 'Nyan Cat (still frame)', artist: 'Christopher Torres', date: '', url: 'https://www.nyan.cat/credits.php', copyright: '© Christopher Torres', config: { colorLevels: 10, effect: 4, intensity: 0.45 } },
@@ -378,7 +379,7 @@ export default function App() {
     <FoundationProvider as="main" className="app-shell" tokens={foundationTokens}>
       <header className="topbar">
         <a className="brand" href="#home" aria-label="Eight Bit home"><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></a>
-        <div className="top-note"><span className="online-dot" /> YOUR IMAGE STAYS ON THIS DEVICE</div>
+        <nav className="builder-nav" aria-label="Wallpaper tools"><Link to="/" aria-current="page">Photo editor</Link><Link to="/create/">World builder</Link></nav>
       </header>
       <section className={`workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
         <section className="preview-area" aria-label="Wallpaper preview">
