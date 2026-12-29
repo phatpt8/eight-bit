@@ -11,7 +11,7 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 - Upload an image, frame it with crop controls or drag the preview, and adjust pixel scale and color depth.
 - Choose from still, shimmer, brightness pulse, sunbeam sweep, floating stars, Matrix rain, drifting clouds, floating bubbles, and pixel hearts; control the intensity and speed or use fullscreen.
 - Export a PNG or a 480 × 270 looping GIF (100 frames; loop duration varies from 5 to 20 seconds with speed). GIF encoding runs in the browser and can take time on slower devices.
-- Start with a randomly selected artwork and its settings. Motion is disabled initially when the system requests reduced motion.
+- Start with a randomly selected artwork and its settings, or choose another default image. Motion is disabled initially when the system requests reduced motion.
 
 ## Run locally
 
@@ -38,3 +38,5 @@ The default pool includes public-domain works: [South Wind, Clear Sky](https://c
 ## License
 
 The application source is licensed under the [MIT License](LICENSE). Historical artworks in the default pool have their own public-domain status as linked above; third-party dependencies have their own licenses.
+
+The Nyan Cat still frame comes from [nyan.cat](https://www.nyan.cat/) and is © Christopher Torres. It is not covered by this project’s MIT license. The preview uses a still frame of the original GIF; the original GIF animation and music are not included in the exported wallpaper.

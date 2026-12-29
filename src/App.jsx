@@ -8,6 +8,7 @@ import foundationTokens from './foundation.tokens.json';
 import './App.css';
 
 const ARTWORKS = [
+  { src: '/nyan-cat.gif', title: 'Nyan Cat (still frame)', artist: 'Christopher Torres', date: '', url: 'https://www.nyan.cat/credits.php', copyright: '© Christopher Torres', config: { colorLevels: 10, effect: 4, intensity: 0.45 } },
   { src: '/red-fuji.jpg', title: 'South Wind, Clear Sky', artist: 'Katsushika Hokusai', date: 'c. 1830–1832', url: 'https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg', aspect: 1920 / 1282, config: { colorLevels: 8, effect: 3, intensity: 0.45 } },
   { src: '/sailing-boats.jpg', title: 'Sailing Boats, Morning', artist: 'Hiroshi Yoshida', date: '1926', url: 'https://commons.wikimedia.org/wiki/File:Sailing_Boats,_Morning,_Hiroshi_Yoshida.jpg', aspect: 1167 / 1600, config: { colorLevels: 9, effect: 2, intensity: 0.45 } },
   { src: '/hakone-lake.jpg', title: 'The Lake at Hakone', artist: 'Katsushika Hokusai', date: 'c. 1830–1832', url: 'https://commons.wikimedia.org/wiki/File:The_lake_of_Hakone_in_the_Segami_province.jpg', config: { colorLevels: 8, effect: 1, intensity: 0.35 } },
@@ -174,19 +175,20 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [showFullscreenControl, setShowFullscreenControl] = useState(true);
   const hideControlTimer = useRef(null);
-  const [artwork] = useState(() => ARTWORKS[Math.floor(Math.random() * ARTWORKS.length)]);
-  const [image, setImage] = useState(artwork.src);
-  const [filename, setFilename] = useState(`${artwork.title} — ${artwork.artist}${artwork.date ? `, ${artwork.date}` : ''}`);
-  const preset = image === artwork.src ? artwork.config : { colorLevels: 8, effect: 3, intensity: 0.5 };
+  const [initialArtwork] = useState(() => ARTWORKS[Math.floor(Math.random() * ARTWORKS.length)]);
+  const [image, setImage] = useState(initialArtwork.src);
+  const [filename, setFilename] = useState(`${initialArtwork.title} — ${initialArtwork.artist}${initialArtwork.date ? `, ${initialArtwork.date}` : ''}`);
+  const artwork = ARTWORKS.find((item) => item.src === image);
+  const preset = artwork?.config ?? { colorLevels: 8, effect: 3, intensity: 0.5 };
   const defaultZoom = preset.zoom ?? 1;
-  const [pixelSize, setPixelSize] = useState(artwork.config.pixelSize ?? 4);
-  const [colorLevels, setColorLevels] = useState(artwork.config.colorLevels);
+  const [pixelSize, setPixelSize] = useState(initialArtwork.config.pixelSize ?? 4);
+  const [colorLevels, setColorLevels] = useState(initialArtwork.config.colorLevels);
   const [imageAspect, setImageAspect] = useState(16 / 9);
-  const [cropZoom, setCropZoom] = useState(artwork.config.zoom ?? 1);
-  const [cropX, setCropX] = useState(artwork.config.cropX ?? 0.5);
-  const [cropY, setCropY] = useState(artwork.config.cropY ?? 0.5);
-  const [effect, setEffect] = useState(() => preferredEffect(artwork.config.effect));
-  const [intensity, setIntensity] = useState(artwork.config.intensity);
+  const [cropZoom, setCropZoom] = useState(initialArtwork.config.zoom ?? 1);
+  const [cropX, setCropX] = useState(initialArtwork.config.cropX ?? 0.5);
+  const [cropY, setCropY] = useState(initialArtwork.config.cropY ?? 0.5);
+  const [effect, setEffect] = useState(() => preferredEffect(initialArtwork.config.effect));
+  const [intensity, setIntensity] = useState(initialArtwork.config.intensity);
   const [speed, setSpeed] = useState(1);
   const speedRef = useRef(speed);
   speedRef.current = speed;
@@ -300,6 +302,23 @@ export default function App() {
     setCropY(drag.nextY);
   };
 
+  const selectArtwork = (src) => {
+    const selected = ARTWORKS.find((item) => item.src === src);
+    if (!selected) return;
+    if (image.startsWith('blob:')) URL.revokeObjectURL(image);
+    setImage(selected.src);
+    setFilename(`${selected.title} — ${selected.artist}${selected.date ? `, ${selected.date}` : ''}`);
+    setPixelSize(selected.config.pixelSize ?? 4);
+    setColorLevels(selected.config.colorLevels);
+    setCropZoom(selected.config.zoom ?? 1);
+    setCropX(selected.config.cropX ?? 0.5);
+    setCropY(selected.config.cropY ?? 0.5);
+    setEffect(preferredEffect(selected.config.effect));
+    setIntensity(selected.config.intensity);
+    setSpeed(1);
+    setMessage('');
+  };
+
   const onFile = (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) { setMessage('Choose an image file to continue.'); return; }
@@ -371,10 +390,16 @@ export default function App() {
         <div className="settings-panel">
           {settingsOpen && <button className="panel-close" type="button" aria-controls="wallpaper-settings" aria-expanded="true" onClick={() => setSettingsOpen(false)}>&lt; Close</button>}
           <aside id="wallpaper-settings" className="controls" aria-label="Wallpaper settings" inert={!settingsOpen}>
+          <label className="artwork-label" htmlFor="default-artwork">Choose a default image</label>
+          <select className="artwork-select" id="default-artwork" value={artwork?.src ?? ''} onChange={(event) => selectArtwork(event.target.value)}>
+            {!artwork && <option value="">Your uploaded photo</option>}
+            {ARTWORKS.map((item) => <option key={item.src} value={item.src}>{item.title} — {item.artist}</option>)}
+          </select>
+          <div className="artwork-divider">OR</div>
           <button className="upload-button" onClick={() => fileRef.current?.click()}><Upload size={16} /> Upload a photo</button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
           <div className="file-label"><ImagePlus size={14} /> <span>{filename}</span></div>
-          {image === artwork.src && <p className="art-credit">Default artwork: {artwork.url ? <a href={artwork.url} target="_blank" rel="noreferrer">{artwork.title}</a> : artwork.title} by {artwork.artist}{artwork.date ? `, ${artwork.date}` : ''}{artwork.url ? '. Public domain.' : '.'}</p>}
+          {artwork && <p className="art-credit">Default artwork: {artwork.url ? <a href={artwork.url} target="_blank" rel="noreferrer">{artwork.title}</a> : artwork.title} by {artwork.artist}{artwork.date ? `, ${artwork.date}` : ''}. {artwork.copyright ?? (artwork.url ? 'Public domain.' : '')}</p>}
           <div className="rule" />
           <div className="control-head"><span>01 / PIXEL SCALE</span><strong>{pixelSize}px</strong></div>
           <input aria-label="Pixel scale" type="range" min="3" max="22" value={pixelSize} onChange={(event) => setPixelSize(Number(event.target.value))} />

@@ -207,3 +207,7 @@ input[type=range] { background: #006b64; }
 .canvas-frame:fullscreen .fullscreen-button { right: 4px; bottom: 4px; }
 
 .effect-controls small { display: block; margin-top: 8px; color: #465f60; font-size: 11px; line-height: 1.5; }
+
+.artwork-label { display: block; margin-bottom: 8px; color: #263b60; font-size: 12px; font-weight: 600; }
+.artwork-select { width: 100%; padding: 10px; border: 1px solid #9aafa8; border-radius: 6px; color: #142d30; background: #fff; }
+.artwork-divider { padding: 12px 0; color: #657b7a; text-align: center; font: 10px 'DM Mono', monospace; }
