@@ -51,14 +51,23 @@ const fragmentShader = `
     float cycle = 0.5 + 0.5 * sin(time * 2.0);
     if (effect > 1.5 && effect < 2.5) color *= 1.0 - intensity * 0.32 * (1.0 - cycle);
     if (effect > 2.5 && effect < 3.5) {
-      float lights = smoothstep(0.25, 0.75, dot(color, vec3(0.2126, 0.7152, 0.0722)));
-      color = mix(color, vec3(1.0), lights * intensity * 0.32 * cycle);
+      // A warm band sweeps across the image and returns smoothly.
+      float center = 0.5 + 0.65 * sin(time);
+      float beam = exp(-pow((vUv.x + vUv.y * 0.28 - center) / 0.19, 2.0));
+      color = mix(color, vec3(1.0, 0.88, 0.52), beam * intensity * 0.42);
     }
     if (effect > 3.5 && effect < 4.5) {
-      vec2 cell = floor(vUv * grid);
-      float seed = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-      float sparkle = smoothstep(0.95, 0.995, seed) * (0.5 + 0.5 * sin(time + seed * 6.283));
-      color = mix(color, vec3(1.0), sparkle * intensity * 0.28);
+      // A sparse field of pixel stars drifts upward in a seamless loop.
+      vec2 starGrid = vec2(12.0, 7.0);
+      vec2 travel = vec2(vUv.x, vUv.y - time / 6.283);
+      vec2 starCell = floor(travel * starGrid);
+      vec2 wrappedCell = vec2(starCell.x, mod(starCell.y, starGrid.y));
+      vec2 local = fract(travel * starGrid) - 0.5;
+      float seed = fract(sin(dot(wrappedCell, vec2(127.1, 311.7))) * 43758.5453);
+      vec2 pixel = floor(abs(local) * 16.0);
+      float star = max(step(pixel.x, 0.0) * step(pixel.y, 1.0), step(pixel.y, 0.0) * step(pixel.x, 1.0));
+      float twinkle = 0.55 + 0.45 * sin(time + seed * 6.283);
+      color = mix(color, vec3(1.0, 0.94, 0.65), step(0.84, seed) * star * twinkle * intensity * 0.8);
     }
     if (effect > 4.5) {
       vec2 matrixGrid = vec2(48.0, 27.0);
@@ -344,8 +353,8 @@ export default function App() {
               <option value={0}>Still image</option>
               <option value={1}>Pixel shimmer</option>
               <option value={2}>Brightness pulse</option>
-              <option value={3}>Soft glow</option>
-              <option value={4}>Subtle twinkle</option>
+              <option value={3}>Sunbeam sweep</option>
+              <option value={4}>Floating stars</option>
               <option value={5}>Matrix rain</option>
             </select>
             <label htmlFor="intensity">Intensity <output>{Math.round(intensity * 100)}%</output></label>
