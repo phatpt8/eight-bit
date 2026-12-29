@@ -611,6 +611,8 @@ function sprite(ctx, item, phase, selected) {
   }
   pixels.forEach((row,py)=>[...row].forEach((ch,px)=>{
     if (!pal[ch]) return;
+    // Goku's arms are drawn separately so his hands can charge and push forward.
+    if (item.type === 'goku' && py >= 9 && py <= 12 && (px <= 3 || px >= 11)) return;
     let dx=px*scale; let dy=py*scale+bounce;
     if (isPlant && py < pixels.length - 4) dx += Math.round(Math.sin(t) * (item.type === 'palm' ? 2 : 1));
     if (['baby-boy','baby-girl'].includes(item.type) && py >= 10) dy += (px < 6 ? 1 : -1) * Math.round(Math.sin(t) * 1.5);
@@ -720,23 +722,42 @@ function sprite(ctx, item, phase, selected) {
   if (item.type === 'grass') rect(ctx,'#a8cd83',x+12+Math.round(Math.sin(t)),y+5,2,4);
   if (item.type === 'cactus') { rect(ctx,'#d6e5ad',x+13,y+6,1,3);rect(ctx,'#d6e5ad',x+18,y+13,1,3); }
   if (item.type === 'goku') {
-    // One slow charge and release per scene loop; the first and last frames are quiet.
+    // Bring both hands together, thrust forward, then relax before the loop repeats.
     const action = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
+    const ease = (value) => { const v = Math.max(0, Math.min(1, value)); return v * v * (3 - 2 * v); };
+    const charge = ease((action - 0.08) / 0.12);
+    const push = ease((action - 0.36) / 0.10);
+    const relax = 1 - ease((action - 0.76) / 0.14);
+    const handX = Math.round(x + 24 + 4 * charge + 10 * push * relax);
+    const handY = Math.round(y + 23 + bounce - 2 * charge);
+    // Orange sleeves, blue wristbands and two hands stay connected through each pose.
+    rect(ctx, '#ef9551', x + 7, y + 19 + bounce, 8, 4);
+    rect(ctx, '#ef9551', x + 19, y + 19 + bounce, Math.max(4, handX - x - 19), 4);
+    rect(ctx, '#557fb3', handX - 4, handY - 5, 4, 4);
+    rect(ctx, '#557fb3', handX - 4, handY + 3, 4, 4);
+    rect(ctx, '#efc19e', handX, handY - 5, 4, 4);
+    rect(ctx, '#efc19e', handX, handY + 3, 4, 4);
     if (action > 0.18 && action < 0.82) {
-      const travel = Math.max(0, Math.min(1, (action - 0.36) / 0.42));
-      const orbX = x + width - 5 + Math.round(30 * travel);
-      const orbY = y + 23 + bounce;
+      const travel = ease((action - 0.38) / 0.38);
+      const orbX = handX + 5 + Math.round(36 * travel);
       const alpha = Math.min(1, (action - 0.18) / 0.08, (0.82 - action) / 0.08);
+      const radius = Math.round(5 + 6 * ease((action - 0.18) / 0.20));
       ctx.save();
       ctx.globalAlpha *= alpha;
       if (travel > 0) {
-        rect(ctx, '#75d7ec', x + width - 5, orbY + 3, Math.max(1, orbX - (x + width - 5)), 4);
-        rect(ctx, '#afeaf3', x + width - 5, orbY + 4, Math.max(1, orbX - (x + width - 5)), 2);
+        const beamLength = Math.max(1, orbX - handX - 5);
+        rect(ctx, '#75d7ec', handX + 4, handY - 6, beamLength, 12);
+        rect(ctx, '#afeaf3', handX + 4, handY - 4, beamLength, 8);
+        rect(ctx, '#e8fbf2', handX + 4, handY - 2, beamLength, 4);
       }
-      rect(ctx, '#75d7ec', orbX - 2, orbY, 12, 10);
-      rect(ctx, '#75d7ec', orbX, orbY - 2, 8, 14);
-      rect(ctx, '#afeaf3', orbX, orbY + 1, 8, 8);
-      rect(ctx, '#e8fbf2', orbX + 2, orbY + 3, 5, 4);
+      rect(ctx, '#75d7ec', orbX - radius, handY - radius + 3, radius * 2, radius * 2 - 6);
+      rect(ctx, '#75d7ec', orbX - radius + 3, handY - radius, radius * 2 - 6, radius * 2);
+      rect(ctx, '#afeaf3', orbX - radius + 3, handY - radius + 3, radius * 2 - 6, radius * 2 - 6);
+      rect(ctx, '#e8fbf2', orbX - radius + 6, handY - radius + 6, Math.max(2, radius * 2 - 12), Math.max(2, radius * 2 - 12));
+      // A few steady pixel sparks suggest energy without a distracting flash.
+      rect(ctx, '#75d7ec', orbX - 3, handY - radius - 4, 5, 2);
+      rect(ctx, '#afeaf3', orbX + radius + 2, handY - 2, 4, 3);
+      rect(ctx, '#75d7ec', orbX - 2, handY + radius + 2, 4, 2);
       ctx.restore();
     }
   }
@@ -774,7 +795,7 @@ const THOUGHTS = {
   businessman: ['Time for a break!', 'Nice day for a walk!', 'Where\'s my lunch?'],
   buzz: ['Ready for adventure!', 'To the stars!', 'Mission: have fun!'],
   gundam: ['Ready to explore!', 'Hello, friend!', 'Time to fly!'],
-  goku: ['Let\'s train!', 'Here we go!', 'Hello, friend!'],
+  goku: ['Kame... Kame...', 'Kamehameha!'],
   dog: ['Woof woof!', 'Woof!', 'Arf arf!'],
   cat: ['Meow meow!', 'Meow!', 'Purr purr!'],
   sheep: ['Baa baa!', 'Baa!'],
@@ -839,7 +860,8 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
   if (turn >= thoughtLimit || progress < 0.25 || progress > 2.85) return;
   const item = speakers[(turn + thoughtSeed) % speakers.length];
   const phrases = THOUGHTS[item.type];
-  const text = phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length].toUpperCase();
+  const action = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
+  const text = (item.type === 'goku' ? phrases[action < 0.36 ? 0 : 1] : phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length]).toUpperCase();
   ctx.save();
   const width = text.length * 6 + 13;
   const height = 19;

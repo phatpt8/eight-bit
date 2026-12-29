@@ -64,7 +64,7 @@ export default function Builder() {
       const bias = flying && candidate.y <= 95 ? 8 : 0;
       return clearance + bias > best.score ? { ...candidate, score: clearance + bias } : best;
     }, { x: 160, y: 145, score: -1 });
-    const effectClearance = type === 'goku' ? 45 : type === 'godzilla' ? 28 : 0;
+    const effectClearance = type === 'goku' ? 70 : type === 'godzilla' ? 28 : 0;
     const startX = effectClearance ? Math.min(start.x, WIDTH - spriteSize(type).width / 2 - effectClearance) : start.x;
     setCharacters((previous) => [...previous, { id, type, x: startX, y: start.y, seed: id, ...(type === 'traffic-light' ? { lightOn: true } : {}) }]);
     setSelectedId(id); setStatus(`${labelFor(type)} added. Drag or use the move buttons to place them.`);
