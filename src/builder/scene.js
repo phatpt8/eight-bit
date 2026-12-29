@@ -492,6 +492,12 @@ function background(ctx, type, phase) {
     for(let i=0;i<12;i++) rect(ctx,'#a7acb4',(i*79+15)%320,151+(i*13)%26,6,2);
   }
 }
+// Positions are in canvas pixels so smiles stay crisp on every sprite and export.
+const SMILING_FACES = {
+  girl: [9, 10], boy: [9, 10], 'elder-woman': [9, 10], 'elder-man': [9, 10],
+  infant: [9, 8], 'baby-boy': [9, 8], 'baby-girl': [9, 8],
+  businessman: [13, 8], astronaut: [13, 10], buzz: [13, 8],
+};
 function sprite(ctx, item, phase, selected) {
   const isAnimal = ['dog','cat','sheep','cow','turtle','godzilla','kong','dinosaur','bird'].includes(item.type);
   const isPlant = ['tree','grass','flower','sunflower','cactus','palm'].includes(item.type);
@@ -522,6 +528,15 @@ function sprite(ctx, item, phase, selected) {
     if (item.type === 'sheep' && ch === 'W' && py <= 2) dy -= Math.sin(t) > 0.5 ? 1 : 0;
     rect(ctx,pal[ch],x+dx,y+dy,scale,scale);
   }));
+  if (SMILING_FACES[item.type]) {
+    const [mouthX, mouthY] = SMILING_FACES[item.type];
+    const faceX = x + mouthX, faceY = y + mouthY + bounce;
+    // Replace the former single mouth pixel with a small upturned smile.
+    rect(ctx, pal.S, faceX, faceY, 6, 3);
+    rect(ctx, '#9a5c5a', faceX, faceY, 1, 1);
+    rect(ctx, '#9a5c5a', faceX + 5, faceY, 1, 1);
+    rect(ctx, '#9a5c5a', faceX + 1, faceY + 1, 4, 1);
+  }
   if (item.type === 'spaceship' || item.type === 'rocket') {
     const flame = 3 + Math.round((1 + Math.sin(t*2)) * 2);
     rect(ctx,'#f3bf72',x+Math.round(width/2)-2,item.y-5,4,flame);
