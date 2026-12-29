@@ -379,7 +379,7 @@ export default function App() {
     <FoundationProvider as="main" className="app-shell" tokens={foundationTokens}>
       <header className="topbar">
         <a className="brand" href="#home" aria-label="Eight Bit home"><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></a>
-        <nav className="builder-nav" aria-label="Wallpaper tools"><Link to="/" aria-current="page">Photo editor</Link><Link to="/create/">World builder</Link></nav>
+        <nav className="builder-nav" aria-label="Wallpaper tools"><Link to="/" aria-current="page">Photo editor</Link><Link to="/create/">World builder</Link><Link to="/explore/">Space explorer</Link></nav>
       </header>
       <section className={`workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
         <section className="preview-area" aria-label="Wallpaper preview">

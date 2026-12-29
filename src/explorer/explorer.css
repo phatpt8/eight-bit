@@ -1,0 +1,37 @@
+.explorer-shell { max-width: 1500px; }
+.explorer-layout { display:grid; grid-template-columns:minmax(0, 1fr) 310px; gap:28px; align-items:start; padding:45px 0 60px; }
+.explorer-kicker { display:flex; gap:18px; color:#3e8178; font-size:11px; font-weight:800; letter-spacing:.13em; }
+.explorer-kicker span:last-child { color:#82918b; }
+.explorer-main h1 { font-size:clamp(38px, 5vw, 65px); line-height:1; letter-spacing:-.05em; margin:15px 0; color:#1e3437; }
+.explorer-main h1 span { color:#e69177; }
+.explorer-intro { color:#60736e; font-size:16px; max-width:670px; line-height:1.55; margin:0 0 23px; }
+.space-map { overflow:hidden; background:#172b46; border:7px solid #263d43; border-radius:12px; box-shadow:7px 7px 0 #f1d99b; }
+.space-map svg { display:block; width:100%; height:auto; }
+.explorer-astronaut { transition:transform 1.2s cubic-bezier(.45,0,.2,1); }
+.map-caption { color:#aac2c4; padding:0 14px 12px; text-align:right; font-size:9px; font-weight:700; letter-spacing:.08em; }
+.planet-picker { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; margin-top:23px; }
+.planet-picker button { background:#fff; border:1px solid #d5e5de; border-radius:8px; color:#34544f; padding:10px 3px; cursor:pointer; font:inherit; font-size:11px; font-weight:700; }
+.planet-picker button span { display:block; color:#9cb5a9; margin-bottom:5px; font-size:10px; }
+.planet-picker button.active { border-color:#24877b; background:#e5f6ed; box-shadow:0 0 0 1px #24877b; }
+.planet-picker button.active span { color:#24877b; }
+.mission-card { background:#fff; border:1px solid #dce8df; border-radius:14px; padding:24px; box-shadow:0 8px 26px #28493a0a; }
+.mission-tag { color:#42877d; font-size:10px; font-weight:800; letter-spacing:.12em; }
+.mission-card h2 { font-size:29px; letter-spacing:-.04em; color:#233b3b; margin:14px 0 8px; }
+.mission-card > p { font-size:13px; line-height:1.55; color:#71837c; }
+.mission-progress { margin:24px 0; font-size:18px; color:#267e71; }
+.mission-progress strong span { font-size:12px; color:#80918a; }
+.progress-track { height:8px; background:#e9f1eb; border-radius:10px; margin-top:10px; overflow:hidden; }
+.progress-track span { display:block; height:100%; background:#63b998; border-radius:10px; transition:width .4s ease; }
+.planet-fact { background:#f6edda; border:1px solid #eee0be; border-radius:10px; padding:18px; min-height:145px; }
+.planet-fact > span { color:#aa8056; font-size:10px; font-weight:800; letter-spacing:.11em; }
+.planet-fact h3 { margin:10px 0 6px; color:#41463b; font-size:23px; }
+.planet-fact p { margin:0; color:#6f6b58; font-size:14px; line-height:1.5; }
+.mission-next,.mission-reset { width:100%; border:0; border-radius:8px; cursor:pointer; font:inherit; font-weight:700; }
+.mission-next { display:flex; justify-content:space-between; margin-top:19px; padding:15px; color:white; background:#258575; }
+.mission-next:hover { background:#1b6d60; }
+.mission-reset { color:#71837c; background:transparent; padding:13px; font-size:12px; }
+.mission-card .mission-source { font-size:11px; text-align:center; margin-bottom:0; }
+.mission-source a { color:#347c70; }
+@media (max-width: 1000px) { .explorer-layout { grid-template-columns:1fr; padding-top:30px; }.mission-card { max-width:none; }.planet-fact { min-height:0; } }
+@media (max-width: 600px) { .explorer-layout { padding-top:25px; }.planet-picker { grid-template-columns:repeat(4,1fr); }.explorer-main h1 { font-size:39px; }.explorer-intro { font-size:14px; }.map-caption { font-size:8px; }.space-map { border-width:4px; }.explorer-shell .topbar { flex-wrap:wrap; gap:14px; }.explorer-shell .builder-nav { width:100%; justify-content:center; }.explorer-kicker { font-size:9px; } }
+@media (prefers-reduced-motion: reduce) { .explorer-astronaut,.progress-track span { transition:none; } }
