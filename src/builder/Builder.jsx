@@ -4,18 +4,19 @@ import { FoundationProvider } from 'agentic-design/react';
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { ArrowDownToLine, Maximize, Minimize, Plus, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
-import { CHARACTERS, VEHICLES, LANDSCAPES, WIDTH, HEIGHT, renderScene, spriteSize } from './scene';
+import { CATEGORIES, LANDSCAPES, WIDTH, HEIGHT, renderScene, spriteSize } from './scene';
 import '../App.css';
 import './builder.css';
 
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
-const labelFor = (type) => [...CHARACTERS, ...VEHICLES].find((item) => item.id === type)?.label ?? type;
+const labelFor = (type) => CATEGORIES.flatMap((category) => category.items).find((item) => item.id === type)?.label ?? type;
 function download(blob, name) { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 
 export default function Builder() {
   const [landscape, setLandscape] = useState('wheat');
   const [characters, setCharacters] = useState([{ id: 1, type: 'girl', x: 154, y: 145, seed: 1 }, { id: 2, type: 'dog', x: 202, y: 153, seed: 2 }]);
   const [selectedId, setSelectedId] = useState(null);
+  const [categoryId, setCategoryId] = useState('characters');
   const [animated, setAnimated] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState('');
@@ -26,6 +27,7 @@ export default function Builder() {
   const sceneRef = useRef({ landscape, characters, selectedId, animated });
   sceneRef.current = { landscape, characters, selectedId, animated };
   const selected = characters.find((item) => item.id === selectedId);
+  const category = CATEGORIES.find((item) => item.id === categoryId);
 
   useEffect(() => {
     const canvas = canvasRef.current; const ctx = canvas.getContext('2d');
@@ -47,13 +49,14 @@ export default function Builder() {
   const addCharacter = (type) => {
     if (characters.length >= 12) { setStatus('Your scene is full. Remove an item to add another.'); return; }
     const id = nextId.current++;
-    const candidates = [75, 120, 160].flatMap((y) => [35, 96, 160, 224, 285].map((x) => ({ x, y })));
+    const flying = landscape === 'space' && ['astronaut', 'buzz', 'spaceship', 'rocket', 'station'].includes(type);
+    const candidates = (flying ? [65, 95, 125, 155] : [135, 155, 172]).flatMap((y) => [35, 96, 160, 224, 285].map((x) => ({ x, y })));
     const start = candidates.reduce((best, candidate) => {
       const clearance = characters.length ? Math.min(...characters.map((item) => Math.hypot(candidate.x - item.x, candidate.y - item.y))) : Infinity;
-      const bias = ['spaceship', 'rocket'].includes(type) && candidate.y === 75 ? 8 : 0;
+      const bias = flying && candidate.y <= 95 ? 8 : 0;
       return clearance + bias > best.score ? { ...candidate, score: clearance + bias } : best;
     }, { x: 160, y: 145, score: -1 });
-    setCharacters((previous) => [...previous, { id, type, x: start.x, y: start.y, seed: id }]);
+    setCharacters((previous) => [...previous, { id, type, x: start.x, y: start.y, seed: id, ...(type === 'traffic-light' ? { lightOn: true } : {}) }]);
     setSelectedId(id); setStatus(`${labelFor(type)} added. Drag or use the move buttons to place them.`);
   };
   const move = (id, x, y) => setCharacters((previous) => previous.map((item) => {
@@ -69,6 +72,7 @@ export default function Builder() {
     setSelectedId(hit.id); dragRef.current = { id: hit.id, dx: hit.x - p.x, dy: hit.y - p.y }; event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onPointerMove = (event) => { if (!dragRef.current) return; const p = point(event); const drag = dragRef.current; move(drag.id, p.x + drag.dx, p.y + drag.dy); };
+  const toggleLight = () => setCharacters((previous) => previous.map((item) => item.id === selectedId && item.type === 'traffic-light' ? { ...item, lightOn: !item.lightOn } : item));
   const removeSelected = () => { if (!selected) return; setCharacters((previous) => previous.filter((item) => item.id !== selected.id)); setStatus(`${labelFor(selected.type)} removed.`); setSelectedId(null); };
   const renderExport = (phase) => { const canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT; renderScene(canvas.getContext('2d'), landscape, characters, phase); return canvas; };
   const saveStill = () => { const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080; const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(renderExport(0), 0, 0, canvas.width, canvas.height); canvas.toBlob((blob) => { if (blob) download(blob, 'pixel-world.png'); else setStatus('Could not export the image. Please try again.'); }); };
@@ -101,9 +105,13 @@ export default function Builder() {
       <aside className="builder-settings" aria-label="World builder settings">
         <div className="builder-panel-title"><div><span className="builder-overline">THE WORLD BUILDER</span><h2>Make it yours<span>.</span></h2></div><span aria-hidden="true">✳</span></div>
         <fieldset className="builder-group"><legend><span>01</span> Choose a landscape</legend><div className="landscape-grid">{LANDSCAPES.map((item) => <button key={item.id} type="button" className={`landscape-option ${landscape === item.id ? 'chosen' : ''}`} aria-pressed={landscape === item.id} onClick={() => setLandscape(item.id)}><span className={`landscape-thumb ${item.id}`} aria-hidden="true"><i /></span><span>{item.label}</span></button>)}</div></fieldset>
-        <fieldset className="builder-group"><legend><span>02</span> Add your characters</legend><p className="builder-hint">Tap to add, then drag them into place.</p><div className="character-grid">{CHARACTERS.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div><small>People, animals, and vehicles share a limit of 12 per scene.</small></fieldset>
-        <fieldset className="builder-group"><legend><span>03</span> Add vehicles &amp; a turtle</legend><p className="builder-hint">Take a ride or invite a slow-moving friend.</p><div className="character-grid">{VEHICLES.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div></fieldset>
-        <fieldset className="builder-group"><legend><span>04</span> Arrange the scene</legend>{characters.length === 0 ? <p className="builder-hint">Add a character or vehicle to start your scene.</p> : <><label htmlFor="scene-character">Select an item</label><select id="scene-character" value={selectedId ?? ''} onChange={(event) => setSelectedId(event.target.value ? Number(event.target.value) : null)}><option value="">Choose an item</option>{characters.map((item,index) => <option key={item.id} value={item.id}>{labelFor(item.type)} {index + 1}</option>)}</select><div className="move-controls"><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x - 4, selected.y)} aria-label="Move selected item left">←</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y - 4)} aria-label="Move selected item up">↑</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y + 4)} aria-label="Move selected item down">↓</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x + 4, selected.y)} aria-label="Move selected item right">→</button><button type="button" disabled={!selected} onClick={removeSelected} aria-label="Remove selected item"><Trash2 size={15} /></button></div></>}</fieldset>
+        <fieldset className="builder-group"><legend><span>02</span> Add to your world</legend>
+          <p className="builder-hint">Pick a group, then tap something to add it.</p>
+          <div className="category-buttons" aria-label="Choose an item category">{CATEGORIES.map((item) => <button key={item.id} type="button" className={categoryId === item.id ? 'chosen' : ''} aria-pressed={categoryId === item.id} onClick={() => setCategoryId(item.id)}>{item.label}</button>)}</div>
+          <div className="character-grid" aria-label={`${category.label} items`}>{category.items.map((item) => <button type="button" key={item.id} onClick={() => addCharacter(item.id)}><span aria-hidden="true">{item.emoji}</span><b>{item.label}</b><Plus size={12} aria-hidden="true" /></button>)}</div>
+          <small>Add up to 12 items. Drag them around your world!</small>
+        </fieldset>
+        <fieldset className="builder-group"><legend><span>03</span> Move or change an item</legend>{characters.length === 0 ? <p className="builder-hint">Add something to start your world.</p> : <><label htmlFor="scene-character">Pick an item</label><select id="scene-character" value={selectedId ?? ''} onChange={(event) => setSelectedId(event.target.value ? Number(event.target.value) : null)}><option value="">Choose an item</option>{characters.map((item,index) => <option key={item.id} value={item.id}>{labelFor(item.type)} {index + 1}</option>)}</select><div className="move-controls"><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x - 4, selected.y)} aria-label="Move selected item left">←</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y - 4)} aria-label="Move selected item up">↑</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x, selected.y + 4)} aria-label="Move selected item down">↓</button><button type="button" disabled={!selected} onClick={() => move(selected.id, selected.x + 4, selected.y)} aria-label="Move selected item right">→</button><button type="button" disabled={!selected} onClick={removeSelected} aria-label="Remove selected item"><Trash2 size={15} /></button></div>{selected?.type === 'traffic-light' && <button className="light-toggle" type="button" aria-pressed={selected.lightOn} onClick={toggleLight}>🚦 Light: {selected.lightOn ? 'On' : 'Off'}</button>}</>}</fieldset>
         <div className="builder-animation"><div><b>Bring it to life</b><small>Gentle looping animation</small></div><button type="button" className={`builder-switch ${animated ? 'on' : ''}`} aria-label="Animate scene" aria-pressed={animated} onClick={() => setAnimated(!animated)}><span /></button></div>
         <div className="exports builder-exports"><button className="export-main" onClick={saveStill}><ArrowDownToLine size={16}/> Save still <span>PNG</span></button><button className="export-gif" onClick={saveGif} disabled={exporting}>{exporting ? 'Creating…' : 'Export loop'} <span>GIF</span></button></div>
         <p className="status" role="status">{status}</p><p className="privacy">Created right here, on your device.</p>

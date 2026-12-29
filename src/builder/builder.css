@@ -28,3 +28,9 @@
 .landscape-thumb.space { background:#172a49; }
 .landscape-thumb.space:before { background:#e8bb98; box-shadow:-48px 6px 0 -5px #fff3d4, -80px 18px 0 -5px #fff3d4; }
 .landscape-thumb.space:after { height:14px; background:#8090a1; clip-path:polygon(0 60%,25% 0,48% 75%,70% 10%,100% 70%,100% 100%,0 100%); }
+
+.category-buttons { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.category-buttons button { min-height:36px; padding:7px 10px; border:1px solid #d6e5dc; border-radius:8px; background:#fff; color:#31534b; font-size:11px; font-weight:700; }
+.category-buttons button.chosen { background:#006b64; border-color:#006b64; color:#fff; }
+.light-toggle { min-height:38px; margin-top:12px; padding:8px 12px; border:1px solid #a7d3bd; border-radius:7px; color:#07564e; background:#e9f8ed; font-size:12px; font-weight:700; }
+.light-toggle[aria-pressed=false] { color:#52645e; background:#f3f5f2; border-color:#d6e5dc; }
