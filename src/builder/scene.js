@@ -6,6 +6,9 @@ export const LANDSCAPES = [
   { id: 'mountain', label: 'Mountains', icon: '⛰️' },
   { id: 'city', label: 'City lights', icon: '🏙️' },
   { id: 'city-morning', label: 'City morning', icon: '🌇' },
+  { id: 'office', label: 'Office', icon: '🏢' },
+  { id: 'stage', label: 'Theater stage', icon: '🎭' },
+  { id: 'boxing', label: 'Boxing ring', icon: '🥊' },
   { id: 'space', label: 'Outer space', icon: '🪐' },
 ];
 export const CHARACTERS = [
@@ -78,15 +81,42 @@ const turtle = [
   '................', '....GGGGGG......', '..GGGGGGGGGG....', '.GGGHHGGHHGGG...', '.GGGGGGGGGGGGTT.',
   '.GGHHGGHHGGGGTE.', '..GGGGGGGGGGGTT.', '...GGGGGGGGG....', '..TTT.....TTT...', '..TTT.....TTT...', '................',
 ];
-const astronaut = ['...WWWWWW...', '..WWBBBBWW..', '.WWBBBBBBWW.', '.WWBSSSSBWW.', '.WWBSEESBWW.', '.WWBSSSSBWW.', '..WWWWWWWW..', '...WWWWWW...', '..WWWRRWWW..', '.WWWWWWWWWW.', '.WWGGWWGGWW.', '.WWWWWWWWWW.', '..WWWWWWWW..', '...WW..WW...', '...WW..WW...', '..KKK..KKK..'];
-const buzz = ['...PPPPPP...', '..PPSSSSPP..', '.PSSSSSSSSP.', '.PSSSEESS P.'.replace(' ', ''), '..PSSMSSP...', '...SSSSSS...', '..WWGGGGWW..', '.WWGGWWGGWW.', '.WWWWPPWWWW.', '.WWWWWWWWWW.', '.WWGWWWWGWW.', '..WWWWWWWW..', '...WW..WW...', '...WW..WW...', '..GGG..GGG..', '..KKK..KKK..'];
+const businessman = [
+  '.....HHHHHH.....','....HHHHHHHH....','...HHSSSSSSHH...','...HSSESS ESH...'.replace(' ', ''),
+  '...HSSSMSSSHH...','....SSSSSSSS....','.....SSSSSS.....','....OOOWWOOO....',
+  '...OOOWRRWOOO...','..SSOOWRRWOOSS..','..SSOOOOOOOOSS..','..SSOOORROOOSX..',
+  '....OOORROOO.XXX','....PPPPPPPP.XXX','....PPP..PPP.XXX','...DDD....DDD...',
+];
+const astronaut = [
+  '....WWWWWWWW....','...WWBBBBBBWW...','..WWBBBBBBBBWW..','.WWBBSSSSSSBBWW.',
+  '.WWBBSESS ESBBWW.'.replace(' ', ''),'.WWBBSSMMSSBBWW.','..WWBBBBBBBBWW..','...WWWWWWWWWW...',
+  '..GGWWWWWWWWGG..','.GGWWRRWWRRWWGG.','.GGWWWWBBWWWWGG.','..GWWWWWWWWWWG..',
+  '...WWWWWWWWWW...','...WWWW..WWWW...','...WWWW..WWWW...','..KKKK....KKKK..',
+];
+const buzz = [
+  '.....PPPPPP.....','....PPSSSSPP....','...PPSSSSSSPP...','...PSSESS ESP...'.replace(' ', ''),
+  '...PSSSMSSSP....','....PSSSSSP.....','...WWGGGGGGWW...', '..WWGGWWWWGGWW..',
+  '.WWWWWWPPWWWWWW.','.WWGWGWWWWGWGWW.','..WWWWWWWWWWWW..','...WWWWWWWWWW...',
+  '....WWWWWWWW....','....GGG..GGG....','....WWW..WWW....','...KKKK..KKKK...',
+];
 const station = ['............................', '..BBBBB..............BBBBB..', '..BBBBB...WWWWWWWW...BBBBB..', '..BBBBB...WGGWWGGW...BBBBB..', '..BBBBB...WWWWWWWW...BBBBB..', '...SSSSSSSSSSSSSSSSSSSSSS...', '...........WWWWWW...........', '...........WWWWWW...........', '.........SS......SS.........', '............................'];
 const scooter = ['....................', '..............D.....', '..............D.....', '.............DDD....', '.............D......', '....DDDDDDDDDD......', '...DDDDDDDDDDD......', '..KKK........KKK....', '..KHK........KHK....', '..KKK........KKK....', '....................'];
 const ship = ['......................', '........WWWW..........', '........WBBWWW........', '....WWWWWWWWWWW.......', '....WBBWWBBWWBW.......', '....WWWWWWWWWWW.......', '.RRRRRRRRRRRRRRRRRRR..', '..RRRRRRRRRRRRRRRRR...', '...RRRRRRRRRRRRRRR....', '....SSSSSSSSSSSSS.....', '......................'];
 const boat = ['....................', '.........D..........', '.........DWW........', '.........DWWW.......', '.........DWWWW......', '.........DWWWWW.....', '.........DWWWWWW....', '..RRRRRRRRRRRRRRRR..', '...RRRRRRRRRRRRRR...', '....RRRRRRRRRRRR....', '....................'];
 const combine = ['..........................', '.........GGGGGGGG.........', '........GGWWWWWGG.........', '........GGWWWWWGG.........', '...GGGGGGGGGGGGGGGG.......', '..GGGGGGGGGGGGGGGGGG......', '..GGGGGGGGGGGGGGGGGGYYYYY.', '..GGGGGGGGGGGGGGGGGGYYYYY.', '...KKKK.........KKK.......', '..KKHHKK.......KKHKK......', '..KKHHKK.......KKHKK......', '...KKKK.........KKK.......', '..........................'];
-const godzilla = ['......GGG.......', '.....GGGGGG.....', '....GGGWGGGG....', '....GGGGGGMG....', '...GGGGGGGGG....', '..PGGGGGGGG.....', '.PPGGGGGGGGG....', 'PPPGGGGGGGGGG...', '..PGGGGGGGGGG...', '...GGGGGGGGG....', '..GGGGGGGGGGG...', '..GGGG...GGGG...', '..KKK.....KKK...', '................'];
-const kong = ['....HHHHHH......', '...HHHHHHHH.....', '..HHHSSSSHHH....', '..HHSSEESSHH....', '..HHSSMMSSHH....', '...HHSSSSHH.....', '..HHHHHHHHHH....', '.HHHHHHHHHHHH...', '.HHHSSH HSSHHH...'.replace(' ', ''), '.HHHHHHHHHHHH...', '..HHHHHHHHHH....', '...HHH..HHH.....', '..KKKK..KKKK....', '................'];
+const godzilla = [
+  '.....PP...GGGGGG.......','....PPP..GGGGGGGGG.....','...PPPP.GGGGWGGGGGG....',
+  '..PPPPPGGGGGGGGGGGGG...', '..PPPPGGGGGGGGGGGMM....', '.PPPPGGGGGGGGGGGGG.....',
+  'PPPPGGGGGGGGGGGGG......','..PGGGGGGGGGGGGGGG.....','..GGGGGGGGGGGGGGGGG....',
+  '..GGGGGGGGGGGGGGGGGG...','..GGGGGGGGGGGGGGGGGGG..','...GGGGGGGGGGGGGGGGGG..',
+  '....GGGGGGGGGGGGGGG....','....GGGG....GGGG.......','...KKKKK....KKKKK......','.......................',
+];
+const kong = [
+  '.....HHHHHHHH.....','....HHHHHHHHHH....','...HHHHSSSSHHHH...', '..HHHHSSSSSSHHHH..',
+  '..HHHSSESS ESSHHH..'.replace(' ', ''),'..HHHSSMMMMSSHHH..','...HHHSSSSSSHHH...', '..HHHHHHHHHHHHHH..',
+  '.HHHHHHSSSSHHHHHH.','.HHHHHSSSSSSHHHHH.','.HHHSHSSSSSSHS HHH.'.replace(' ', ''),'.HHHHHHHHHHHHHHHH.',
+  '..HHHHHHHHHHHHHH..','...HHHH..HHHH.....','...HHHH..HHHH.....','..KKKK....KKKK....',
+];
 const tree = ['......GGGG......', '....GGGGGGGG....', '...GGGGGGGGGG...', '..GGGLGGGGGGGG..', '.GGGGGGGGGLGGG..', '.GGGGGGGGGGGGG..', '..GGGGGGGGGGG...', '...GGGGGGGGG....', '......DDDD......', '......DDDD......', '......DDDD......', '.....DDDDDD.....'];
 const grass = ['................', '...G....G....G..', '...G...GG...G...', '....G..GG..G....', '.G..GG.GG.GG..G.', '..GGGGGGGGGGGG..', '...GGGGGGGGGG...', '................'];
 const flower = ['......PP........', '....PPYYPP......', '....PPYYPP......', '......PP........', '.......G........', '...GG..G........', '....GG.G........', '......GG........', '.......G........', '.......G........'];
@@ -94,14 +124,14 @@ const sunflower = ['.....YYYY.......', '...YYDDDDYY.....', '..YYDDDDDDYY....', '
 const cactus = ['......GGGG......', '.....GGGGGG.....', '.....GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GG.GGGGGG..GG.', '..GGGGGGGGGGGGG.', '...GGGGGGGGGGG..', '.....GGGGGG.....', '.....GGGGGG.....', '.....GGGGGG.....', '......DDDD......', '.....DDDDDD.....'];
 const lifesaver = ['................', '....WWRRWW......', '..WWWWRRWWWW....', '.RRRR....RRRR...', '.RRRR....RRRR...', '..WWWWRRWWWW....', '....WWRRWW......', '................'];
 const trafficLight = ['....KKKKKK......', '....KRRRRK......', '....KRRRRK......', '....KYYYYK......', '....KYYYYK......', '....KGGGGK......', '....KGGGGK......', '....KKKKKK......', '......KK........', '......KK........', '......KK........', '.....KKKK.......'];
-const SPRITES = { girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, astronaut, buzz, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
+const SPRITES = { girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
 export function spriteSize(type) {
   const rows = SPRITES[type] ?? person;
   return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
 }
 const PALETTES = {
   girl: { H:'#57364a', S:'#f2c5a5', E:'#252c38', M:'#c46f74', O:'#d95c73', P:'#344b73', D:'#302e49' },
-  businessman: { H:'#473630', S:'#dcae8c', E:'#252c38', M:'#a96a5e', O:'#394e70', P:'#303f5b', D:'#252f40' },
+  businessman: { H:'#473630', S:'#dcae8c', E:'#252c38', M:'#a96a5e', O:'#394e70', P:'#303f5b', D:'#252f40', W:'#f5efe5', R:'#de766a', X:'#aa805a' },
   astronaut: { W:'#f2f4e9', B:'#91d9e8', S:'#e8bb98', E:'#293e48', R:'#e98672', G:'#8ac8a9', K:'#4c6170' },
   buzz: { P:'#7661a8', S:'#efc3a5', E:'#2a3448', M:'#b96d71', W:'#f6f7ed', G:'#8cbd64', K:'#48527b' },
   boy: { H:'#51372f', S:'#e9bb96', E:'#252c38', M:'#b76e67', O:'#3b89a0', P:'#3b5679', D:'#303449' },
@@ -140,7 +170,7 @@ function background(ctx, type, phase) {
     rect(ctx,'#b7dfe2',0,0,320,180);rect(ctx,'#f8e6a3',242,18,22,22);cloud(ctx,34+wave*3,37);cloud(ctx,172-wave*2,24);
     polygon(ctx,'#90b8a0',[[0,108],[48,75],[101,103],[166,68],[237,99],[282,70],[320,91],[320,140],[0,140]]);
     polygon(ctx,'#aac8a6',[[0,112],[64,91],[123,110],[187,86],[252,110],[320,87],[320,130],[0,130]]);
-    rect(ctx,'#e7c56e',0,111,320,69);polygon(ctx,'#d7ad5b',[[0,143],[58,126],[115,143],[171,124],[232,140],[320,120],[320,180],[0,180]]);
+    rect(ctx,'#e7c56e',0,111,320,69);polygon(ctx,'#f2d995',[[144,111],[158,111],[220,180],[84,180]]);polygon(ctx,'#d7ad5b',[[0,143],[58,126],[115,143],[171,124],[232,140],[320,120],[320,180],[0,180]]);
     for(let i=0;i<86;i++){const x=(i*47)%320,y=118+(i*29)%62; const sway=Math.round(Math.sin(phase+i)*1.5);rect(ctx,'#a68148',x,y,1,7);rect(ctx,i%2?'#f7dd82':'#bd8a45',x+sway,y-2,3,4);}
   } else if(type==='beach') {
     rect(ctx,'#9bd8e2',0,0,320,180);rect(ctx,'#ffdea4',248,20,20,20);cloud(ctx,35+wave*3,32);cloud(ctx,178-wave*2,41);
@@ -154,7 +184,32 @@ function background(ctx, type, phase) {
     polygon(ctx,'#edf0e3',[[45,70],[64,48],[81,72],[70,68],[64,73],[57,66]]);polygon(ctx,'#edf0e3',[[145,64],[166,39],[187,69],[176,63],[169,70],[161,61],[154,67]]);
     polygon(ctx,'#a4bfbd',[[0,120],[40,87],[90,122],[145,79],[205,123],[266,90],[320,120],[320,150],[0,150]]);
     polygon(ctx,'#5e8a7e',[[0,132],[55,105],[109,135],[165,108],[230,130],[279,101],[320,121],[320,180],[0,180]]);
-    rect(ctx,'#a6c58e',0,140,320,40);for(let i=0;i<17;i++){let x=(i*43)%320,y=112+(i*17)%28;rect(ctx,'#416c61',x+5,y+9,3,10);polygon(ctx,'#477765',[[x,y+12],[x+7,y-4],[x+14,y+12]]);}
+    rect(ctx,'#a6c58e',0,140,320,40);polygon(ctx,'#c4d2a0',[[137,140],[149,140],[206,180],[101,180]]);for(let i=0;i<17;i++){let x=(i*43)%320,y=112+(i*17)%28;rect(ctx,'#416c61',x+5,y+9,3,10);polygon(ctx,'#477765',[[x,y+12],[x+7,y-4],[x+14,y+12]]);}
+  } else if(type==='office') {
+    rect(ctx,'#d7e8e4',0,0,320,180);rect(ctx,'#c7ddd9',0,90,320,40);
+    rect(ctx,'#edf5e9',25,20,105,68);rect(ctx,'#8dc6d2',30,25,95,58);rect(ctx,'#f8e6ac',103,31,11,11);
+    for(let i=0;i<7;i++){const x=31+i*15,h=12+(i*17)%22;rect(ctx,'#a4bfbe',x,83-h,13,h);}
+    rect(ctx,'#edf5e9',76,25,4,58);rect(ctx,'#edf5e9',30,52,95,4);
+    rect(ctx,'#a6c4bd',194,27,84,54);rect(ctx,'#f1f4e7',198,31,76,46);
+    rect(ctx,'#d8be9f',214,89,87,9);polygon(ctx,'#ba9f86',[[214,98],[301,98],[298,125],[217,125]]);
+    rect(ctx,'#8d786b',224,117,6,24);rect(ctx,'#8d786b',290,117,6,24);rect(ctx,'#657c7a',242,73,30,18);rect(ctx,'#b5d5d2',245,76,24,12);
+    rect(ctx,'#b88870',282,103,10,9);rect(ctx,'#7ba681',285,88,4,16);rect(ctx,'#8bb68b',280,91+wave,14,4);
+    polygon(ctx,'#b8c5b5',[[0,120],[320,120],[320,180],[0,180]]);for(let i=0;i<8;i++){const x=i*50-15;polygon(ctx,'#aabbb0',[[160,120],[x,180],[x+2,180]]);}rect(ctx,'#d5e0cb',0,137,320,2);
+  } else if(type==='stage') {
+    rect(ctx,'#233c55',0,0,320,180);rect(ctx,'#33546a',38,22,244,105);
+    polygon(ctx,'#f0d99d33',[[78,14],[98,14],[150+wave*5,128],[20+wave*5,128]]);polygon(ctx,'#f0d99d33',[[222,14],[242,14],[300-wave*5,128],[170-wave*5,128]]);
+    rect(ctx,'#8d5360',0,0,39,132);rect(ctx,'#8d5360',281,0,39,132);rect(ctx,'#a96a73',0,0,320,18);
+    for(let x=5;x<37;x+=10)rect(ctx,'#a96a73',x,18,3,111);for(let x=287;x<320;x+=10)rect(ctx,'#a96a73',x,18,3,111);
+    rect(ctx,'#efd5a2',32,125,256,4);polygon(ctx,'#a77b69',[[35,129],[285,129],[320,180],[0,180]]);
+    for(let x=-80;x<400;x+=50)polygon(ctx,'#c99d81',[[160,129],[x,180],[x+2,180]]);for(let y=144;y<180;y+=12)rect(ctx,'#bd927c',0,y,320,1);
+  } else if(type==='boxing') {
+    rect(ctx,'#c9dddc',0,0,320,180);rect(ctx,'#a6c4c6',0,86,320,44);
+    for(let i=0;i<12;i++){const x=i*29;rect(ctx,i%2?'#8aa9a8':'#9db8b2',x,86+(i%3)*3,18,5);rect(ctx,i%2?'#d8c6a9':'#e5d7bd',x+6,80+(i%3)*3+Math.round(Math.sin(phase+i)*0.5),4,4);}
+    polygon(ctx,'#8baebb',[[43,101],[277,101],[310,165],[10,165]]);polygon(ctx,'#b4d2d1',[[51,107],[269,107],[294,155],[26,155]]);
+    for(let x=50;x<300;x+=55)polygon(ctx,'#9cc1c6',[[160,108],[x,155],[x+1,155]]);
+    rect(ctx,'#e5e4d7',25,91,270,3);rect(ctx,'#de8178',25,105,270,3);rect(ctx,'#e5e4d7',25,119,270,3);
+    rect(ctx,'#d26e68',22,83,7,76);rect(ctx,'#70a6b0',291,83,7,76);rect(ctx,'#f6e5c7',19,80,13,7);rect(ctx,'#f6e5c7',288,80,13,7);
+    rect(ctx,'#7c9fa6',0,166,320,14);
   } else if(type==='city-morning') {
     rect(ctx,'#b8dfe4',0,0,320,180);rect(ctx,'#f9dfa5',243,20,20,20);cloud(ctx,34+wave*2,35,'#f8f3dd');
     const far=['#b5ced0','#a4c4c6','#c8d9d3'];
@@ -209,7 +264,16 @@ function sprite(ctx, item, phase, selected) {
     const wheelXs = item.type === 'car' ? [x+6,x+width-10] : [x+4,x+width-8];
     wheelXs.forEach((wheelX) => rect(ctx, '#f4e3ba', wheelX+(spin?1:0), item.y-5,2,2));
   }
-  if (item.type === 'godzilla') rect(ctx, '#a3bfaa', x+width-6,y+4+bounce,3,2);
+  if (item.type === 'godzilla') {
+    rect(ctx, '#a3bfaa', x+width-9,y+6+bounce,3,2);
+    if (Math.sin(t) > 0.62) {
+      const flicker = Math.sin(t*5)>0 ? 2 : 0;
+      rect(ctx,'#ec8a5e',x+width-4,y+8+bounce,12,7);
+      rect(ctx,'#ec8a5e',x+width+7,y+6+bounce,8+flicker,8);
+      rect(ctx,'#f6c873',x+width-3,y+10+bounce,16+flicker,3);
+      rect(ctx,'#f6c873',x+width+15+flicker,y+7+bounce,3,3);
+    }
+  }
   if (item.type === 'kong' && Math.sin(t)>0.25) rect(ctx, '#d0ae91', x+2,y+14+bounce,3,3);
   if (item.type === 'turtle') rect(ctx, '#a1be7c', x+width-7, y+7+bounce, 3, 2);
   if (item.type === 'dog') rect(ctx,'#8c573f',x-2,y+14+Math.round(3*Math.sin(t*2)),3,3);

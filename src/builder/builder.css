@@ -37,3 +37,13 @@
 
 .landscape-thumb.city-morning { background:#b8dfe4; }
 .landscape-thumb.city-morning:after { height:26px; background:#9aaba9; clip-path:polygon(0 35%,14% 35%,14% 5%,28% 5%,28% 45%,44% 45%,44% 0,62% 0,62% 35%,78% 35%,78% 15%,100% 15%,100% 100%,0 100%); }
+
+.landscape-thumb.office { background:#d7e8e4; }
+.landscape-thumb.office:before { top:6px; left:12px; width:45px; height:23px; border:3px solid #f3f5e9; border-radius:0; background:#8dc6d2; }
+.landscape-thumb.office:after { height:13px; background:#b8c5b5; }
+.landscape-thumb.stage { background:#33546a; border-left:12px solid #8d5360; border-right:12px solid #8d5360; }
+.landscape-thumb.stage:before { background:#f6dfa3; width:7px; height:7px; right:22px; }
+.landscape-thumb.stage:after { height:13px; background:#a77b69; }
+.landscape-thumb.boxing { background:#c9dddc; }
+.landscape-thumb.boxing:before { top:13px; left:12px; right:12px; width:auto; height:13px; border:2px solid #de8178; border-radius:0; background:#b4d2d1; }
+.landscape-thumb.boxing:after { height:9px; background:#8baebb; }

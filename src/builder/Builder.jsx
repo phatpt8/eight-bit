@@ -84,7 +84,7 @@ export default function Builder() {
       for (let i=0; i<frames; i++) {
         ctx.drawImage(renderExport(animated ? i / frames * Math.PI * 2 : 0), 0, 0, output.width, output.height);
         const rgba = ctx.getImageData(0,0,output.width,output.height).data;
-        if (!palette) palette = quantize(rgba, 256);
+        if (!palette) palette = [...quantize(rgba, 252), [236, 138, 94], [246, 200, 115], [238, 118, 113], [135, 200, 145]];
         gif.writeFrame(applyPalette(rgba, palette), output.width, output.height, { palette: i === 0 ? palette : undefined, delay: 120, repeat: 0 });
         if ((i+1)%12===0) { setStatus(`Creating animation: ${i+1} of ${frames} frames…`); await new Promise((resolve) => setTimeout(resolve,0)); }
       }

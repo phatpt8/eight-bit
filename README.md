@@ -10,7 +10,7 @@ Turn a photo into a pixel-art wallpaper, experiment with motion, and download a 
 
 ### World builder
 
-Choose a wheat field, beach, mountain, city, morning city, or outer-space scene; add and arrange up to twelve original pixel characters and vehicles. Drag them in the preview or select one and use the move buttons. Choose characters, vehicles, animals, plants, and tools from labeled categories. Objects have playful animations, and traffic lights can be turned on or off. Flowers attract butterflies, sheep hop over puddles, and a spaceship above a cow makes a gentle beam. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
+Choose a wheat field, beach, mountain, city, morning city, office, theater stage, boxing ring, or outer-space scene; add and arrange up to twelve original pixel characters and vehicles. Drag them in the preview or select one and use the move buttons. Choose characters, vehicles, animals, plants, and tools from labeled categories. Objects have playful animations, and traffic lights can be turned on or off. Flowers attract butterflies, sheep hop over puddles, and a spaceship above a cow makes a gentle beam. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
 
 ### Photo editor
 
