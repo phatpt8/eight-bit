@@ -662,16 +662,22 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
   const phrases = THOUGHTS[item.type];
   const text = phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length].toUpperCase();
   ctx.save();
-  const width = text.length * 6 + 9;
-  const height = 15;
+  const width = text.length * 6 + 13;
+  const height = 19;
   const left = Math.max(2, Math.min(WIDTH - width - 2, Math.round(item.x - width / 2)));
-  const top = Math.max(2, Math.round(item.y - spriteSize(item.type).height - height - 7));
-  rect(ctx, '#36544f', left, top, width, height);
-  rect(ctx, '#fffdf0', left + 1, top + 1, width - 2, height - 2);
-  const tailX = Math.max(left + 3, Math.min(left + width - 5, item.x - 2));
-  rect(ctx, '#fffdf0', tailX, top + height - 1, 4, 2);
-  rect(ctx, '#fffdf0', tailX + 1, top + height + 1, 2, 2);
-  drawBubbleText(ctx, text, left + 5, top + 4);
+  const top = Math.max(2, Math.round(item.y - spriteSize(item.type).height - height - 8));
+  // Stepped corners and a double border keep the frame crisp at pixel scale.
+  const outline = '#2b3645', fill = '#fffdf0';
+  rect(ctx, outline, left + 2, top, width - 4, height);
+  rect(ctx, outline, left, top + 2, width, height - 4);
+  rect(ctx, '#a7b5b3', left + 2, top + 2, width - 4, height - 4);
+  rect(ctx, fill, left + 3, top + 3, width - 6, height - 6);
+  const tailX = Math.max(left + 5, Math.min(left + width - 11, item.x - 3));
+  rect(ctx, outline, tailX, top + height - 2, 8, 3);
+  rect(ctx, outline, tailX + 2, top + height + 1, 4, 2);
+  rect(ctx, fill, tailX + 2, top + height - 3, 4, 4);
+  rect(ctx, fill, tailX + 3, top + height + 1, 2, 1);
+  drawBubbleText(ctx, text, left + 7, top + 6);
   ctx.restore();
 }
 export function renderScene(ctx, landscape, characters, phase, selectedId = null, thoughts = false, thoughtSeed = 0, thoughtLimit = Infinity) {
