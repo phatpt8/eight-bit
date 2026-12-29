@@ -132,3 +132,26 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
 @media (prefers-reduced-motion:reduce) { .sea-wave,.sea-bubbles,.pet-scene .pet-type-dolphin .pet-sprite { animation:none !important; } }
 
 .night .sea-sun { fill:#f4e7bd; }
+.pet-challenge-picker { margin:24px 0 0; padding:17px; border:1px solid #d5e7db; border-radius:12px; background:#f7fbf5; }
+.pet-challenge-picker legend { padding:0 6px; color:#214940; font-weight:700; font-size:16px; }
+.pet-challenge-picker p,.pet-challenge-picker>small { display:block; margin:0 0 12px; color:#60796e; font-size:12px; line-height:1.45; }
+.pet-challenge-picker>small { margin:10px 0 0; }
+.challenge-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.challenge-option { display:flex; align-items:start; gap:9px; min-width:0; padding:12px; border:1px solid #d4e6d9; border-radius:8px; background:#fff; cursor:pointer; }
+.challenge-option.selected { border-color:#438e75; background:#e9f5e9; }
+.challenge-option:focus-within { outline:2px solid #277966; outline-offset:2px; }
+.challenge-option input { accent-color:#287c64; margin:3px 0 0; flex:none; }
+.challenge-option b,.challenge-option small { display:block; color:#275a4d; }
+.challenge-option b { font-size:13px; }.challenge-option small { margin-top:4px; font-size:11px; line-height:1.35; color:#5f786e; }
+.pet-growth { display:block; transform-origin:50% 100%; }
+.stage-young .pet-growth { transform:scale(.78); }
+.stage-old .pet-growth { filter:saturate(.7); }
+.pet-stage-badge { display:inline-block; padding:4px 8px; margin-top:7px; border-radius:6px; background:#eef7e7; color:#477360 !important; letter-spacing:0 !important; }
+.pet-life { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:15px; padding:10px; background:#f4f8e9; border-radius:8px; }
+.pet-life div span,.pet-life strong { display:block; }.pet-life div span { font-size:10px; color:#71877a; }.pet-life strong { color:#315d4c; font-size:13px; margin-top:3px; }
+.pet-life p { max-width:56%; margin:0; color:#617a65; font-size:11px; line-height:1.4; text-align:right; }
+.pet-challenge-control { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; color:#42685c; font-size:12px; font-weight:700; }
+.pet-challenge-control select { min-width:120px; max-width:65%; padding:7px; border:1px solid #cfe2d7; border-radius:7px; background:#fff; color:#285c4c; font:inherit; }
+.pet-surprise { padding:10px; border-radius:8px; background:#fff2d6; color:#76532f; font-size:12px; line-height:1.45; }
+.pet-surprise b { display:block; }
+@media (max-width:500px) { .challenge-options { grid-template-columns:1fr; }.challenge-option { padding:9px 10px; }.challenge-option small { margin-top:2px; } }

@@ -4,7 +4,7 @@ import { FoundationProvider } from 'agentic-design/react';
 import { Apple, Heart, Sparkles, Stethoscope, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
-import { PETS, ACTION_COOLDOWN, advance, care, careReason, checkpoint, isNight, newPet, petMood, resting } from './petLogic.mjs';
+import { PETS, ACTION_COOLDOWN, advance, care, careReason, checkpoint, isNight, lifeStage, newPet, petMood, resting } from './petLogic.mjs';
 import { openPetStore } from './petStorage.mjs';
 import PetArt from './PetArt';
 import PetHabitat from './PetHabitat';
@@ -23,6 +23,7 @@ function PocketPetContent({ store }) {
   const [book, setBook] = useState(store.initial);
   const [storageAvailable, setStorageAvailable] = useState(store.mode !== 'memory');
   const [choosing, setChoosing] = useState(!store.initial.selected);
+  const [challenge, setChallenge] = useState('steady');
   const [now, setNow] = useState(() => Date.now());
   const [reaction, setReaction] = useState('');
   const [reactionNumber, setReactionNumber] = useState(0);
@@ -35,6 +36,10 @@ function PocketPetContent({ store }) {
   const sleeping = displayPet ? resting(displayPet, species, now) : false;
   const night = isNight(now);
   const mood = displayPet ? petMood(displayPet, sleeping) : 'happy';
+  const stage = displayPet ? lifeStage(displayPet, now) : 'young';
+  const stageName = { young:'Young', grown:'Grown-up', old:'Old' };
+  const surpriseText = { snack:'A burst of energy made your friend hungry!', mess:'Oops, your friend made a little mess!', bored:'Your friend found a toy and wants to play!', happy:'A happy surprise brightened their day!' };
+  const recentSurprise = displayPet?.lastSurprise && now - displayPet.lastSurprise.at < 30 * 60000 ? displayPet.lastSurprise : null;
   const moodText = { sick:'A little under the weather!', dirty:'My home needs cleaning!', hungry:'A snack, please?', thirsty:species?.id === 'dolphin' ? 'A fish, please?' : 'A drink, please?', sad:'I feel a little sad.', bored:'Want to play?', sleeping:'Zzz... resting!', happy:'Happy to see you!' };
   useEffect(() => { document.title = `${translate(locale, 'Pocket pet')} | Eight Bit Wallpaper Lab`; }, [locale]);
   const updateBook = useCallback(async (change) => {
@@ -69,7 +74,7 @@ function PocketPetContent({ store }) {
     const timestamp = Date.now();
     await updateBook((previous) => {
       const saved = checkpoint(previous, timestamp);
-      return { selected:type.id, pets:{ ...saved.pets, [type.id]:saved.pets[type.id] ? advance(saved.pets[type.id], type, timestamp) : newPet(timestamp) } };
+      return { selected:type.id, pets:{ ...saved.pets, [type.id]:saved.pets[type.id] ? advance(saved.pets[type.id], type, timestamp) : newPet(timestamp, challenge, Math.floor(timestamp / 1000) ^ type.id.charCodeAt(0)) } };
     });
     setNow(timestamp); setChoosing(false); setReaction('hello'); setReactionNumber((value) => value + 1); setMessage('');
     requestAnimationFrame(() => roomRef.current?.focus());
@@ -100,6 +105,11 @@ function PocketPetContent({ store }) {
       <div className="pet-heading"><div><div className="pet-overline">✦ {t('A LITTLE FRIEND FOR YOU')}</div><h1>{t('Pocket pet')}<span>!</span></h1><p>{t('A little friend, a little care, and lots of happy moments.')}</p></div><div className="pet-save-note">♡ {storageAvailable ? t('Saved on this device') : t('Saving is unavailable in this browser')}</div></div>
       {choosing ? <section ref={chooserRef} tabIndex={-1} className="pet-chooser" aria-label={t('Choose your pet')}>
         <div className="chooser-intro"><span>01 / {t('MEET YOUR FRIENDS')}</span><h2>{t('Who would you like to meet?')}</h2><p>{t('Pick a friend to care for. You can visit the others anytime!')}</p></div>
+        <fieldset className="pet-challenge-picker"><legend>{t('Choose a challenge')}</legend><p>{t('Pick the pace for a new friend. You can change it later.')}</p><div className="challenge-options">{[
+          { id:'gentle', name:'Gentle', description:'More time between care and fewer surprises.' },
+          { id:'steady', name:'Steady', description:'A little care and a few surprises.' },
+          { id:'lively', name:'Lively', description:'More care and more surprises!' },
+        ].map((level) => <label key={level.id} className={`challenge-option ${challenge === level.id ? 'selected' : ''}`}><input type="radio" name="pet-challenge" value={level.id} checked={challenge === level.id} onChange={() => setChallenge(level.id)} /><span><b>{t(level.name)}</b><small>{t(level.description)}</small></span></label>)}</div><small>{t('Friends you have already met keep their own challenge.')}</small></fieldset>
         <div className="pet-options">{PETS.map((item) => <button key={item.id} type="button" className="pet-option" onClick={() => choose(item)}><span className={`pet-option-art pet-option-${item.id}`}><PetArt type={item.id} /></span><span><b>{t(item.label)}</b><small>{t(item.habit)}</small></span><span className="pet-option-arrow" aria-hidden="true">↗</span>{book.pets[item.id] && <span className="pet-visited">{t('Your friend')}</span>}</button>)}</div>
       </section> : <div className="pet-workspace">
         <section ref={roomRef} tabIndex={-1} className="pet-playroom" aria-label={t('Your pet’s home')}>
@@ -108,13 +118,16 @@ function PocketPetContent({ store }) {
             <PetHabitat type={species.id} />
             <div className="pet-night-overlay" aria-hidden="true" />
             <div className="pet-speech" aria-live="polite">{t(moodText[mood])}</div>
-            <button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} /><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button>
+            <button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button>
             {displayPet.poop > 0 && <div className="pet-poops" aria-label={t('Your pet needs cleaning')}>{Array.from({ length:displayPet.poop }, (_, index) => <span key={index} aria-hidden="true"><PixelPoop /></span>)}</div>}
           </div>
-          <div className="pet-room-foot"><div><span>{t('YOUR LITTLE FRIEND')}</span><h2>{t(species.label)} <span aria-hidden="true">♡</span></h2></div><p>{t(species.habit)}</p></div>
+          <div className="pet-room-foot"><div><span>{t('YOUR LITTLE FRIEND')}</span><h2>{t(species.label)} <span aria-hidden="true">♡</span></h2><span className="pet-stage-badge">{t(stageName[stage])}</span></div><p>{t(species.habit)}</p></div>
         </section>
         <aside className="pet-dashboard" aria-label={t('Pet care')}>
           <div className="pet-card-title"><span>✦ {t('CARE CORNER')}</span><h2>{t('How are they feeling?')}</h2><p>{t('Every friend has their own rhythm. Check in whenever you can!')}</p></div>
+          <div className="pet-life"><div><span>{t('Life stage')}</span><strong>{t(stageName[stage])}</strong></div><p>{stage === 'young' ? t('Grows up after 3 days together.') : stage === 'grown' ? t('Becomes old after 10 days together.') : t('A cherished old friend, here to stay.')}</p></div>
+          <label className="pet-challenge-control"><span>{t('Challenge')}</span><select value={displayPet.challenge || 'steady'} onChange={(event) => { const level = event.target.value; const timestamp = Date.now(); void updateBook((previous) => { const current = previous.pets[species.id]; if (!current) return previous; return { ...previous, pets:{ ...previous.pets, [species.id]:{ ...advance(current, species, timestamp), challenge:level } } }; }); setNow(timestamp); }}><option value="gentle">{t('Gentle')}</option><option value="steady">{t('Steady')}</option><option value="lively">{t('Lively')}</option></select></label>
+          {recentSurprise && <p className="pet-surprise" role="status"><b>✦ {t('Surprise!')}</b> {t(surpriseText[recentSurprise.kind])}</p>}
           <div className="pet-stats"><Stat label={t('Fullness')} value={displayPet.food} icon="◕" /><Stat label={t(species.id === 'dolphin' ? 'Hydration' : 'Water')} value={displayPet.water} icon="◉" /><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
           <div className="pet-needs"><div><span>{t('Home')}</span><strong>{displayPet.poop ? `${displayPet.poop} × 💩` : `✦ ${t('Clean')}`}</strong></div><div><span>{t('Health')}</span><strong>{displayPet.sick ? t('Needs care') : t('Feeling good')}</strong></div><div><span>{t('Rest')}</span><strong>{sleeping ? t('Sleeping') : t('Awake')}</strong></div></div>
           <div className="pet-food-hint"><span>🍽</span><div><b>{t('Favorite food')}</b><small>{t(species.food)}</small></div></div>

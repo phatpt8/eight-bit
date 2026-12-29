@@ -102,3 +102,66 @@ test('dolphin progress and its care rhythm survive a saved-game reload', () => {
   assert.equal(restored.pets.dolphin.food, fed.food);
   assert.equal(careReason(restored.pets.dolphin, 'feed', daytime + hour + 1000), 'A little rest first');
 });
+
+test('difficulty affects care pace and life stages follow calendar time', async () => {
+  const { lifeStage } = await import('../src/pet/petLogic.mjs');
+  const gentle = newPet(daytime, 'gentle', 123);
+  const lively = newPet(daytime, 'lively', 123);
+  const gentleLater = advance(gentle, dog, daytime + 20 * 60000);
+  const livelyLater = advance(lively, dog, daytime + 20 * 60000);
+  assert.ok(livelyLater.food < gentleLater.food);
+  assert.ok(livelyLater.joy < gentleLater.joy);
+  assert.equal(lifeStage(gentle, daytime + 3 * 24 * hour - 1), 'young');
+  assert.equal(lifeStage(gentle, daytime + 3 * 24 * hour), 'grown');
+  assert.equal(lifeStage(gentle, daytime + 10 * 24 * hour), 'old');
+  assert.equal(lifeStage(gentle, daytime + 365 * 24 * hour), 'old');
+});
+test('surprises do not reroll on refresh or duplicate across checkpoints', () => {
+  const initial = newPet(daytime, 'lively', 123);
+  const end = daytime + 2 * hour;
+  const whole = advance(initial, dog, end);
+  let checkpointed = initial;
+  for (let time = daytime + 30 * 60000; time <= end; time += 30 * 60000) checkpointed = advance(checkpointed, dog, time);
+  assert.deepEqual(checkpointed.lastSurprise, whole.lastSurprise);
+  assert.ok(whole.lastSurprise);
+  assert.ok(Math.abs(checkpointed.food - whole.food) < 0.001);
+  assert.ok(Math.abs(checkpointed.joy - whole.joy) < 0.001);
+  assert.equal(checkpointed.poop, whole.poop);
+  const saved = readSave(JSON.stringify({version:1,selected:'dog',pets:{dog:whole}}), end);
+  assert.equal(saved.pets.dog.challenge, 'lively');
+  assert.equal(saved.pets.dog.bornAt, daytime);
+  assert.deepEqual(saved.pets.dog.lastSurprise, whole.lastSurprise);
+  assert.deepEqual(advance(saved.pets.dog, dog, end).lastSurprise, whole.lastSurprise);
+});
+test('older saves receive a steady challenge and begin at the young stage', async () => {
+  const { lifeStage } = await import('../src/pet/petLogic.mjs');
+  const old = { ...newPet(daytime) };
+  delete old.challenge; delete old.bornAt; delete old.eventSeed; delete old.lastSurprise;
+  const restored = readSave(JSON.stringify({version:1,selected:'dog',pets:{dog:old}}), daytime + hour);
+  assert.equal(restored.pets.dog.challenge, 'steady');
+  assert.equal(restored.pets.dog.bornAt, daytime + hour);
+  assert.equal(lifeStage(restored.pets.dog, daytime + hour), 'young');
+});
+
+
+test('young friends need food sooner and older friends tire sooner', () => {
+  const young = newPet(daytime, 'gentle', 123);
+  const grown = { ...young, bornAt:daytime - 4 * 24 * hour };
+  const old = { ...young, bornAt:daytime - 11 * 24 * hour };
+  const end = daytime + 10 * 60000;
+  assert.ok(advance(young, dog, end).food < advance(grown, dog, end).food);
+  assert.ok(advance(old, dog, end).energy < advance(grown, dog, end).energy);
+});
+
+test('lively friends experience more surprise opportunities than gentle friends', () => {
+  const countSurprises = (challenge) => {
+    let pet = newPet(daytime, challenge, 123); let count = 0;
+    for (let time = daytime + 30 * 60000; time <= daytime + 4 * hour; time += 30 * 60000) {
+      const previous = pet.lastSurprise?.at;
+      pet = advance(pet, dog, time);
+      if (pet.lastSurprise && pet.lastSurprise.at !== previous) count++;
+    }
+    return count;
+  };
+  assert.ok(countSurprises('lively') > countSurprises('gentle'));
+});

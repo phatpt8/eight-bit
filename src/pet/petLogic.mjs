@@ -10,24 +10,44 @@ export const PETS = [
 ];
 export const STORE_KEY = 'eight-bit-pocket-pets-v1';
 const HOUR = 3600000;
+const DAY = 24 * HOUR;
+export const CHALLENGES = { gentle:{ rate:0.65, interval:4 * HOUR }, steady:{ rate:1, interval:2 * HOUR }, lively:{ rate:1.55, interval:30 * 60000 } };
+const validChallenge = (value) => Object.hasOwn(CHALLENGES, value) ? value : 'steady';
+export const lifeStage = (pet, now = Date.now()) => { const age = Math.max(0, now - (pet.bornAt ?? pet.last)); return age >= 10 * DAY ? 'old' : age >= 3 * DAY ? 'grown' : 'young'; };
+const eventAt = (seed, slot) => { const hash = Math.imul((seed ^ slot) >>> 0, 2654435761) >>> 0; return hash % 5 === 0 ? null : ['snack','mess','bored','happy'][(hash >>> 4) % 4]; };
+const applySurprise = (pet, kind, timestamp) => {
+  if (kind === 'snack') pet.food = limit(pet.food - 12);
+  if (kind === 'mess') pet.poop = Math.min(3, pet.poop + 1);
+  if (kind === 'bored') pet.joy = limit(pet.joy - 15);
+  if (kind === 'happy') pet.joy = limit(pet.joy + 12);
+  pet.lastSurprise = { kind, at:timestamp };
+};
 const limit = (n) => Math.max(0, Math.min(100, n));
 export const isNight = (timestamp) => { const hour = new Date(timestamp).getHours(); return hour >= 20 || hour < 7; };
 export const resting = (pet, species, now) => now >= (pet.wakeUntil || 0) && (pet.energy < 24 || (species.id === 'owl' ? !isNight(now) : isNight(now)));
-export function newPet(now = Date.now()) { return { food:80, water:80, energy:80, joy:80, poop:0, sick:false, poopCarry:0.85, wakeUntil:0, recoveryUntil:0, lastActions:{}, last:now }; }
+export function newPet(now = Date.now(), challenge = 'steady', seed = Math.floor(now / 1000)) { return { challenge:validChallenge(challenge), bornAt:now, eventSeed:seed >>> 0, lastSurprise:null, food:80, water:80, energy:80, joy:80, poop:0, sick:false, poopCarry:0.85, wakeUntil:0, recoveryUntil:0, lastActions:{}, last:now }; }
 export function advance(pet, species, now = Date.now()) {
   const end = Math.max(pet.last, now); let cursor = Math.max(pet.last, end - 4 * HOUR); const next = { ...pet };
-  // At most four hours of change while away; pets are never lost or harmed.
+  // Surprises are derived from time slots, so renders and reloads cannot reroll them.
+  const challenge = CHALLENGES[validChallenge(next.challenge)];
+  const seed = Number.isFinite(next.eventSeed) ? next.eventSeed : Math.floor(next.last / 1000);
+  // At most four hours of needs and surprises while away; age still follows the calendar.
   while (cursor < end) {
-    const step = Math.min(5 * 60000, end - cursor); const hours = step / HOUR;
+    const boundary = (Math.floor(cursor / challenge.interval) + 1) * challenge.interval;
+    const step = Math.min(5 * 60000, end - cursor, boundary - cursor); const hours = step / HOUR;
     const sleeping = resting(next, species, cursor);
-    next.food = limit(next.food - 100 * hours / species.hungerHours);
-    next.water = limit((next.water ?? next.food) - 100 * hours / (species.hungerHours * 0.8));
-    next.joy = limit(next.joy - 100 * hours / species.playHours * (sleeping ? 0.3 : 1));
-    next.energy = limit(next.energy + (sleeping ? 22 : -100 / species.sleepHours) * hours);
-    next.poopCarry += hours / species.poopHours;
+    const stage = lifeStage(next, cursor);
+    const appetite = stage === 'young' ? 1.15 : 1;
+    const energyUse = stage === 'old' ? 1.2 : 1;
+    next.food = limit(next.food - 100 * hours * challenge.rate * appetite / species.hungerHours);
+    next.water = limit((next.water ?? next.food) - 100 * hours * challenge.rate * appetite / (species.hungerHours * 0.8));
+    next.joy = limit(next.joy - 100 * hours * challenge.rate / species.playHours * (sleeping ? 0.3 : 1));
+    next.energy = limit(next.energy + (sleeping ? 22 : -100 * challenge.rate * energyUse / species.sleepHours) * hours);
+    next.poopCarry += hours * challenge.rate / species.poopHours;
     if (next.poopCarry >= 1) { const count = Math.floor(next.poopCarry); next.poop = Math.min(3, next.poop + count); next.poopCarry -= count; }
     if (cursor >= (next.recoveryUntil || 0) && (next.food < 18 || next.poop >= 3)) next.sick = true;
     cursor += step;
+    if (cursor === boundary) { const kind = eventAt(seed, boundary / challenge.interval); if (kind) applySurprise(next, kind, boundary); }
   }
   next.last = end; return next;
 }
@@ -77,7 +97,7 @@ export function readSave(raw, now = Date.now()) {
     for (const species of PETS) {
       const p = value.pets[species.id];
       if (!p || ![p.food,p.energy,p.joy,p.poop,p.poopCarry,p.last,p.wakeUntil].every(Number.isFinite) || typeof p.sick !== 'boolean') continue;
-      pets[species.id] = { food:limit(p.food), water:limit(Number.isFinite(p.water) ? p.water : p.food), lastActions:Object.fromEntries(Object.keys(ACTION_COOLDOWN).filter((action) => Number.isFinite(p.lastActions?.[action])).map((action) => [action, Math.max(0, Math.min(now, p.lastActions[action]))])), energy:limit(p.energy), joy:limit(p.joy), poop:Math.max(0,Math.min(3,Math.floor(p.poop))), sick:p.sick, poopCarry:Math.max(0,Math.min(1,p.poopCarry)), wakeUntil:Math.max(0,Math.min(now+10*60000,p.wakeUntil)), recoveryUntil:Number.isFinite(p.recoveryUntil) ? Math.max(0,Math.min(now+HOUR,p.recoveryUntil)) : 0, last:Math.max(0,Math.min(now,p.last)) };
+      pets[species.id] = { challenge:validChallenge(p.challenge), bornAt:Number.isFinite(p.bornAt) ? Math.max(0, Math.min(now, p.bornAt)) : now, eventSeed:Number.isFinite(p.eventSeed) ? (p.eventSeed >>> 0) : (Math.floor(p.last / 1000) >>> 0), lastSurprise:['snack','mess','bored','happy'].includes(p.lastSurprise?.kind) && Number.isFinite(p.lastSurprise?.at) && p.lastSurprise.at <= now ? { kind:p.lastSurprise.kind, at:Math.max(0, p.lastSurprise.at) } : null, food:limit(p.food), water:limit(Number.isFinite(p.water) ? p.water : p.food), lastActions:Object.fromEntries(Object.keys(ACTION_COOLDOWN).filter((action) => Number.isFinite(p.lastActions?.[action])).map((action) => [action, Math.max(0, Math.min(now, p.lastActions[action]))])), energy:limit(p.energy), joy:limit(p.joy), poop:Math.max(0,Math.min(3,Math.floor(p.poop))), sick:p.sick, poopCarry:Math.max(0,Math.min(1,p.poopCarry)), wakeUntil:Math.max(0,Math.min(now+10*60000,p.wakeUntil)), recoveryUntil:Number.isFinite(p.recoveryUntil) ? Math.max(0,Math.min(now+HOUR,p.recoveryUntil)) : 0, last:Math.max(0,Math.min(now,p.last)) };
     }
     return { selected:PETS.some((p) => p.id === value.selected) && pets[value.selected] ? value.selected : null, pets };
   } catch { return null; }
