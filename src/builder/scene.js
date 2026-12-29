@@ -596,16 +596,58 @@ const THOUGHTS = {
   astronaut: ['Stars are amazing!', 'Ready to explore!', 'One giant hop!'],
   businessman: ['Time for a break!', 'Nice day for a walk!', 'Where\'s my lunch?'],
   buzz: ['Ready for adventure!', 'To the stars!', 'Mission: have fun!'],
-  dog: ['Woof! Let\'s play!', 'Any treats?', 'Wag wag!'],
-  cat: ['Purrfect!', 'Time for a nap.', 'Is that a butterfly?'],
-  sheep: ['Baa! Nice grass!', 'Boing!', 'Clouds look fluffy!'],
-  cow: ['Moo! Hello!', 'What a view!', 'Is that a spaceship?'],
-  dinosaur: ['Roar! Hello!', 'I love big trees!', 'What a big world!'],
-  bird: ['Tweet tweet!', 'The sky is lovely!', 'Time to fly!'],
-  turtle: ['Slow and steady!', 'Nice and easy.', 'I love exploring!'],
-  godzilla: ['Rawr! Just kidding!', 'Anyone for toast?', 'Big friendly roar!'],
-  kong: ['Hello down there!', 'Banana time!', 'Big hugs!'],
+  dog: ['Woof woof!', 'Woof!', 'Arf arf!'],
+  cat: ['Meow meow!', 'Meow!', 'Purr purr!'],
+  sheep: ['Baa baa!', 'Baa!'],
+  cow: ['Moo moo!', 'Moo!'],
+  dinosaur: ['Roar!', 'Roar roar!'],
+  bird: ['Tweet tweet!', 'Chirp chirp!'],
+  turtle: ['Hiss!', 'Hiss hiss!'],
+  godzilla: ['Rawr!', 'Roar roar!'],
+  kong: ['Ooh ooh!', 'Roar!'],
 };
+// Integer-aligned bitmap letters avoid canvas font antialiasing in previews and GIFs.
+const BUBBLE_FONT = {
+  A:['01110','10001','10001','11111','10001','10001','10001'],
+  B:['11110','10001','10001','11110','10001','10001','11110'],
+  C:['01111','10000','10000','10000','10000','10000','01111'],
+  D:['11110','10001','10001','10001','10001','10001','11110'],
+  E:['11111','10000','10000','11110','10000','10000','11111'],
+  F:['11111','10000','10000','11110','10000','10000','10000'],
+  G:['01111','10000','10000','10111','10001','10001','01111'],
+  H:['10001','10001','10001','11111','10001','10001','10001'],
+  I:['11111','00100','00100','00100','00100','00100','11111'],
+  J:['00111','00010','00010','00010','10010','10010','01100'],
+  K:['10001','10010','10100','11000','10100','10010','10001'],
+  L:['10000','10000','10000','10000','10000','10000','11111'],
+  M:['10001','11011','10101','10101','10001','10001','10001'],
+  N:['10001','11001','10101','10011','10001','10001','10001'],
+  O:['01110','10001','10001','10001','10001','10001','01110'],
+  P:['11110','10001','10001','11110','10000','10000','10000'],
+  Q:['01110','10001','10001','10001','10101','10010','01101'],
+  R:['11110','10001','10001','11110','10100','10010','10001'],
+  S:['01111','10000','10000','01110','00001','00001','11110'],
+  T:['11111','00100','00100','00100','00100','00100','00100'],
+  U:['10001','10001','10001','10001','10001','10001','01110'],
+  V:['10001','10001','10001','10001','10001','01010','00100'],
+  W:['10001','10001','10001','10101','10101','10101','01010'],
+  X:['10001','10001','01010','00100','01010','10001','10001'],
+  Y:['10001','10001','01010','00100','00100','00100','00100'],
+  Z:['11111','00001','00010','00100','01000','10000','11111'],
+  '!':['00100','00100','00100','00100','00100','00000','00100'],
+  '?':['01110','10001','00001','00010','00100','00000','00100'],
+  '.':['00000','00000','00000','00000','00000','00110','00110'],
+  "'":['00100','00100','01000','00000','00000','00000','00000'],
+  ' ':['00000','00000','00000','00000','00000','00000','00000'],
+};
+function drawBubbleText(ctx, text, x, y) {
+  for (const [index, letter] of [...text].entries()) {
+    const glyph = BUBBLE_FONT[letter] ?? BUBBLE_FONT['?'];
+    glyph.forEach((row, rowIndex) => [...row].forEach((pixel, column) => {
+      if (pixel === '1') rect(ctx, '#29443e', x + index * 6 + column, y + rowIndex, 1, 1);
+    }));
+  }
+}
 export function thoughtSpeakerCount(characters) {
   return characters.filter((item) => THOUGHTS[item.type]).length;
 }
@@ -618,10 +660,9 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
   if (turn >= thoughtLimit || progress < 0.25 || progress > 2.85) return;
   const item = speakers[(turn + thoughtSeed) % speakers.length];
   const phrases = THOUGHTS[item.type];
-  const text = phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length];
+  const text = phrases[(Math.floor(turn / speakers.length) + item.seed + thoughtSeed) % phrases.length].toUpperCase();
   ctx.save();
-  ctx.font = 'bold 8px sans-serif'; ctx.textBaseline = 'middle';
-  const width = Math.ceil(ctx.measureText(text).width) + 10;
+  const width = text.length * 6 + 9;
   const height = 15;
   const left = Math.max(2, Math.min(WIDTH - width - 2, Math.round(item.x - width / 2)));
   const top = Math.max(2, Math.round(item.y - spriteSize(item.type).height - height - 7));
@@ -630,7 +671,7 @@ function drawThought(ctx, characters, phase, thoughtSeed, thoughtLimit) {
   const tailX = Math.max(left + 3, Math.min(left + width - 5, item.x - 2));
   rect(ctx, '#fffdf0', tailX, top + height - 1, 4, 2);
   rect(ctx, '#fffdf0', tailX + 1, top + height + 1, 2, 2);
-  ctx.fillStyle = '#29443e'; ctx.fillText(text, left + 5, top + height / 2 + 0.5);
+  drawBubbleText(ctx, text, left + 5, top + 4);
   ctx.restore();
 }
 export function renderScene(ctx, landscape, characters, phase, selectedId = null, thoughts = false, thoughtSeed = 0, thoughtLimit = Infinity) {
