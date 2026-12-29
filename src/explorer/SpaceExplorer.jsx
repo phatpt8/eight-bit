@@ -16,13 +16,55 @@ const PLANETS = [
   { name: 'Uranus', color: '#a5dcdf', detail: '#79bec9', size: 15, facts: ['Uranus spins on its side as it travels around the Sun.', 'Uranus has rings, too!', 'Only one spacecraft, Voyager 2, has visited Uranus.'] },
   { name: 'Neptune', color: '#6d96cf', detail: '#536fae', size: 15, facts: ['Neptune is the planet farthest from the Sun.', 'Neptune has some of the fastest winds in the solar system.', 'Neptune was discovered with the help of mathematics.'] },
 ];
+// Each planet has a small question pool; each round draws one from every pool.
 const QUIZ = [
-  { question: 'Which planet is closest to the Sun?', choices: ['Mercury', 'Mars', 'Neptune'], answer: 'Mercury', fact: 'Mercury is the first planet from the Sun.' },
-  { question: 'Which planet is called the Red Planet?', choices: ['Earth', 'Mars', 'Venus'], answer: 'Mars', fact: 'Rusty minerals in its dust give Mars its red color.' },
-  { question: 'Which is the largest planet?', choices: ['Jupiter', 'Earth', 'Mercury'], answer: 'Jupiter', fact: 'Jupiter is the largest planet in our solar system.' },
-  { question: 'What are Saturn’s rings mostly made of?', choices: ['Flowers and leaves', 'Ice and rock', 'Fluffy clouds'], answer: 'Ice and rock', fact: 'Saturn’s rings are made of pieces of ice and rock.' },
-  { question: 'Which planet is farthest from the Sun?', choices: ['Venus', 'Earth', 'Neptune'], answer: 'Neptune', fact: 'Neptune is the eighth planet from the Sun.' },
+  [
+    { question: 'Which planet is closest to the Sun?', choices: ['Mercury', 'Mars', 'Neptune'], answer: 'Mercury', fact: 'Mercury is the first planet from the Sun.' },
+    { question: 'How long is a year on Mercury?', choices: ['88 Earth days', 'One Earth day', '100 Earth years'], answer: '88 Earth days', fact: 'Mercury goes around the Sun in 88 Earth days.' },
+  ],
+  [
+    { question: 'Which planet is the hottest?', choices: ['Venus', 'Earth', 'Neptune'], answer: 'Venus', fact: 'Venus is the hottest planet in our solar system.' },
+    { question: 'What surrounds Venus?', choices: ['Thick clouds', 'A giant ocean', 'A forest'], answer: 'Thick clouds', fact: 'Venus is wrapped in thick clouds.' },
+  ],
+  [
+    { question: 'Which planet is our home?', choices: ['Earth', 'Mars', 'Saturn'], answer: 'Earth', fact: 'Earth is our home planet.' },
+    { question: 'How many moons does Earth have?', choices: ['One', 'Two', 'Zero'], answer: 'One', fact: 'Earth has one Moon.' },
+  ],
+  [
+    { question: 'Which planet is called the Red Planet?', choices: ['Earth', 'Mars', 'Venus'], answer: 'Mars', fact: 'Rusty minerals in its dust give Mars its red color.' },
+    { question: 'What explores the surface of Mars?', choices: ['Robot rovers', 'Sailing boats', 'Submarines'], answer: 'Robot rovers', fact: 'Robot rovers explore the surface of Mars.' },
+  ],
+  [
+    { question: 'Which is the largest planet?', choices: ['Jupiter', 'Earth', 'Mercury'], answer: 'Jupiter', fact: 'Jupiter is the largest planet in our solar system.' },
+    { question: 'What is Jupiter’s Great Red Spot?', choices: ['A giant storm', 'A lake of paint', 'A mountain'], answer: 'A giant storm', fact: 'Jupiter’s Great Red Spot is a giant storm.' },
+  ],
+  [
+    { question: 'What are Saturn’s rings mostly made of?', choices: ['Flowers and leaves', 'Ice and rock', 'Fluffy clouds'], answer: 'Ice and rock', fact: 'Saturn’s rings are made of pieces of ice and rock.' },
+    { question: 'Which planet has a moon named Titan?', choices: ['Saturn', 'Mercury', 'Venus'], answer: 'Saturn', fact: 'Titan is one of Saturn’s moons.' },
+  ],
+  [
+    { question: 'Which planet spins on its side?', choices: ['Uranus', 'Earth', 'Mars'], answer: 'Uranus', fact: 'Uranus spins on its side as it travels around the Sun.' },
+    { question: 'Which spacecraft visited Uranus?', choices: ['Voyager 2', 'A school bus', 'A sailing ship'], answer: 'Voyager 2', fact: 'Voyager 2 is the only spacecraft to have visited Uranus.' },
+  ],
+  [
+    { question: 'Which planet is farthest from the Sun?', choices: ['Venus', 'Earth', 'Neptune'], answer: 'Neptune', fact: 'Neptune is the eighth planet from the Sun.' },
+    { question: 'What is the weather on Neptune known for?', choices: ['Very fast winds', 'Warm rainbows', 'Gentle ocean waves'], answer: 'Very fast winds', fact: 'Neptune has some of the fastest winds in the solar system.' },
+  ],
 ];
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function makeQuiz() {
+  return shuffle(QUIZ.map((pool) => {
+    const question = pool[Math.floor(Math.random() * pool.length)];
+    return { ...question, choices: shuffle(question.choices) };
+  }));
+}
 const CENTER = { x: 460, y: 233 };
 // The diagram is deliberately slowed down and compressed to fit on screen.
 function planetPosition(index, time) {
@@ -60,25 +102,26 @@ function Astronaut({ position }) {
 }
 function SpaceQuiz() {
   const [started, setStarted] = useState(false);
+  const [questions, setQuestions] = useState([]);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
   const [finished, setFinished] = useState(false);
-  const question = QUIZ[questionIndex];
-  const correct = answer === question.answer;
-  const restart = () => { setQuestionIndex(0); setAnswer(null); setFinished(false); setStarted(true); };
+  const question = questions[questionIndex];
+  const correct = !!question && answer === question.answer;
+  const restart = () => { setQuestions(makeQuiz()); setQuestionIndex(0); setAnswer(null); setFinished(false); setStarted(true); };
   const next = () => {
-    if (questionIndex === QUIZ.length - 1) setFinished(true);
+    if (questionIndex === questions.length - 1) setFinished(true);
     else { setQuestionIndex(questionIndex + 1); setAnswer(null); }
   };
   return <section className="space-quiz" aria-label="Space explorer quiz">
-    {!started ? <><div className="quiz-kicker">✦ BONUS MISSION UNLOCKED</div><h3>Ready for a space quiz?</h3><p>You visited every planet! Try five little questions. There’s no timer, and you can always try again.</p><button type="button" className="quiz-primary" onClick={() => setStarted(true)}>Start the quiz <span aria-hidden="true">→</span></button></> : finished ? <div className="quiz-celebration" role="status">
+    {!started ? <><div className="quiz-kicker">✦ BONUS MISSION UNLOCKED</div><h3>Ready for a space quiz?</h3><p>You visited every planet! Try eight surprise questions, one for each planet. There’s no timer, and you can always try again.</p><button type="button" className="quiz-primary" onClick={restart}>Start the quiz <span aria-hidden="true">→</span></button></> : finished ? <div className="quiz-celebration" role="status">
       <div className="quiz-stars" aria-hidden="true"><span>✦</span><span>★</span><span>✦</span><span>★</span><span>✦</span></div>
       <div className="quiz-badge" aria-hidden="true">★</div><div className="quiz-kicker">MISSION COMPLETE</div><h3>You're a space superstar!</h3><p>You explored the planets and finished the quiz. Stellar work, explorer!</p><button type="button" className="quiz-primary" onClick={restart}>Play again <span aria-hidden="true">↻</span></button>
     </div> : <>
-      <div className="quiz-kicker">✦ SPACE QUIZ · {questionIndex + 1} / {QUIZ.length}</div><h3>{question.question}</h3>
+      <div className="quiz-kicker">✦ SPACE QUIZ · {questionIndex + 1} / {questions.length}</div><h3>{question.question}</h3>
       <div className="quiz-choices" role="group" aria-label="Choose an answer">{question.choices.map((choice) => <button type="button" key={choice} disabled={correct} className={answer === choice ? (correct ? 'correct' : 'try-again') : ''} onClick={() => setAnswer(choice)}>{choice}</button>)}</div>
       <div className="quiz-feedback" aria-live="polite">{answer && (correct ? `✨ You got it! ${question.fact}` : 'Not quite — give it another try!')}</div>
-      {correct && <button type="button" className="quiz-primary" onClick={next}>{questionIndex === QUIZ.length - 1 ? 'Finish mission' : 'Next question'} <span aria-hidden="true">→</span></button>}
+      {correct && <button type="button" className="quiz-primary" onClick={next}>{questionIndex === questions.length - 1 ? 'Finish mission' : 'Next question'} <span aria-hidden="true">→</span></button>}
     </>}
   </section>;
 }
