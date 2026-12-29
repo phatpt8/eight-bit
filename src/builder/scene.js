@@ -31,7 +31,7 @@ export const VEHICLES = [
   { id: 'combine', label: 'Combine harvester', emoji: '🚜' },
 ];
 export const ANIMALS = [
-  { id: 'dinosaur', label: 'Dinosaur', emoji: '🦕' }, { id: 'bird', label: 'Bird', emoji: '🐦' },
+  { id: 'dinosaur', label: 'Dinosaur (T. rex)', emoji: '🦖' }, { id: 'bird', label: 'Bird', emoji: '🐦' },
   { id: 'dog', label: 'Dog', emoji: '🐕' }, { id: 'cat', label: 'Cat', emoji: '🐈' },
   { id: 'sheep', label: 'Sheep', emoji: '🐑' }, { id: 'cow', label: 'Cow', emoji: '🐄' }, { id: 'turtle', label: 'Turtle', emoji: '🐢' },
   { id: 'godzilla', label: 'Godzilla', emoji: '🦖' }, { id: 'kong', label: 'King Kong', emoji: '🦍' },
@@ -85,13 +85,18 @@ const palm = [
   '.........DDD........', '.........DDD........', '..........DDD.......',
   '..........DDD.......', '.........DDDDD......',
 ];
-// Readable silhouettes: long-neck dinosaur, bird with flapping wings, and air vehicles.
+// A friendly T. rex: a big head, little arms, sturdy legs, and a long tail.
 const dinosaur = [
-  '...............GGGGG....', '..............GGGGGGG...', '..............GGWGGKG...',
-  '..............GGGGGGGG..', '..............GGGGG.....', '..............GGGG......',
-  '..GG..........GGGG......', '...GGG......GGGGGG......', '....GGGGGGGGGGGGGG......',
-  '.....GGGGGGGGGGGGG......', '......GGGGGGGGGGGG......', '.......GGGGGGGGGG.......',
-  '.......GGG....GGG.......', '.......GGG....GGG.......', '......KKKK...KKKK.......',
+  '...............GGGGGGGG.....', '..............GGGGGGGGGG....',
+  '..............GGGGWKKGGGG...', '..............GGGGGGGGGGGG..',
+  '..............GGGGGGGGGGGGG.', '..............GGGGGGGGGGGGG.',
+  '..............GGGGGWGWGWG..', '.............GGGGGGGGGGG....',
+  '....GG......GGGGGGGG........', '...GGGG....GGGGGGB..GG......',
+  '..GGGGGGGGGGGGGGGB..GGK.....', '.GGGGGHGGGGGGGGGBB..K.......',
+  'GGGGGGGGGGGGGGGBBB..........', '.GGGGGGHGGGGGGGBBB..........',
+  '..GGGGGGGGGGGGGBB...........', '....GGGGGGGGGGGGG...........',
+  '.......GGGG..GGGG...........', '.......GGGG..GGGG...........',
+  '......KKKKK..KKKKK..........', '............................',
 ];
 const bird = [
   '................', '.......BBBB.....', '......BBBWWB....', '.....BBBBKWWY...',
@@ -220,7 +225,7 @@ export function spriteSize(type) {
 }
 const PALETTES = {
   'baby-trolley': { B:'#79b5bc', W:'#f6edda', S:'#e8bb98', E:'#34404a', K:'#465966', H:'#e6e2d4' },
-  dinosaur: { G:'#75b39d', W:'#f8f2d9', K:'#345a50' },
+  dinosaur: { G:'#c1774f', H:'#94553b', B:'#efd1a0', W:'#fff4dc', K:'#604d40' },
   bird: { B:'#5795bd', L:'#a7d6df', W:'#fff7dd', K:'#314955', Y:'#efb968' },
   airplane: { W:'#f5f3e7', R:'#de766a', B:'#81b9cb' },
   helicopter: { R:'#df8c66', B:'#b5e1e2', K:'#415960' },
@@ -544,7 +549,9 @@ function sprite(ctx, item, phase, selected) {
     if (['astronaut','buzz','businessman'].includes(item.type) && py >= 8 && py <= 11 && px >= pixels[py].length - 4) dy -= Math.round((1 + Math.sin(t)) * 1.5);
     if (item.type === 'kong' && py >= 8 && py <= 11 && px <= 3) dy -= Math.round((1 + Math.sin(t)) * 2);
     if (item.type === 'bird' && ch === 'L') dy += Math.round(Math.sin(t * 2) * 2);
-    if (item.type === 'dinosaur' && py >= 12) dy += (px < 12 ? 1 : -1) * Math.round(Math.sin(t) * 1.5);
+    if (item.type === 'dinosaur' && py >= 16) dy += (px < 12 ? 1 : -1) * Math.round(Math.sin(t) * 1.5);
+    if (item.type === 'dinosaur' && py >= 8 && py <= 14 && px < 7) dy += Math.round(Math.sin(t) * 1.5);
+    if (item.type === 'dinosaur' && py >= 9 && py <= 10 && px >= 20) dy += Math.round(Math.sin(t) * 1.5);
     if (item.type === 'balloon' && py < 10) dx += Math.round(Math.sin(t) * 1.5);
     if (item.type === 'boat' && ch === 'W') dx += Math.round(Math.sin(t) * 1.5);
     if (item.type === 'boy' && py >= 13 && Math.sin(t * 2) > 0) dy += px < 6 ? 1 : -1;
