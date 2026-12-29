@@ -16,6 +16,13 @@ const PLANETS = [
   { name: 'Uranus', color: '#a5dcdf', detail: '#79bec9', size: 15, facts: ['Uranus spins on its side as it travels around the Sun.', 'Uranus has rings, too!', 'Only one spacecraft, Voyager 2, has visited Uranus.'] },
   { name: 'Neptune', color: '#6d96cf', detail: '#536fae', size: 15, facts: ['Neptune is the planet farthest from the Sun.', 'Neptune has some of the fastest winds in the solar system.', 'Neptune was discovered with the help of mathematics.'] },
 ];
+const QUIZ = [
+  { question: 'Which planet is closest to the Sun?', choices: ['Mercury', 'Mars', 'Neptune'], answer: 'Mercury', fact: 'Mercury is the first planet from the Sun.' },
+  { question: 'Which planet is called the Red Planet?', choices: ['Earth', 'Mars', 'Venus'], answer: 'Mars', fact: 'Rusty minerals in its dust give Mars its red color.' },
+  { question: 'Which is the largest planet?', choices: ['Jupiter', 'Earth', 'Mercury'], answer: 'Jupiter', fact: 'Jupiter is the largest planet in our solar system.' },
+  { question: 'What are Saturn’s rings mostly made of?', choices: ['Flowers and leaves', 'Ice and rock', 'Fluffy clouds'], answer: 'Ice and rock', fact: 'Saturn’s rings are made of pieces of ice and rock.' },
+  { question: 'Which planet is farthest from the Sun?', choices: ['Venus', 'Earth', 'Neptune'], answer: 'Neptune', fact: 'Neptune is the eighth planet from the Sun.' },
+];
 const CENTER = { x: 460, y: 233 };
 // The diagram is deliberately slowed down and compressed to fit on screen.
 function planetPosition(index, time) {
@@ -51,6 +58,30 @@ function Astronaut({ position }) {
     <rect x="-8" y="16" width="6" height="6" fill="#a8d1d2" /><rect x="2" y="16" width="6" height="6" fill="#a8d1d2" />
   </g>;
 }
+function SpaceQuiz() {
+  const [started, setStarted] = useState(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [answer, setAnswer] = useState(null);
+  const [finished, setFinished] = useState(false);
+  const question = QUIZ[questionIndex];
+  const correct = answer === question.answer;
+  const restart = () => { setQuestionIndex(0); setAnswer(null); setFinished(false); setStarted(true); };
+  const next = () => {
+    if (questionIndex === QUIZ.length - 1) setFinished(true);
+    else { setQuestionIndex(questionIndex + 1); setAnswer(null); }
+  };
+  return <section className="space-quiz" aria-label="Space explorer quiz">
+    {!started ? <><div className="quiz-kicker">✦ BONUS MISSION UNLOCKED</div><h3>Ready for a space quiz?</h3><p>You visited every planet! Try five little questions. There’s no timer, and you can always try again.</p><button type="button" className="quiz-primary" onClick={() => setStarted(true)}>Start the quiz <span aria-hidden="true">→</span></button></> : finished ? <div className="quiz-celebration" role="status">
+      <div className="quiz-stars" aria-hidden="true"><span>✦</span><span>★</span><span>✦</span><span>★</span><span>✦</span></div>
+      <div className="quiz-badge" aria-hidden="true">★</div><div className="quiz-kicker">MISSION COMPLETE</div><h3>You're a space superstar!</h3><p>You explored the planets and finished the quiz. Stellar work, explorer!</p><button type="button" className="quiz-primary" onClick={restart}>Play again <span aria-hidden="true">↻</span></button>
+    </div> : <>
+      <div className="quiz-kicker">✦ SPACE QUIZ · {questionIndex + 1} / {QUIZ.length}</div><h3>{question.question}</h3>
+      <div className="quiz-choices" role="group" aria-label="Choose an answer">{question.choices.map((choice) => <button type="button" key={choice} disabled={correct} className={answer === choice ? (correct ? 'correct' : 'try-again') : ''} onClick={() => setAnswer(choice)}>{choice}</button>)}</div>
+      <div className="quiz-feedback" aria-live="polite">{answer && (correct ? `✨ You got it! ${question.fact}` : 'Not quite — give it another try!')}</div>
+      {correct && <button type="button" className="quiz-primary" onClick={next}>{questionIndex === QUIZ.length - 1 ? 'Finish mission' : 'Next question'} <span aria-hidden="true">→</span></button>}
+    </>}
+  </section>;
+}
 export default function SpaceExplorer() {
   const [current, setCurrent] = useState(-1);
   const [visited, setVisited] = useState([]);
@@ -84,6 +115,7 @@ export default function SpaceExplorer() {
         <div className="planet-picker" aria-label="Choose a planet">{PLANETS.map((planet, index) => <button key={planet.name} type="button" className={current === index ? 'active' : ''} aria-pressed={current === index} onClick={() => visit(index)}><span aria-hidden="true">{visited.includes(index) ? '✦' : String(index + 1).padStart(2, '0')}</span>{planet.name}</button>)}</div>
       </div>
       <aside className="mission-card" aria-label="Mission control"><div className="mission-tag">✦ MISSION CONTROL</div><h2>{complete ? 'Amazing exploring!' : 'Let’s explore!'}</h2><p>Visit every planet and collect a little space fact along the way.</p><div className="mission-progress"><strong>{visited.length} <span>/ 8 planets visited</span></strong><div className="progress-track" role="progressbar" aria-label="Planets visited" aria-valuemin={0} aria-valuemax={8} aria-valuenow={visited.length}><span style={{ width: `${visited.length / 8 * 100}%` }} /></div></div>
+        {complete && <SpaceQuiz />}
         <div className="planet-fact" aria-live="polite"><span>{current < 0 ? 'YOUR MISSION' : `PLANET ${current + 1} OF 8`}</span><h3>{current < 0 ? 'Hello, astronaut!' : PLANETS[current].name}</h3><p>{current < 0 ? 'Our Sun has eight planets. Let’s visit them, starting with the closest one!' : PLANETS[current].facts[factIndex]}</p>{current >= 0 && <button className="more-facts" type="button" onClick={() => setFactIndex((factIndex + 1) % PLANETS[current].facts.length)}>Another fact <span aria-hidden="true">↻</span></button>}</div>
         <button className="mission-next" type="button" onClick={() => visit(current < 0 || current === 7 ? 0 : current + 1)}>{current < 0 ? 'Start exploring' : current === 7 ? 'Back to Mercury' : `Next: ${PLANETS[current + 1].name}`} <span aria-hidden="true">→</span></button>
         <button className="mission-reset" type="button" onClick={reset}>Start over</button><p className="mission-source">Facts checked with <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noreferrer">NASA Science ↗</a></p>
