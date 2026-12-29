@@ -4,9 +4,10 @@ import { FoundationProvider } from 'agentic-design/react';
 import { Apple, Heart, Sparkles, Stethoscope, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
-import { PETS, advance, care, checkpoint, isNight, newPet, resting } from './petLogic.mjs';
+import { PETS, ACTION_COOLDOWN, advance, care, careReason, checkpoint, isNight, newPet, petMood, resting } from './petLogic.mjs';
 import { openPetStore } from './petStorage.mjs';
 import PetArt from './PetArt';
+import PetHabitat from './PetHabitat';
 import '../App.css';
 import '../builder/builder.css';
 import './pet.css';
@@ -33,6 +34,8 @@ function PocketPetContent({ store }) {
   const displayPet = pet ? advance(pet, species, now) : null;
   const sleeping = displayPet ? resting(displayPet, species, now) : false;
   const night = isNight(now);
+  const mood = displayPet ? petMood(displayPet, sleeping) : 'happy';
+  const moodText = { sick:'A little under the weather!', dirty:'My home needs cleaning!', hungry:'A snack, please?', thirsty:'A drink, please?', sad:'I feel a little sad.', bored:'Want to play?', sleeping:'Zzz... resting!', happy:'Happy to see you!' };
   useEffect(() => { document.title = `${translate(locale, 'Pocket pet')} | Eight Bit Wallpaper Lab`; }, [locale]);
   const updateBook = useCallback(async (change) => {
     const saved = await store.update(change);
@@ -77,12 +80,16 @@ function PocketPetContent({ store }) {
     setReaction('hello'); setReactionNumber((value) => value + 1); setMessage('Hello, friend!');
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
   };
-  const act = async (action) => {
+  const careFor = async (action) => {
     if (!species || !displayPet) return;
-    if (action === 'clean' && displayPet.poop === 0) { setMessage('All clean already!'); return; }
-    if (action === 'medicine' && !displayPet.sick) { setMessage('Your friend is feeling well!'); return; }
     const timestamp = Date.now();
-    await updateBook((previous) => ({ ...previous, pets:{ ...previous.pets, [species.id]:care(previous.pets[species.id] ?? newPet(timestamp), species, action, timestamp) } }));
+    let blocked = null;
+    await updateBook((previous) => {
+      const current = previous.pets[species.id] ?? newPet(timestamp);
+      blocked = careReason(advance(current, species, timestamp), action, timestamp);
+      return blocked ? previous : { ...previous, pets:{ ...previous.pets, [species.id]:care(current, species, action, timestamp) } };
+    });
+    if (blocked) { setNow(timestamp); setMessage(blocked); return; }
     setNow(timestamp); setReaction(action); setReactionNumber((value) => value + 1);
     setMessage(({ feed:'Yum! That was tasty.', clean:'Fresh and clean!', play:'That was fun!', medicine:'Feeling better already!' })[action]);
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
@@ -97,23 +104,28 @@ function PocketPetContent({ store }) {
       </section> : <div className="pet-workspace">
         <section ref={roomRef} tabIndex={-1} className="pet-playroom" aria-label={t('Your pet’s home')}>
           <div className="pet-room-bar"><span><i /> {night ? t('NIGHTTIME') : t('DAYTIME')}</span><button type="button" onClick={() => { setChoosing(true); setMessage(''); requestAnimationFrame(() => chooserRef.current?.focus()); }}>{t('Meet another pet')} ↗</button></div>
-          <div className={`pet-scene ${night ? 'night' : 'day'} ${sleeping ? 'sleeping' : ''} reaction-${reaction}`}>
-            <div className="pet-sky" aria-hidden="true"><div className="pet-sunmoon" /><div className="pet-cloud cloud-one" /><div className="pet-cloud cloud-two" /><div className="pet-sky-star star-one">✦</div><div className="pet-sky-star star-two">✧</div><div className="pet-sky-star star-three">✦</div></div>
-            <div className="pet-hill hill-back" aria-hidden="true" /><div className="pet-hill hill-front" aria-hidden="true" />
-            <div className="pet-room-plant plant-left" aria-hidden="true">✿</div><div className="pet-room-plant plant-right" aria-hidden="true">✿</div>
-            <div className="pet-speech" aria-live="polite">{sleeping ? t('Zzz... resting!') : displayPet.sick ? t('A little under the weather!') : displayPet.food < 35 ? t('A snack, please?') : displayPet.joy < 35 ? t('Want to play?') : t('Happy to see you!')}</div>
-            <button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} />{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button>
+          <div className={`pet-scene habitat-${species.id} ${night ? 'night' : 'day'} ${sleeping ? 'sleeping' : ''} mood-${mood} reaction-${reaction}`}>
+            <PetHabitat type={species.id} />
+            <div className="pet-night-overlay" aria-hidden="true" />
+            <div className="pet-speech" aria-live="polite">{t(moodText[mood])}</div>
+            <button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} /><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button>
             {displayPet.poop > 0 && <div className="pet-poops" aria-label={t('Your pet needs cleaning')}>{Array.from({ length:displayPet.poop }, (_, index) => <span key={index} aria-hidden="true"><PixelPoop /></span>)}</div>}
           </div>
           <div className="pet-room-foot"><div><span>{t('YOUR LITTLE FRIEND')}</span><h2>{t(species.label)} <span aria-hidden="true">♡</span></h2></div><p>{t(species.habit)}</p></div>
         </section>
         <aside className="pet-dashboard" aria-label={t('Pet care')}>
           <div className="pet-card-title"><span>✦ {t('CARE CORNER')}</span><h2>{t('How are they feeling?')}</h2><p>{t('Every friend has their own rhythm. Check in whenever you can!')}</p></div>
-          <div className="pet-stats"><Stat label={t('Fullness')} value={displayPet.food} icon="◕" /><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
+          <div className="pet-stats"><Stat label={t('Fullness')} value={displayPet.food} icon="◕" /><Stat label={t('Water')} value={displayPet.water} icon="◉" /><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
           <div className="pet-needs"><div><span>{t('Home')}</span><strong>{displayPet.poop ? `${displayPet.poop} × 💩` : `✦ ${t('Clean')}`}</strong></div><div><span>{t('Health')}</span><strong>{displayPet.sick ? t('Needs care') : t('Feeling good')}</strong></div><div><span>{t('Rest')}</span><strong>{sleeping ? t('Sleeping') : t('Awake')}</strong></div></div>
           <div className="pet-food-hint"><span>🍽</span><div><b>{t('Favorite food')}</b><small>{t(species.food)}</small></div></div>
           <h3>{t('Care for your friend')}</h3>
-          <div className="pet-actions"><button type="button" onClick={() => act('feed')}><Apple size={17} />{t('Feed')}</button><button type="button" onClick={() => act('clean')}><Trash2 size={17} />{t('Clean up')}</button><button type="button" onClick={() => act('play')}><Sparkles size={17} />{t('Play')}</button><button type="button" onClick={() => act('medicine')}><Stethoscope size={17} />{t('Medicine')}</button></div>
+          <div className="pet-actions">{[
+            { id:'feed', label:'Food & water', Icon:Apple }, { id:'clean', label:'Clean up', Icon:Trash2 },
+            { id:'play', label:'Play', Icon:Sparkles }, { id:'medicine', label:'Medicine', Icon:Stethoscope },
+          ].map(({ id, label, Icon }) => {
+            const reason = careReason(displayPet, id, now);
+            return <button key={id} type="button" disabled={!!reason} onClick={() => careFor(id)}><span><Icon size={17} />{t(label)}</span>{reason && <small>{t(reason)}{reason === 'A little rest first' && ` · ${Math.ceil(((displayPet.lastActions?.[id] ?? 0) + ACTION_COOLDOWN[id] - now) / 1000)}s`}</small>}</button>;
+          })}</div>
           <p className="pet-response" role="status">{message ? t(message) : t('Tap an action to care for your pet.')}</p>
           <p className="pet-kind-note"><Heart size={13} aria-hidden="true" /> {t('Your friends will be here when you return.')}</p>
         </aside>

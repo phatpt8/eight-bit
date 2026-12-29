@@ -61,9 +61,9 @@ const PALETTES = {
   mouse:{ S:'#bcb4b1',D:'#858080',L:'#f5e6d9',K:'#283b3c',M:'#ae7580',P:'#e6adb2' },
   horse:{ S:'#ba835b',D:'#715447',L:'#eed0a6',K:'#283b3c',M:'#a96a68' },
 };
-export default function PetArt({ type, className = '', sleeping = false }) {
+export default function PetArt({ type, className = '', sleeping = false, mood = 'happy' }) {
   const rows = SPRITES[type] ?? SPRITES.dog; const palette = PALETTES[type] ?? PALETTES.dog;
   const eyeRow = rows.findIndex((row, y) => y < 9 && [...row].filter((pixel) => pixel === 'K').length >= 2);
   const eyeXs = eyeRow >= 0 ? [...rows[eyeRow]].map((pixel, x) => pixel === 'K' ? x : -1).filter((x) => x >= 0) : [];
-  return <svg className={className} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true">{rows.flatMap((row,y)=>[...row].map((pixel,x)=>palette[pixel] ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={sleeping && pixel === 'K' && (y === eyeRow || (type === 'owl' && y === eyeRow + 1)) ? (type === 'owl' ? palette.L : palette.S ?? palette.W) : palette[pixel]} /> : null))}{sleeping && eyeXs.length >= 2 && <><rect x={eyeXs[0]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} /><rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} /></>}</svg>;
+  return <svg className={className} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true">{rows.flatMap((row,y)=>[...row].map((pixel,x)=>palette[pixel] ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={sleeping && pixel === 'K' && (y === eyeRow || (type === 'owl' && y === eyeRow + 1)) ? (type === 'owl' ? palette.L : palette.S ?? palette.W) : palette[pixel]} /> : null))}{sleeping && eyeXs.length >= 2 && <><rect x={eyeXs[0]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} /><rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} /></>}{['sad','sick','hungry','thirsty','dirty','bored'].includes(mood) && !sleeping && <g fill={palette.K}><rect x={eyeXs[0]-0.5} y={eyeRow-0.5} width="2" height="0.5" /><rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow-0.5} width="2" height="0.5" /></g>}</svg>;
 }

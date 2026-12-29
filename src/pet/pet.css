@@ -79,3 +79,45 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
   .pet-dashboard h3 { margin-top:10px; }
 }
 .pet-poops svg { display:block; width:24px; height:20px; }
+/* Each pet has its own home, with the same day/night rhythm. */
+.pet-habitat { position:absolute; inset:0; width:100%; height:100%; }
+.pet-night-overlay { position:absolute; inset:0; pointer-events:none; background:#172a58; opacity:0; }
+.night .pet-night-overlay { opacity:.28; mix-blend-mode:multiply; }
+.pet-mood-mark { position:absolute; right:3%; top:13%; font-size:clamp(18px,3vw,30px); color:#fff9dd; text-shadow:1px 2px #655b51; animation:mood-float 2.8s ease-in-out infinite; }
+.mood-hungry.reaction- .pet-sprite,.mood-thirsty.reaction- .pet-sprite { animation:pet-nibble 2.5s ease-in-out infinite !important; }
+.mood-sad.reaction- .pet-sprite,.mood-sick.reaction- .pet-sprite { animation:pet-droop 3s ease-in-out infinite !important; }
+.mood-dirty.reaction- .pet-sprite { animation:pet-wiggle 2.7s ease-in-out infinite !important; }
+.mood-bored.reaction- .pet-sprite { animation:pet-sway 4.5s ease-in-out infinite !important; }
+@keyframes pet-droop { 0%,100% { transform:translateY(3px) rotate(-3deg); } 50% { transform:translateY(7px) rotate(3deg); } }
+@keyframes mood-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+.pet-actions button { flex-direction:column; gap:3px; }
+.pet-actions button > span { display:flex; align-items:center; justify-content:center; gap:7px; }
+.pet-actions button small { font-size:10px; font-weight:500; line-height:1.2; }
+.pet-actions button:disabled { opacity:.7; cursor:not-allowed; filter:saturate(.6); }
+@media (prefers-reduced-motion:reduce) { .pet-mood-mark,.pet-scene .pet-sprite { animation:none !important; } }
+/* Mood motion keeps each animal's familiar way of moving. */
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-dog .pet-sprite { animation:pet-wiggle 2.8s ease-in-out infinite !important; }
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-chicken .pet-sprite { animation:pet-peck 2.8s ease-in-out infinite !important; }
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-cat .pet-sprite { animation:pet-droop 3.5s ease-in-out infinite !important; }
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-owl .pet-sprite { animation:pet-float 4s ease-in-out infinite !important; }
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-rabbit .pet-sprite { animation:pet-bunny 3.5s ease-in-out infinite !important; }
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-mouse .pet-sprite { animation:pet-nibble 2.8s ease-in-out infinite !important; }
+.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-horse .pet-sprite { animation:pet-sway 4.5s ease-in-out infinite !important; }
+@media (prefers-reduced-motion:reduce) { .pet-scene.reaction- .pet-sprite { animation:none !important; } }
+/* The mood layer changes the pose while the sprite keeps its species movement. */
+.mood-sad.reaction- .pet-sprite-wrap,.mood-sick.reaction- .pet-sprite-wrap { animation:mood-slow 4s ease-in-out infinite; }
+.mood-hungry.reaction- .pet-mood-mark,.mood-thirsty.reaction- .pet-mood-mark { animation:mood-float 1.8s ease-in-out infinite; }
+.mood-dirty.reaction- .pet-mood-mark { color:#785f49; }
+@keyframes mood-slow { 0%,100% { transform:translateX(-50%) translateY(3px); } 50% { transform:translateX(-50%) translateY(8px); } }
+@media (prefers-reduced-motion:reduce) { .pet-scene .pet-sprite-wrap,.pet-mood-mark { animation:none !important; } }
+.mood-hungry.reaction- .pet-sprite-wrap { animation:mood-hungry 3s ease-in-out infinite; }
+.mood-thirsty.reaction- .pet-sprite-wrap { animation:mood-thirsty 3s ease-in-out infinite; }
+.mood-bored.reaction- .pet-sprite-wrap { animation:mood-bored 4.5s ease-in-out infinite; }
+.mood-dirty.reaction- .pet-sprite-wrap { animation:mood-dirty 3s ease-in-out infinite; }
+.mood-sick.reaction- .pet-sprite-wrap { animation:mood-sick 4s ease-in-out infinite; }
+@keyframes mood-hungry { 0%,80%,100% { transform:translateX(-50%); } 90% { transform:translateX(-50%) translateY(5px); } }
+@keyframes mood-thirsty { 0%,100% { transform:translateX(-50%); } 50% { transform:translateX(-50%) translateY(-4px); } }
+@keyframes mood-bored { 0%,100% { transform:translateX(-50%) rotate(-2deg); } 50% { transform:translateX(-50%) rotate(2deg); } }
+@keyframes mood-dirty { 0%,82%,100% { transform:translateX(-50%); } 86% { transform:translateX(-51%); } 91% { transform:translateX(-49%); } }
+@keyframes mood-sick { 0%,100% { transform:translateX(-50%) translateY(6px) rotate(-2deg); } 50% { transform:translateX(-50%) translateY(9px) rotate(2deg); } }
+@media (prefers-reduced-motion:reduce) { .pet-scene.reaction- .pet-sprite-wrap { animation:none !important; } }

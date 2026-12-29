@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PETS, advance, care, checkpoint, newPet, readSave, resting } from '../src/pet/petLogic.mjs';
+import { PETS, advance, care, careReason, checkpoint, newPet, petMood, readSave, resting } from '../src/pet/petLogic.mjs';
 const dog = PETS.find((pet) => pet.id === 'dog');
 const mouse = PETS.find((pet) => pet.id === 'mouse');
 const owl = PETS.find((pet) => pet.id === 'owl');
@@ -55,4 +55,36 @@ test('checkpoints advance only the selected pet and keep the others intact', () 
   assert.equal(saved.pets.mouse, mouseState);
   assert.equal(saved.selected, 'dog');
   assert.equal(checkpoint({selected:null, pets:{}}, daytime).selected, null);
+});
+
+
+test('care actions require a need and honor persisted cooldowns', () => {
+  const full = { ...newPet(daytime), food:100, water:100, joy:100 };
+  assert.equal(careReason(full, 'feed', daytime), 'Not hungry or thirsty');
+  assert.equal(careReason(full, 'play', daytime), 'Happy for now');
+  assert.equal(careReason(full, 'clean', daytime), 'Already clean');
+  assert.equal(careReason(full, 'medicine', daytime), 'Feeling well');
+  const thirsty = { ...full, water:50 };
+  const fed = care(thirsty, dog, 'feed', daytime);
+  assert.equal(fed.water, 82);
+  assert.equal(careReason(fed, 'feed', daytime + 1000), 'A little rest first');
+  assert.equal(care(fed, dog, 'feed', daytime + 1000).water < 83, true);
+  const restored = readSave(JSON.stringify({version:1, selected:'dog', pets:{dog:fed}}), daytime + 1000);
+  assert.equal(careReason(restored.pets.dog, 'feed', daytime + 1000), 'A little rest first');
+  assert.equal(careReason(restored.pets.dog, 'feed', daytime + 31000), null);
+});
+test('moods prioritize needs and older saves gain water without losing progress', () => {
+  const pet = { ...newPet(daytime), food:100, water:100 };
+  assert.equal(petMood({ ...pet, joy:20 }, true), 'sleeping');
+  assert.equal(petMood({ ...pet, joy:20 }), 'sad');
+  assert.equal(petMood({ ...pet, joy:60 }), 'bored');
+  assert.equal(petMood({ ...pet, water:20 }), 'thirsty');
+  assert.equal(petMood({ ...pet, food:20 }), 'hungry');
+  assert.equal(petMood({ ...pet, poop:1, food:20 }), 'dirty');
+  assert.equal(petMood({ ...pet, sick:true, poop:1 }), 'sick');
+  const old = { ...pet };
+  delete old.water; delete old.lastActions;
+  const saved = readSave(JSON.stringify({version:1,selected:'dog',pets:{dog:old}}), daytime);
+  assert.equal(saved.pets.dog.water, old.food);
+  assert.deepEqual(saved.pets.dog.lastActions, {});
 });
