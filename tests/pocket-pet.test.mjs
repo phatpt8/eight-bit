@@ -88,3 +88,17 @@ test('moods prioritize needs and older saves gain water without losing progress'
   assert.equal(saved.pets.dog.water, old.food);
   assert.deepEqual(saved.pets.dog.lastActions, {});
 });
+
+test('dolphin progress and its care rhythm survive a saved-game reload', () => {
+  const dolphin = PETS.find((item) => item.id === 'dolphin');
+  assert.ok(dolphin);
+  const initial = newPet(daytime);
+  const afterHour = advance(initial, dolphin, daytime + hour);
+  assert.ok(afterHour.joy < advance(initial, dog, daytime + hour).joy);
+  const fed = care(afterHour, dolphin, 'feed', daytime + hour);
+  assert.ok(fed.food > afterHour.food);
+  const restored = readSave(JSON.stringify({version:1, selected:'dolphin', pets:{dolphin:fed}}), daytime + hour);
+  assert.equal(restored.selected, 'dolphin');
+  assert.equal(restored.pets.dolphin.food, fed.food);
+  assert.equal(careReason(restored.pets.dolphin, 'feed', daytime + hour + 1000), 'A little rest first');
+});

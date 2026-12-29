@@ -5,6 +5,7 @@ export const PETS = [
   { id:'owl', label:'Owl', food:'An owl-friendly meal', habit:'Feels most awake at night.', hungerHours:8, sleepHours:9, playHours:7, poopHours:0.45 },
   { id:'rabbit', label:'Rabbit', food:'A bundle of hay', habit:'Loves gentle hops and hay.', hungerHours:5, sleepHours:10, playHours:6, poopHours:0.25 },
   { id:'mouse', label:'Mouse', food:'A tiny seed mix', habit:'Loves exploring little corners.', hungerHours:4, sleepHours:8, playHours:4, poopHours:0.25 },
+  { id:'dolphin', label:'Dolphin', food:'A little fish', habit:'Loves swimming and riding the waves.', hungerHours:5, sleepHours:9, playHours:4, poopHours:0.5 },
   { id:'horse', label:'Horse', food:'A bundle of hay', habit:'Loves a friendly trot.', hungerHours:6, sleepHours:11, playHours:6, poopHours:0.35 },
 ];
 export const STORE_KEY = 'eight-bit-pocket-pets-v1';

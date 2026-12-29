@@ -45,11 +45,18 @@ const SPRITES = {
     '....SSS....SSS......','...DDDD....DDDD.....','....................','....................',
   ],
   horse: [
-    '....................','....DD.......DD.....','....DSD.....DSD.....','....DSSDDDDDSSD.....',
-    '....DDSSSSSSSSD.....','....DDKSSSSSKSD.....','....DDSSSSSSSSD.....','....DDSSLLLLSSD.....',
-    '....DDSSLLLLSSD.....','....DDSSSMMSSDD.....','....DDDDDDDDDD......','.....SSSSSSSS.......',
-    '....SSSSLLLLSSS.....','....SSSSLLLLSSS.DD..','....SSSSSSSSSSSDD...', '.....SSSSSSSSSS.....',
-    '.....SSSS..SSSS.....','.....DDDD..DDDD.....','....DDDDD..DDDDD....','....................',
+    '....................','...DDD........DDD...','...DSDD......DDSD...', '...DSSD..DD..DSSD...',
+    '...DSSDDDDDDDDSSD...', '..DDSSSSDSDSSSSDD...', '..DSSKSSDLDSKSSSD...', '..DSSSSSDLDSSSSSD...',
+    '..DSSSSSDLDSSSSSD...', '...DSSSSLLLSSSSD....', '...DSSLLLLLLLSSD....', '....DLLKLLLKLLD.....',
+    '....DLLLMMMLLLD.....', '.....DDLLLLLDD......', '....DDSSSSSSDD......', '...DDDSSLLSSDDD.....',
+    '...DDSSSLLSSSDD.....', '....DSSS..SSSD......', '....DDDD..DDDD......', '....................',
+  ],
+  dolphin: [
+    '....................','......DD............','......DSD...........', '.....DSSD...........',
+    'DD...DSSDDDDD.......','DSD.DSSSSSSSSDDD....', 'DSSDSSSSSSSSSSSSDD..', '.DDSSSSSSSSSKSSSSSD.',
+    '..DSSSSSSSSSSSSSSSSD','..DSSSSSSSSSSSSSSSSD', '.DDSSSSSSSSLLLLLLDD.', 'DSSDSSSSSLLLLLDDD...',
+    'DSD.DSSSDDSSSD......','DD...DDD..DSSSD.....','..........DDDDD.....','....................',
+    '....................','....................','....................','....................',
   ],
 };
 const PALETTES = {
@@ -59,11 +66,12 @@ const PALETTES = {
   owl:{ S:'#ba8f71',D:'#795e58',L:'#f4d8af',K:'#283b3c',O:'#e4ae59' },
   rabbit:{ S:'#eae0d2',D:'#afa598',L:'#fff9e9',K:'#283b3c',M:'#b96d76',P:'#dea6a6' },
   mouse:{ S:'#bcb4b1',D:'#858080',L:'#f5e6d9',K:'#283b3c',M:'#ae7580',P:'#e6adb2' },
-  horse:{ S:'#ba835b',D:'#715447',L:'#eed0a6',K:'#283b3c',M:'#a96a68' },
+  horse:{ S:'#c58b60',D:'#66463a',L:'#f3d9b2',K:'#283b3c',M:'#af7770' },
+  dolphin:{ S:'#78b9c9',D:'#43879b',L:'#d7efea',K:'#203f4b' },
 };
 export default function PetArt({ type, className = '', sleeping = false, mood = 'happy' }) {
   const rows = SPRITES[type] ?? SPRITES.dog; const palette = PALETTES[type] ?? PALETTES.dog;
-  const eyeRow = rows.findIndex((row, y) => y < 9 && [...row].filter((pixel) => pixel === 'K').length >= 2);
+  const eyeRow = rows.findIndex((row, y) => y < 10 && [...row].filter((pixel) => pixel === 'K').length >= (type === 'dolphin' ? 1 : 2));
   const eyeXs = eyeRow >= 0 ? [...rows[eyeRow]].map((pixel, x) => pixel === 'K' ? x : -1).filter((x) => x >= 0) : [];
-  return <svg className={className} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true">{rows.flatMap((row,y)=>[...row].map((pixel,x)=>palette[pixel] ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={sleeping && pixel === 'K' && (y === eyeRow || (type === 'owl' && y === eyeRow + 1)) ? (type === 'owl' ? palette.L : palette.S ?? palette.W) : palette[pixel]} /> : null))}{sleeping && eyeXs.length >= 2 && <><rect x={eyeXs[0]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} /><rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} /></>}{['sad','sick','hungry','thirsty','dirty','bored'].includes(mood) && !sleeping && <g fill={palette.K}><rect x={eyeXs[0]-0.5} y={eyeRow-0.5} width="2" height="0.5" /><rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow-0.5} width="2" height="0.5" /></g>}</svg>;
+  return <svg className={className} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true">{rows.flatMap((row,y)=>[...row].map((pixel,x)=>palette[pixel] ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={sleeping && pixel === 'K' && (y === eyeRow || (type === 'owl' && y === eyeRow + 1)) ? (type === 'owl' ? palette.L : palette.S ?? palette.W) : palette[pixel]} /> : null))}{sleeping && eyeXs.length >= 1 && <><rect x={eyeXs[0]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} />{eyeXs.length > 1 && <rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow+0.5} width="2" height="0.5" fill={palette.K} />}</>}{['sad','sick','hungry','thirsty','dirty','bored'].includes(mood) && !sleeping && <g fill={palette.K}><rect x={eyeXs[0]-0.5} y={eyeRow-0.5} width="2" height="0.5" />{eyeXs.length > 1 && <rect x={eyeXs[eyeXs.length-1]-0.5} y={eyeRow-0.5} width="2" height="0.5" />}</g>}</svg>;
 }

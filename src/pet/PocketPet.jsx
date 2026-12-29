@@ -35,7 +35,7 @@ function PocketPetContent({ store }) {
   const sleeping = displayPet ? resting(displayPet, species, now) : false;
   const night = isNight(now);
   const mood = displayPet ? petMood(displayPet, sleeping) : 'happy';
-  const moodText = { sick:'A little under the weather!', dirty:'My home needs cleaning!', hungry:'A snack, please?', thirsty:'A drink, please?', sad:'I feel a little sad.', bored:'Want to play?', sleeping:'Zzz... resting!', happy:'Happy to see you!' };
+  const moodText = { sick:'A little under the weather!', dirty:'My home needs cleaning!', hungry:'A snack, please?', thirsty:species?.id === 'dolphin' ? 'A fish, please?' : 'A drink, please?', sad:'I feel a little sad.', bored:'Want to play?', sleeping:'Zzz... resting!', happy:'Happy to see you!' };
   useEffect(() => { document.title = `${translate(locale, 'Pocket pet')} | Eight Bit Wallpaper Lab`; }, [locale]);
   const updateBook = useCallback(async (change) => {
     const saved = await store.update(change);
@@ -115,12 +115,12 @@ function PocketPetContent({ store }) {
         </section>
         <aside className="pet-dashboard" aria-label={t('Pet care')}>
           <div className="pet-card-title"><span>✦ {t('CARE CORNER')}</span><h2>{t('How are they feeling?')}</h2><p>{t('Every friend has their own rhythm. Check in whenever you can!')}</p></div>
-          <div className="pet-stats"><Stat label={t('Fullness')} value={displayPet.food} icon="◕" /><Stat label={t('Water')} value={displayPet.water} icon="◉" /><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
+          <div className="pet-stats"><Stat label={t('Fullness')} value={displayPet.food} icon="◕" /><Stat label={t(species.id === 'dolphin' ? 'Hydration' : 'Water')} value={displayPet.water} icon="◉" /><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
           <div className="pet-needs"><div><span>{t('Home')}</span><strong>{displayPet.poop ? `${displayPet.poop} × 💩` : `✦ ${t('Clean')}`}</strong></div><div><span>{t('Health')}</span><strong>{displayPet.sick ? t('Needs care') : t('Feeling good')}</strong></div><div><span>{t('Rest')}</span><strong>{sleeping ? t('Sleeping') : t('Awake')}</strong></div></div>
           <div className="pet-food-hint"><span>🍽</span><div><b>{t('Favorite food')}</b><small>{t(species.food)}</small></div></div>
           <h3>{t('Care for your friend')}</h3>
           <div className="pet-actions">{[
-            { id:'feed', label:'Food & water', Icon:Apple }, { id:'clean', label:'Clean up', Icon:Trash2 },
+            { id:'feed', label:species.id === 'dolphin' ? 'Food' : 'Food & water', Icon:Apple }, { id:'clean', label:'Clean up', Icon:Trash2 },
             { id:'play', label:'Play', Icon:Sparkles }, { id:'medicine', label:'Medicine', Icon:Stethoscope },
           ].map(({ id, label, Icon }) => {
             const reason = careReason(displayPet, id, now);

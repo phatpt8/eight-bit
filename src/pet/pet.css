@@ -121,3 +121,14 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
 @keyframes mood-dirty { 0%,82%,100% { transform:translateX(-50%); } 86% { transform:translateX(-51%); } 91% { transform:translateX(-49%); } }
 @keyframes mood-sick { 0%,100% { transform:translateX(-50%) translateY(6px) rotate(-2deg); } 50% { transform:translateX(-50%) translateY(9px) rotate(2deg); } }
 @media (prefers-reduced-motion:reduce) { .pet-scene.reaction- .pet-sprite-wrap { animation:none !important; } }
+.pet-option-dolphin { background:#d9f3f1 !important; }
+.habitat-dolphin .pet-sprite-wrap { bottom:17%; }
+.pet-scene.reaction-:not(.sleeping) .pet-type-dolphin .pet-sprite,.pet-scene.reaction-:not(.mood-happy):not(.sleeping) .pet-type-dolphin .pet-sprite { animation:dolphin-swim 4s ease-in-out infinite !important; }
+.sea-wave { animation:sea-drift 6s ease-in-out infinite alternate; }
+.sea-bubbles { animation:sea-bubble 4s ease-in-out infinite; }
+@keyframes dolphin-swim { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-13px) rotate(4deg); } }
+@keyframes sea-drift { from { transform:translateX(-8px); } to { transform:translateX(8px); } }
+@keyframes sea-bubble { 0%,100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-12px); opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .sea-wave,.sea-bubbles,.pet-scene .pet-type-dolphin .pet-sprite { animation:none !important; } }
+
+.night .sea-sun { fill:#f4e7bd; }
