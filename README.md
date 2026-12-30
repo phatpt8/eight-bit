@@ -1,8 +1,8 @@
-# Eight Bit Wallpaper Lab
+# Eight Bit Playground
 
 Turn a photo into a pixel-art wallpaper, experiment with motion, and download a still or looping GIF. Photos are processed locally in your browser.
 
-[Open the wallpaper lab](https://phatpt8.github.io/eight-bit/)
+[Open Eight Bit Playground](https://phatpt8.github.io/eight-bit/)
 
 ![Wallpaper editor with preview and settings](docs/screenshot.png)
 
@@ -20,7 +20,7 @@ Visit eight orbiting planets, discover facts, and unlock a randomized quiz. The 
 
 ### Story builder
 
-Turn worlds into a picture book of up to twelve pages. Give the book a title, choose an optional story idea, arrange characters and scenery, and write words for each page. Add, copy, reorder, and remove pages; each page keeps its own scene and animation settings. Presentation mode displays the illustrations and words for telling the story, with page controls and an optional fullscreen view.
+Turn worlds into a picture book of up to twelve pages. Give the book a title, choose an optional story idea, arrange characters and scenery, and write words for each page. Add, copy, reorder, and remove pages; each page keeps its own scene and animation settings. Presentation mode opens with an illustrated cover, displays each page with its words and page markers, and finishes with a read-again option. Fullscreen is optional.
 
 Stories save in this browser on this device. Clearing site data or using private browsing can remove them; use **Save story file** to keep a backup or share an editable JSON file with another Story Builder user, who can open it with **Open story file**. An unreadable existing save is left untouched, and a valid imported story replaces the current one only after confirmation.
 

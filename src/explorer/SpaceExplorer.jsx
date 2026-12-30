@@ -128,7 +128,7 @@ function SpaceQuiz({ t }) {
 }
 export default function SpaceExplorer() {
   const { locale, t } = useLocale();
-  useEffect(() => { document.title = `${translate(locale, 'Space explorer')} | Eight Bit Wallpaper Lab`; }, [locale]);
+  useEffect(() => { document.title = `${translate(locale, 'Space explorer')} | Eight Bit Playground`; }, [locale]);
   const [current, setCurrent] = useState(-1);
   const [visited, setVisited] = useState([]);
   const [factIndex, setFactIndex] = useState(0);
@@ -146,7 +146,7 @@ export default function SpaceExplorer() {
   const reset = () => { setCurrent(-1); setVisited([]); setFactIndex(0); };
   const complete = visited.length === PLANETS.length;
   return <FoundationProvider as="main" className="app-shell explorer-shell" tokens={foundationTokens}>
-    <header className="topbar"><Link className="brand" to="/" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label={t("Explore Eight Bit")}><Link to="/">{t("Photo editor")}</Link><Link to="/create/">{t("World builder")}</Link><Link to="/explore/" aria-current="page">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect /></header>
+    <header className="topbar"><Link className="brand" to="/" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>PLAYGROUND</small></span></Link><nav className="builder-nav" aria-label={t("Explore Eight Bit")}><Link to="/">{t("Photo editor")}</Link><Link to="/create/">{t("World builder")}</Link><Link to="/explore/" aria-current="page">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect /></header>
     <section className="explorer-layout">
       <div className="explorer-main"><div className="explorer-kicker"><span>✦ {t('MISSION 01')}</span><span>{t("OUR SOLAR SYSTEM")}</span></div><h1>{t("Ready, space explorer")}<span>?</span></h1><p className="explorer-intro">{t("Guide your astronaut to eight amazing planets. Tap a planet or use the buttons to take off!")}</p>
         <div className={`space-map ${motion ? 'is-moving' : ''}`}><div className="map-head"><span><i />{t("LIVE SOLAR SYSTEM")}</span><button type="button" className="motion-toggle" onClick={() => setMotion(!motion)} aria-pressed={motion}>{motion ? `Ⅱ ${t('Pause motion')}` : `▶ ${t('Play motion')}`}</button></div><svg viewBox="0 0 920 470" role="img" aria-label={t('A pixel art solar system. Eight planets orbit the Sun; use the planet buttons to guide the astronaut. Sizes, distances and speeds are not to scale.')}>

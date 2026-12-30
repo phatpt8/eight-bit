@@ -21,7 +21,7 @@ function download(blob, name) { const url = URL.createObjectURL(blob); const lin
 
 export default function Builder() {
   const { locale, t } = useLocale();
-  useEffect(() => { document.title = `${translate(locale, 'World builder')} | Eight Bit Wallpaper Lab`; }, [locale]);
+  useEffect(() => { document.title = `${translate(locale, 'World builder')} | Eight Bit Playground`; }, [locale]);
   const [initial] = useState(() => {
     const fresh = newStory(); fresh.pages[0].animated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { const raw = localStorage.getItem(STORY_STORAGE); if (!raw) return { story: fresh, canSave: true }; const saved = readStory(raw, landscapeIds, itemIds); return saved ? { story: saved, canSave: true } : { story: fresh, canSave: false }; } catch { return { story: fresh, canSave: false }; }
@@ -160,7 +160,7 @@ export default function Builder() {
     } catch { setStoryStatus(t('This story file could not be opened.')); }
   };
   return <FoundationProvider as="main" className="app-shell builder-shell" tokens={foundationTokens}>
-    <header className="topbar"><Link className="brand" to="/" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label={t("Wallpaper tools")}><Link to="/">{t("Photo editor")}</Link><Link to="/create/" aria-current="page">{t("World builder")}</Link><Link to="/explore/">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect /></header>
+    <header className="topbar"><Link className="brand" to="/" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>PLAYGROUND</small></span></Link><nav className="builder-nav" aria-label={t("Explore Eight Bit")}><Link to="/">{t("Photo editor")}</Link><Link to="/create/" aria-current="page">{t("World builder")}</Link><Link to="/explore/">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect /></header>
     <section className="story-studio" aria-label={t('Story builder')}>
       <div className="story-heading"><div><span className="story-eyebrow">{t('YOUR PICTURE BOOK')}</span><h1>{t('Build a story')} <span>✦</span></h1><p>{t('Make a world for every page, then tell your story!')}</p></div><button ref={presentButton} className="story-present" type="button" onClick={() => setPresenting(true)}>▶ {t('Present story')}</button></div>
       <div className="story-details"><label>{t('Story title')}<input maxLength={80} value={story.title} placeholder={t('My story')} onChange={(event) => setStory((previous) => ({ ...previous, title: event.target.value }))} /></label><label>{t('Story idea')}<select value={story.challenge} onChange={(event) => setStory((previous) => ({ ...previous, challenge: event.target.value }))}>{CHALLENGES.map((idea) => <option key={idea.id} value={idea.id}>{t(idea.label)}</option>)}</select></label></div>

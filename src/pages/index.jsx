@@ -9,5 +9,5 @@ export default function IndexPage() {
 }
 
 export function Head() {
-  return <><title>Eight Bit Wallpaper Lab</title><meta name="description" content="Turn a photo into a pixel-art wallpaper and export a looping GIF. Your image stays in your browser." /><meta name="theme-color" content="#f6faf7" /></>;
+  return <><title>Eight Bit Playground</title><meta name="description" content="Turn a photo into a pixel-art wallpaper and export a looping GIF. Your image stays in your browser." /><meta name="theme-color" content="#f6faf7" /></>;
 }

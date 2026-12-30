@@ -256,7 +256,14 @@ const fairy = ['...HHHH.....','..HSSSSH....','..SSESESH...','...SSMSS....','.WW.
 const robot = ['.....YY.....','.....YY.....','..KKKKKKKK..','.KWWWWWWWWK.','.KWBWWWBWWK.','.KWWKKKKWWK.','..KKKKKKKK..','.RRBBBBBBRR.','RRRBYBBYBRRR','RRRBBBBBBRRR','...BBBBBB...','...KK..KK...','..KKK..KKK..'];
 const fox = ['..OO......OO....','.OOOW....WOOO...','.OOOOWWWWO OO...'.replace(' ',''),'..OOWKWWKWO.....','...OWWMMWWO.....','....OOOOOO......','...OOOOOOOO...OO','..OOOOOOOOOO.OOO','..OOOOOOOOOOOOOW','...OO....OO..WW.','...KK....KK.....'];
 const rabbit = ['...WW...WW......','...W R..R W......'.replaceAll(' ',''),'...WW...WW......','...WWWWWWW......','..WWKWWWKW......','..WWWWMWWW......','...WWWWWW.......','..WWWWWWWWW.....','..WWWWWWWWWW....','...WW....WWW....','..KKK....KKK....'];
-const dolphin = ['.............BB....','............BBB....','....BBBBBBBBBBBB...','..BBBBBBBBBBBBBB...','.BBBWKBBBBBBBBBBB..','BBBBBBBBBBBBBBBBBB.','.BBBBBBBBBBBBBBB...','...BBBBBBBBBBB.....','......BB..BBB......','.....BB....BB......'];
+const dolphin = [
+  '...........BBB..........', '...........BBBB.........',
+  '..........BBBBBB........', '.BB......BBBBBBBBBB.....',
+  '..BBB..BBBBBBBBBBBBB....', '...BBBBBBBBBBBBBBBKBBB..',
+  '....BBBBBBBBBBBBBBBBBBBB', '...BBBBBBBWWWWWWWWWWBB..',
+  '..BBB..BBBBBWWWWWWWB....', '.BB......BBB...BBB......',
+  '..........BB....BB......',
+];
 const SPRITES = { fairy, robot, fox, rabbit, dolphin, 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, goku, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
 export function spriteSize(type) {
   const rows = SPRITES[type] ?? person;
@@ -383,23 +390,31 @@ function background(ctx, type, phase) {
     rect(ctx,'#bfe4d2',0,0,320,180); rect(ctx,'#f8eab2',244,18,19,19);
     polygon(ctx,'#9bceb0',[[0,103],[45,65],[85,94],[130,61],[180,99],[228,67],[275,90],[320,65],[320,180],[0,180]]);
     for(let i=0;i<10;i++){ const x=i*36-10,y=43+(i*17)%24;rect(ctx,'#8e735a',x+13,y+25,9,65);rect(ctx,'#549570',x,y+8,35,30);rect(ctx,'#76b887',x+5,y,25,22); }
+    for(let i=0;i<10;i++){ const x=i*36-10,y=43+(i*17)%24; rect(ctx,'#92c69a',x+8,y+5,9,3);rect(ctx,'#6aa881',x+22,y+17,8,4);rect(ctx,'#ad8d68',x+15,y+40,2,18); }
     polygon(ctx,'#a8d09a',[[0,127],[60,114],[116,126],[176,115],[240,126],[320,112],[320,180],[0,180]]);
     polygon(ctx,'#e1d6a8',[[130,119],[162,119],[239,180],[62,180]]);
     for(let i=0;i<12;i++){const x=(i*67)%320,y=136+(i*19)%39;rect(ctx,'#f7e9c5',x,y,3,5);rect(ctx,i%2?'#e68477':'#e9b957',x-3,y-3,9,4);}
+    for(let i=0;i<16;i++){const x=(i*89)%320,y=132+(i*17)%44;rect(ctx,'#6ba87a',x,y,1,4);rect(ctx,'#f9e9ab',x-1+Math.round(Math.sin(phase+i)),y,3,2);}
     rect(ctx,'#ffec9e',45+Math.round(wave*2),49,3,3);rect(ctx,'#ffec9e',215-Math.round(wave*2),64,3,3);
   } else if(type==='castle') {
     rect(ctx,'#b9dfec',0,0,320,180);cloud(ctx,36,26);cloud(ctx,219,38);
     polygon(ctx,'#aed2a2',[[0,114],[56,81],[110,105],[160,78],[210,109],[271,82],[320,103],[320,180],[0,180]]);
     rect(ctx,'#e5dbc6',91,53,138,76);rect(ctx,'#d7c8b3',76,63,29,69);rect(ctx,'#d7c8b3',215,63,29,69);
     polygon(ctx,'#d78485',[[69,64],[91,35],[111,64]]);polygon(ctx,'#d78485',[[208,64],[229,35],[251,64]]);
-    rect(ctx,'#886e8d',157,28,3,20);rect(ctx,'#f4b65f',160,28,20,9);
+    rect(ctx,'#886e8d',157,28,3,20);rect(ctx,'#f4b65f',160,28,20+Math.round(wave*2),9);
+    // Tower windows, roof highlights, and pennants make the castle readable at small sizes.
+    for (const x of [85,223]) { rect(ctx,'#82b3bb',x,78,11,18); rect(ctx,'#f1e4c9',x+5,78,1,18); rect(ctx,'#c7b9a2',x-4,106,18,2); }
+    rect(ctx,'#f2aaaa',84,54,10,3);rect(ctx,'#f2aaaa',221,54,10,3);
+    rect(ctx,'#876d83',90,25,2,12);rect(ctx,'#f2c46e',92,25,10,5);rect(ctx,'#876d83',228,25,2,12);rect(ctx,'#f2c46e',230,25,10,5);
     for(let x=112;x<211;x+=25){rect(ctx,'#82b3bb',x,71,10,14);rect(ctx,'#f1e4c9',x+4,71,2,14);}
-    rect(ctx,'#946f70',145,100,30,31);polygon(ctx,'#cfbd9d',[[0,131],[320,131],[320,180],[0,180]]);polygon(ctx,'#ecdbba',[[145,130],[175,130],[225,180],[95,180]]);
+    for(let i=0;i<6;i++){rect(ctx,'#f4e9d4',96+i*21,53,12,5);rect(ctx,'#c7b9a2',102+i*20,94,8,1);rect(ctx,'#c7b9a2',91+i*23,110,9,1);}
+    rect(ctx,'#946f70',145,100,30,31);rect(ctx,'#ba8d82',149,104,22,27);rect(ctx,'#edc77b',165,115,2,2);polygon(ctx,'#cfbd9d',[[0,131],[320,131],[320,180],[0,180]]);polygon(ctx,'#ecdbba',[[145,130],[175,130],[225,180],[95,180]]);
   } else if(type==='underwater') {
     rect(ctx,'#7ec7dc',0,0,320,180);rect(ctx,'#a8e0e5',0,0,320,11);
     for(let i=0;i<7;i++){const x=i*53; polygon(ctx,'#98d6df',[[x,10],[x+10,10],[x+42,115],[x+23,115]]);}
     polygon(ctx,'#ecdba9',[[0,142],[49,129],[105,143],[160,128],[220,142],[275,129],[320,139],[320,180],[0,180]]);
     for(let i=0;i<9;i++){const x=i*40+7,y=142+(i*13)%18;rect(ctx,'#61a688',x,y-12,4,14);rect(ctx,'#79bb9b',x-4+Math.round(wave),y-17,12,6);rect(ctx,i%2?'#e99b86':'#d99ab2',x+13,y-5,10,8);}
+    for(let i=0;i<5;i++){const x=25+i*57+Math.round(wave*3),y=51+(i*19)%49; rect(ctx,'#f6d79d',x,y,8,4);polygon(ctx,'#f6d79d',[[x+7,y+2],[x+11,y-1],[x+11,y+5]]);rect(ctx,'#476a77',x+1,y+1,1,1);}
     for(let i=0;i<7;i++){const x=20+i*46,y=24+(i*23)%80+Math.round(wave*3);rect(ctx,'#d6f1e9',x,y,3,3);rect(ctx,'#d6f1e9',x+5,y+9,2,2);}
   } else if(type==='tropical') {
     // Distant green ridges, layered trees, and an open clearing in front.
@@ -822,6 +837,11 @@ function sprite(ctx, item, phase, selected) {
 // Short, friendly thoughts keep each kind of character recognizable. The choice is
 // stable for a loop, rather than randomizing every rendered animation frame.
 const THOUGHTS = {
+  fairy: ['Let\'s explore!', 'Time for a story!'],
+  robot: ['Hello, friend!', 'Ready to explore!'],
+  fox: ['Yip yip!', 'Yip!'],
+  rabbit: ['Sniff sniff!', 'Sniff!'],
+  dolphin: ['Click click!', 'Click!'],
   girl: ['What a lovely day!', 'Let\'s explore!', 'I spy a butterfly!'],
   boy: ['Where to next?', 'Let\'s play!', 'What a cool place!'],
   infant: ['Goo goo!', 'So cozy!', 'Hello, world!'],

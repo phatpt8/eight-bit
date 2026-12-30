@@ -1,5 +1,5 @@
 module.exports = {
   pathPrefix: '/eight-bit',
-  siteMetadata: { title: 'Eight Bit Wallpaper Lab' },
+  siteMetadata: { title: 'Eight Bit Playground' },
   plugins: [],
 };

@@ -112,3 +112,28 @@
 .landscape-thumb.forest { background: linear-gradient(#bfe4d2 40%, #6dab80 41% 65%, #d7dda8 66%); }
 .landscape-thumb.castle { background: linear-gradient(#b9dfec 45%, #e5dbc6 46% 70%, #aed2a2 71%); }
 .landscape-thumb.underwater { background: linear-gradient(#a8e0e5 10%, #7ec7dc 11% 72%, #ecdba9 73%); }
+
+/* The presentation is a picture book, with the artwork and words kept separate. */
+.story-presentation { background: #283d60; background-image: radial-gradient(#8da4bd 1px, transparent 1px); background-size: 30px 30px; }
+.story-presentation header { color: #fff9e8; }
+.story-presentation header strong span { color: #ffd675; }
+.story-presentation .story-show { width: min(100%, 1000px); }
+.story-book { background: #fff8df; border: 5px solid #f4d893; border-radius: 20px; box-shadow: 0 12px 0 #152c4b; padding: clamp(8px, 1.5vw, 18px); color: #243d38; }
+.story-art-frame { position: relative; }
+.story-show .story-art-frame canvas { width: 100%; max-height: 47vh; border-radius: 10px; }
+.story-corner { position: absolute; top: 10px; color: #fff4bf; text-shadow: 1px 2px #4e6a66; font-size: 1.2rem; pointer-events: none; }
+.story-corner-left { left: 12px; } .story-corner-right { right: 12px; }
+.story-show-text { margin: 0; padding: 14px 14px 3px; background: transparent; }
+.story-show-text h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.12; margin: 5px 0; overflow-wrap: anywhere; }
+.story-show-text .story-book-label { color: #94584c; font-weight: 900; letter-spacing: .08em; }
+.story-show-text p { margin: 6px 0 0; }
+.story-ending { text-align: center; padding-top: 10px; color: #9c5645; font-weight: 900; }
+.story-ending span { color: #d79936; }
+.story-cover-nav { text-align: center; padding: 0 0 5px; }
+.story-cover-nav .story-open-book { background: #ffce68; color: #253d38; border: 2px solid #192e39; border-radius: 11px; box-shadow: 0 4px 0 #a76e3f; padding: 12px 24px; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
+.story-show-nav { width: min(100%, 1000px); flex-wrap: wrap; justify-content: center; padding-bottom: 5px; }
+.story-show-nav > button { flex: 0 0 auto; }
+.story-page-dots { display: flex; justify-content: center; flex: 1 1 240px; flex-wrap: wrap; gap: 5px; }
+.story-page-dots button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid #f4d893; border-radius: 50%; background: #314e6d; color: white; font-weight: 800; }
+.story-page-dots button.current { background: #ffce68; color: #263d36; }
+@media (max-width: 600px) { .story-show .story-art-frame canvas { max-height: 38vh; } .story-book { border-width: 3px; } .story-show-text { padding: 10px 8px 2px; } .story-show-nav > button { flex: 1 1 auto; } .story-page-dots { flex: 1 0 100%; order: 2; } }

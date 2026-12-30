@@ -52,7 +52,7 @@ function PocketPetContent({ store }) {
   const surpriseText = { snack:'A burst of energy made your friend hungry!', mess:'Oops, your friend made a little mess!', bored:'Your friend found a toy and wants to play!', happy:'A happy surprise brightened their day!' };
   const recentSurprise = displayPet?.lastSurprise && now - displayPet.lastSurprise.at < 30 * 60000 ? displayPet.lastSurprise : null;
   const moodText = { sick:displayPet?.sickReason === 'mess' ? 'The mess made me feel unwell.' : displayPet?.sickReason === 'weather' ? 'This weather made me feel unwell.' : 'A little under the weather!', dirty:'My home needs cleaning!', hungry:'A snack, please?', thirsty:species?.id === 'dolphin' ? 'A fish, please?' : 'A drink, please?', sad:'I feel a little sad.', bored:'Want to play?', sleeping:'Zzz... resting!', happy:'Happy to see you!' };
-  useEffect(() => { document.title = `${translate(locale, 'Pocket pet')} | Eight Bit Wallpaper Lab`; }, [locale]);
+  useEffect(() => { document.title = `${translate(locale, 'Pocket pet')} | Eight Bit Playground`; }, [locale]);
   const updateBook = useCallback(async (change) => {
     const saved = await store.update(change);
     setBook(saved); setStorageAvailable(store.mode !== 'memory');
@@ -123,7 +123,7 @@ function PocketPetContent({ store }) {
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
   };
   return <FoundationProvider as="main" className="app-shell pet-shell" tokens={foundationTokens}>
-    <header className="topbar"><Link className="brand" to="/" aria-label={t('Eight Bit home')}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label={t('Explore Eight Bit')}><Link to="/">{t('Photo editor')}</Link><Link to="/create/">{t('World builder')}</Link><Link to="/explore/">{t('Space explorer')}</Link><Link to="/pet/" aria-current="page">{t('Pocket pet')}</Link></nav><LanguageSelect /></header>
+    <header className="topbar"><Link className="brand" to="/" aria-label={t('Eight Bit home')}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>PLAYGROUND</small></span></Link><nav className="builder-nav" aria-label={t('Explore Eight Bit')}><Link to="/">{t('Photo editor')}</Link><Link to="/create/">{t('World builder')}</Link><Link to="/explore/">{t('Space explorer')}</Link><Link to="/pet/" aria-current="page">{t('Pocket pet')}</Link></nav><LanguageSelect /></header>
     <section className="pet-page">
       <div className="pet-heading"><div><div className="pet-overline">✦ {t('A LITTLE FRIEND FOR YOU')}</div><h1>{t('Pocket pet')}<span>!</span></h1><p>{t('A little friend, a little care, and lots of happy moments.')}</p></div><div className="pet-save-note">♡ {storageAvailable ? t('Saved on this device') : t('Saving is unavailable in this browser')}</div></div>
       {choosing && profile ? <section ref={profileRef} tabIndex={-1} className="pet-profile" aria-label={`${t('Pet profile')}: ${t(profile.label)}`}>

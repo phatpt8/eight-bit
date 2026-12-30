@@ -3,6 +3,19 @@ import './locale.css';
 
 // English source strings are stable keys shared by the interface and exported scenes.
 const rows = [
+["Yip yip!", "Jiff jiff!", "Ẳng ẳng!"],
+["Yip!", "Jiff!", "Ẳng!"],
+["Sniff sniff!", "Schnüffel!", "Sụt sịt!"],
+["Sniff!", "Schnüff!", "Sụt!"],
+["Click click!", "Klick klick!", "Tách tách!"],
+["Click!", "Klick!", "Tách!"],
+
+["A PICTURE BOOK BY YOU", "DEIN EIGENES BILDERBUCH", "SÁCH TRANH CỦA BẠN"],
+["Ready to tell your story?", "Bereit, deine Geschichte zu erzählen?", "Bạn đã sẵn sàng kể chuyện chưa?"],
+["Open the book", "Buch öffnen", "Mở sách"],
+["The end!", "Ende!", "Hết rồi!"],
+["Read again", "Noch einmal lesen", "Đọc lại"],
+
 ["Story builder", "Geschichtenwerkstatt", "Tạo truyện"],
 ["YOUR PICTURE BOOK", "DEIN BILDERBUCH", "SÁCH TRANH CỦA BẠN"],
 ["Build a story", "Erfinde eine Geschichte", "Tạo một câu chuyện"],

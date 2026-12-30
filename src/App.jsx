@@ -169,7 +169,7 @@ function makeScene(canvas, image, settings) {
 
 export default function App() {
   const { locale, t } = useLocale();
-  useEffect(() => { document.title = `${translate(locale, 'Photo editor')} | Eight Bit Wallpaper Lab`; }, [locale]);
+  useEffect(() => { document.title = `${translate(locale, 'Photo editor')} | Eight Bit Playground`; }, [locale]);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
   const sceneRef = useRef(null);
@@ -381,8 +381,8 @@ export default function App() {
   return (
     <FoundationProvider as="main" className="app-shell" tokens={foundationTokens}>
       <header className="topbar">
-        <a className="brand" href="#home" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></a>
-        <nav className="builder-nav" aria-label={t("Wallpaper tools")}><Link to="/" aria-current="page">{t("Photo editor")}</Link><Link to="/create/">{t("World builder")}</Link><Link to="/explore/">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect />
+        <a className="brand" href="#home" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>PLAYGROUND</small></span></a>
+        <nav className="builder-nav" aria-label={t("Explore Eight Bit")}><Link to="/" aria-current="page">{t("Photo editor")}</Link><Link to="/create/">{t("World builder")}</Link><Link to="/explore/">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect />
       </header>
       <section className={`workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
         <section className="preview-area" aria-label={t('Wallpaper preview')}>
