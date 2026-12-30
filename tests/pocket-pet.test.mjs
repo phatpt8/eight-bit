@@ -214,3 +214,59 @@ test('legacy messes get stable positions and checkpointing does not duplicate th
   for (let time = daytime + 5 * 60000; time <= end; time += 5 * 60000) inParts = advance(inParts, dog, time);
   assert.deepEqual(inParts.poopSpots, onePass.poopSpots);
 });
+
+test('uncleaned mess causes illness only after the grace period, and cleaning prevents it', async () => {
+  const { MESS_LIMIT } = await import('../src/pet/petLogic.mjs');
+  const calmDog = { ...dog, poopHours:1e12, leastWeather:'none' };
+  const messy = { ...newPet(daytime), poop:1, poopSpots:[40], messSince:daytime };
+  assert.equal(advance(messy, calmDog, daytime + MESS_LIMIT - 1).sick, false);
+  const sick = advance(messy, calmDog, daytime + MESS_LIMIT);
+  assert.equal(sick.sick, true);
+  assert.equal(sick.sickReason, 'mess');
+  const cleaned = care(messy, calmDog, 'clean', daytime + 10 * 60000);
+  assert.equal(cleaned.messSince, null);
+  assert.equal(advance(cleaned, calmDog, daytime + MESS_LIMIT + 60000).sick, false);
+  const treated = care(sick, calmDog, 'medicine', daytime + MESS_LIMIT);
+  assert.equal(treated.sickReason, null);
+  assert.equal(advance(treated, calmDog, daytime + MESS_LIMIT + 10 * 60000).sick, false);
+});
+test('game cycles all four seasons and every preference can occur', async () => {
+  const { weatherAt } = await import('../src/pet/petLogic.mjs');
+  const week = 7 * 24 * hour;
+  const readings = Array.from({length:8}, (_, i) => weatherAt(i * week + (i % 2 ? 6 * hour : 0)));
+  assert.deepEqual(new Set(readings.map((item) => item.season)), new Set(['Spring','Summer','Autumn','Winter']));
+  const possible = new Set(Array.from({length:28}, (_, i) => weatherAt(i * 6 * hour).weather));
+  // Check a full four-season cycle, with both weather states in each season.
+  for (let time = 0; time < 4 * week; time += 6 * hour) possible.add(weatherAt(time).weather);
+  for (const pet of PETS) { assert.ok(possible.has(pet.favoriteWeather)); assert.ok(possible.has(pet.leastWeather)); }
+});
+test('tricky weather adds a repeatable sickness chance without rerolling on checkpoints', async () => {
+  const { weatherAt } = await import('../src/pet/petLogic.mjs');
+  const five = 5 * 60000;
+  let rainy = 0;
+  while (weatherAt(rainy).weather !== dog.leastWeather) rainy += 6 * hour;
+  const safeDog = { ...dog, poopHours:1e12 };
+  const safeWeatherDog = { ...safeDog, leastWeather:'none' };
+  let sickSeed;
+  for (let seed = 0; seed < 1000; seed++) {
+    const pet = newPet(rainy, 'steady', seed);
+    if (advance(pet, safeDog, rainy + five).sickReason === 'weather') { sickSeed = seed; break; }
+  }
+  assert.notEqual(sickSeed, undefined);
+  const pet = newPet(rainy, 'steady', sickSeed);
+  const whole = advance(pet, safeDog, rainy + five);
+  const split = advance(advance(pet, safeDog, rainy + 60000), safeDog, rainy + five);
+  assert.equal(whole.sickReason, 'weather');
+  assert.equal(split.sickReason, 'weather');
+  assert.equal(advance(pet, safeWeatherDog, rainy + five).sick, false);
+  const saved = readSave(JSON.stringify({version:1,selected:'dog',pets:{dog:whole}}), rainy + five);
+  assert.equal(saved.pets.dog.sickReason, 'weather');
+});
+
+test('three fresh messes still have the full cleaning window', async () => {
+  const { MESS_LIMIT } = await import('../src/pet/petLogic.mjs');
+  const calmDog = { ...dog, poopHours:1e12, leastWeather:'none' };
+  const pet = { ...newPet(daytime), poop:3, poopSpots:[35,50,65], messSince:daytime };
+  assert.equal(advance(pet, calmDog, daytime + 60000).sick, false);
+  assert.equal(advance(pet, calmDog, daytime + MESS_LIMIT).sickReason, 'mess');
+});

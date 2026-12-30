@@ -74,3 +74,23 @@ test('mess locations survive IndexedDB reload and are cleared with care', async 
   assert.deepEqual(cleaned.initial.pets.dog.poopSpots, []);
   cleaned.close();
 });
+
+test('legacy mess age and sickness survive storage updates', async () => {
+  const factory = new IDBFactory(), local = new MemoryStorage();
+  const { advance, MESS_LIMIT } = await import('../src/pet/petLogic.mjs');
+  const legacy = { ...newPet(time), poop:1, poopSpots:[40] };
+  delete legacy.messSince; delete legacy.sickReason;
+  const first = await openPetStore(opts(factory, local));
+  await first.update(() => ({ selected:'dog', pets:{dog:legacy} }));
+  first.close();
+  const reopened = await openPetStore(opts(factory, local));
+  assert.equal(reopened.initial.pets.dog.messSince, time);
+  const sick = advance(reopened.initial.pets.dog, { ...dog, poopHours:1e12, leastWeather:'none' }, time + MESS_LIMIT);
+  assert.equal(sick.sickReason, 'mess');
+  await reopened.update((book) => ({...book, pets:{...book.pets, dog:sick}}));
+  reopened.close();
+  const again = await openPetStore(opts(factory, local));
+  assert.equal(again.initial.pets.dog.sickReason, 'mess');
+  assert.equal(again.initial.pets.dog.messSince, time);
+  again.close();
+});
