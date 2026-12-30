@@ -5,11 +5,16 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { ArrowDownToLine, Maximize, Minimize, Plus, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { CATEGORIES, LANDSCAPES, WIDTH, HEIGHT, renderScene, spriteSize, thoughtSpeakerCount } from './scene';
+import { CHALLENGES, MAX_PAGES, MAX_TEXT, STORY_STORAGE, blankPage, copyPage, movePage, newStory, readStory } from './story.mjs';
+import StoryPresentation from './StoryPresentation';
 import '../App.css';
 import './builder.css';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
 
 const MAX_SCENE_ITEMS = 20;
+const landscapeIds = new Set(LANDSCAPES.map((item) => item.id));
+const itemIds = new Set(CATEGORIES.flatMap((category) => category.items.map((item) => item.id)));
+const nextFreeId = (items) => { let id = 1; const used = new Set(items.map((item) => item.id)); while (used.has(id)) id++; return id; };
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const labelFor = (type) => CATEGORIES.flatMap((category) => category.items).find((item) => item.id === type)?.label ?? type;
 function download(blob, name) { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
@@ -17,12 +22,34 @@ function download(blob, name) { const url = URL.createObjectURL(blob); const lin
 export default function Builder() {
   const { locale, t } = useLocale();
   useEffect(() => { document.title = `${translate(locale, 'World builder')} | Eight Bit Wallpaper Lab`; }, [locale]);
-  const [landscape, setLandscape] = useState('wheat');
-  const [characters, setCharacters] = useState([{ id: 1, type: 'girl', x: 154, y: 145, seed: 1 }, { id: 2, type: 'dog', x: 202, y: 153, seed: 2 }]);
+  const [initial] = useState(() => {
+    const fresh = newStory(); fresh.pages[0].animated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { const raw = localStorage.getItem(STORY_STORAGE); if (!raw) return { story: fresh, canSave: true }; const saved = readStory(raw, landscapeIds, itemIds); return saved ? { story: saved, canSave: true } : { story: fresh, canSave: false }; } catch { return { story: fresh, canSave: false }; }
+  });
+  const [story, setStory] = useState(initial.story);
+  const [canSave, setCanSave] = useState(initial.canSave);
+  const [storageProblem, setStorageProblem] = useState(!initial.canSave);
+  const [pageId, setPageId] = useState(initial.story.pages[0].id);
+  const [presenting, setPresenting] = useState(false);
+  const [storyStatus, setStoryStatus] = useState('');
+  const presentButton = useRef(null); const fileRef = useRef(null);
+  const page = story.pages.find((entry) => entry.id === pageId) ?? story.pages[0];
+  const pageIndex = story.pages.findIndex((entry) => entry.id === page.id);
+  const { landscape, characters, animated, thoughts } = page;
+  const updatePage = (update) => setStory((previous) => ({ ...previous, pages: previous.pages.map((entry) => entry.id === page.id ? update(entry) : entry) }));
+  const setLandscape = (value) => updatePage((entry) => ({ ...entry, landscape: value }));
+  const setCharacters = (value) => updatePage((entry) => ({ ...entry, characters: typeof value === 'function' ? value(entry.characters) : value }));
+  const setAnimated = (value) => updatePage((entry) => ({ ...entry, animated: value }));
+  const setThoughts = (value) => updatePage((entry) => ({ ...entry, thoughts: value }));
   const [selectedId, setSelectedId] = useState(null);
   const [categoryId, setCategoryId] = useState('characters');
-  const [animated, setAnimated] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [thoughts, setThoughts] = useState(true);
+  const storyRef = useRef(story); storyRef.current = story;
+  useEffect(() => {
+    if (!canSave) return undefined;
+    const save = () => { try { localStorage.setItem(STORY_STORAGE, JSON.stringify(storyRef.current)); } catch { setCanSave(false); setStorageProblem(true); } };
+    const timer = setTimeout(save, 350); window.addEventListener('pagehide', save);
+    return () => { clearTimeout(timer); window.removeEventListener('pagehide', save); save(); };
+  }, [story, canSave]);
   const [thoughtSeed] = useState(() => Math.floor(Math.random() * 10000));
   const [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState('');
@@ -31,7 +58,7 @@ export default function Builder() {
   const settingsButtonRef = useRef(null); const closeButtonRef = useRef(null);
   const [showFullscreenControl, setShowFullscreenControl] = useState(true);
   const hideControlTimer = useRef(null);
-  const canvasRef = useRef(null); const frameRef = useRef(null); const dragRef = useRef(null); const nextId = useRef(3);
+  const canvasRef = useRef(null); const frameRef = useRef(null); const dragRef = useRef(null);
   const sceneRef = useRef({ landscape, characters, selectedId, animated, thoughts, locale });
   sceneRef.current = { landscape, characters, selectedId, animated, thoughts, locale };
   const selected = characters.find((item) => item.id === selectedId);
@@ -59,8 +86,8 @@ export default function Builder() {
   }, [fullscreen]);
   const addCharacter = (type) => {
     if (characters.length >= MAX_SCENE_ITEMS) { setStatus(t('Your scene is full. Remove an item to add another.')); return; }
-    const id = nextId.current++;
-    const flying = ['airplane', 'helicopter', 'balloon', 'bird'].includes(type) || (landscape === 'space' && ['astronaut', 'buzz', 'spaceship', 'rocket', 'station'].includes(type));
+    const id = nextFreeId(characters);
+    const flying = ['airplane', 'helicopter', 'balloon', 'bird', 'fairy'].includes(type) || (landscape === 'space' && ['astronaut', 'buzz', 'spaceship', 'rocket', 'station'].includes(type));
     const candidates = (flying ? [45, 65, 85, 105] : [125, 140, 155, 172]).flatMap((y) => [35, 96, 160, 224, 285].map((x) => ({ x, y })));
     const start = candidates.reduce((best, candidate) => {
       const clearance = characters.length ? Math.min(...characters.map((item) => Math.hypot(candidate.x - item.x, candidate.y - item.y))) : Infinity;
@@ -110,13 +137,44 @@ export default function Builder() {
   };
   const toggleFullscreen = async () => { try { if (document.fullscreenElement === frameRef.current) await document.exitFullscreen(); else if (frameRef.current?.requestFullscreen) await frameRef.current.requestFullscreen(); else setStatus(t('Fullscreen is not supported in this browser.')); } catch { setStatus(t('Could not open fullscreen. Please try again.')); } };
 
+  const openPage = (id) => { setPageId(id); setSelectedId(null); setStatus(''); };
+  const addPage = (duplicate = false) => {
+    if (story.pages.length >= MAX_PAGES) return;
+    const id = nextFreeId(story.pages);
+    const next = duplicate ? copyPage(page, id) : { ...blankPage(id), animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches };
+    setStory((previous) => { const pages = [...previous.pages]; pages.splice(pageIndex + 1, 0, next); return { ...previous, pages }; }); openPage(id);
+  };
+  const deletePage = () => {
+    if (story.pages.length < 2 || !window.confirm(t('Delete this page?'))) return;
+    const pages = story.pages.filter((entry) => entry.id !== page.id);
+    setStory((previous) => ({ ...previous, pages })); openPage(pages[Math.min(pageIndex, pages.length - 1)].id);
+  };
+  const saveStory = () => download(new Blob([JSON.stringify(story, null, 2)], { type: 'application/json' }), 'my-pixel-story.8bitstory.json');
+  const openStory = async (event) => {
+    const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+    try {
+      const loaded = file.size <= 256000 ? readStory(await file.text(), landscapeIds, itemIds) : null;
+      if (!loaded) { setStoryStatus(t('This story file could not be opened.')); return; }
+      if (!window.confirm(t('Open this story and replace the current one?'))) return;
+      setStory(loaded); openPage(loaded.pages[0].id); setCanSave(true); setStorageProblem(false); setStoryStatus(t('Story opened.'));
+    } catch { setStoryStatus(t('This story file could not be opened.')); }
+  };
   return <FoundationProvider as="main" className="app-shell builder-shell" tokens={foundationTokens}>
     <header className="topbar"><Link className="brand" to="/" aria-label={t("Eight Bit home")}><span className="brand-mark">8</span><span>EIGHT<span className="brand-light">BIT</span><small>WALLPAPER LAB</small></span></Link><nav className="builder-nav" aria-label={t("Wallpaper tools")}><Link to="/">{t("Photo editor")}</Link><Link to="/create/" aria-current="page">{t("World builder")}</Link><Link to="/explore/">{t("Space explorer")}</Link><Link to="/pet/">{t("Pocket pet")}</Link></nav><LanguageSelect /></header>
+    <section className="story-studio" aria-label={t('Story builder')}>
+      <div className="story-heading"><div><span className="story-eyebrow">{t('YOUR PICTURE BOOK')}</span><h1>{t('Build a story')} <span>✦</span></h1><p>{t('Make a world for every page, then tell your story!')}</p></div><button ref={presentButton} className="story-present" type="button" onClick={() => setPresenting(true)}>▶ {t('Present story')}</button></div>
+      <div className="story-details"><label>{t('Story title')}<input maxLength={80} value={story.title} placeholder={t('My story')} onChange={(event) => setStory((previous) => ({ ...previous, title: event.target.value }))} /></label><label>{t('Story idea')}<select value={story.challenge} onChange={(event) => setStory((previous) => ({ ...previous, challenge: event.target.value }))}>{CHALLENGES.map((idea) => <option key={idea.id} value={idea.id}>{t(idea.label)}</option>)}</select></label></div>
+      <div className="story-pages-heading"><b>{t('Your pages')}</b><span>{story.pages.length} / {MAX_PAGES}</span></div>
+      <ol className="story-pages">{story.pages.map((entry, index) => <li key={entry.id}><button type="button" aria-current={entry.id === page.id ? 'page' : undefined} onClick={() => openPage(entry.id)}><span>{index + 1}</span><b>{t('Page')} {index + 1}</b><small>{entry.text || t('A new adventure')}</small></button></li>)}</ol>
+      <div className="story-actions"><button type="button" onClick={() => addPage()} disabled={story.pages.length >= MAX_PAGES}>＋ {t('Add page')}</button><button type="button" onClick={() => addPage(true)} disabled={story.pages.length >= MAX_PAGES}>{t('Copy page')}</button><button type="button" onClick={() => setStory((previous) => ({ ...previous, pages: movePage(previous.pages, pageIndex, -1) }))} disabled={pageIndex === 0} aria-label={t('Move page left')}>←</button><button type="button" onClick={() => setStory((previous) => ({ ...previous, pages: movePage(previous.pages, pageIndex, 1) }))} disabled={pageIndex === story.pages.length - 1} aria-label={t('Move page right')}>→</button><button type="button" onClick={deletePage} disabled={story.pages.length === 1}>{t('Delete page')}</button><button type="button" onClick={saveStory}>{t('Save story file')}</button><button type="button" onClick={() => fileRef.current?.click()}>{t('Open story file')}</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={openStory} /></div>
+      <p className="story-storage" role="status">{storyStatus && <>{storyStatus} </>}{t(storageProblem ? 'Autosave is unavailable or your saved story could not be opened. Save a story file to keep your work.' : 'Your story is saved in this browser. Save a story file to share it or keep a backup.')}</p>
+    </section>
     <section className={`workbench builder-workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
       <section className="preview-area builder-preview" aria-label={t('Scene preview')}>
         <div className="preview-toolbar"><div><span className="live-dot" />{t("LIVE PREVIEW")}</div><span>{t("DRAG TO ARRANGE")}</span>{!settingsOpen && <button ref={settingsButtonRef} className="settings-toggle" type="button" aria-expanded="false" aria-controls="world-settings" onClick={() => toggleSettings(true)}>{t("SETTINGS")}<span aria-hidden="true">&gt;</span></button>}</div>
         <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={frameRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label={t('Pixel landscape preview. Use item selection and move buttons to position items.')} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} onLostPointerCapture={() => { dragRef.current = null; }} /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={t(fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen')}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button></div>
         <div className="preview-foot"><span>{t("YOUR LITTLE WORLD")}</span><span>480 × 270 GIF · {gifCycles * 6} {t('SEC LOOP')}</span></div>
+        <div className="story-writing"><label htmlFor="story-page-text">{t('Words for this page')}</label><textarea id="story-page-text" rows="3" maxLength={MAX_TEXT} placeholder={t('Once upon a time…')} value={page.text} onChange={(event) => updatePage((entry) => ({ ...entry, text: event.target.value }))} /><small>{page.text.length} / {MAX_TEXT}</small></div>
         <div className="preview-intro"><span className="builder-kicker">{t("A LITTLE WORLD, MADE BY YOU ✦")}</span><h1>{t("Make a place")}<br /><em>{t("to get lost in.")}</em></h1><p>{t("Pick a view, invite some friends, and make it yours.")}</p></div>
       </section>
       <div className="settings-panel builder-settings-panel">
@@ -139,6 +197,7 @@ export default function Builder() {
       </aside>
       </div>
     </section>
+    {presenting && <StoryPresentation story={story} locale={locale} t={t} onClose={() => { setPresenting(false); requestAnimationFrame(() => presentButton.current?.focus()); }} />}
     <footer><span>© 2026 EIGHTBIT LAB</span><span>{t("MAKE SOMETHING THAT FEELS LIKE YOU")}</span><span>✦ ✦ ✦</span></footer>
   </FoundationProvider>;
 }

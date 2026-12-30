@@ -18,9 +18,13 @@ The small, versioned pet save uses [IndexedDB](https://developer.mozilla.org/en-
 
 Visit eight orbiting planets, discover facts, and unlock a randomized quiz. The editor, builder, explorer, and Pocket Pet support English, German, and Vietnamese.
 
-### World builder
+### Story builder
 
-Choose a wheat field, beach, mountain, city, morning city, office, theater stage, boxing ring, or outer-space scene; add and arrange up to twenty original pixel characters and vehicles. Drag them in the preview or select one and use the move buttons. Choose characters, vehicles, animals, plants, and tools from labeled categories. Objects have playful animations, and traffic lights can be turned on or off. Flowers attract butterflies, sheep hop over puddles, and a spaceship above a cow makes a gentle beam. Download a 1920 × 1080 PNG or a 480 × 270 GIF. The builder respects reduced-motion settings and offers an animation toggle.
+Turn worlds into a picture book of up to twelve pages. Give the book a title, choose an optional story idea, arrange characters and scenery, and write words for each page. Add, copy, reorder, and remove pages; each page keeps its own scene and animation settings. Presentation mode displays the illustrations and words for telling the story, with page controls and an optional fullscreen view.
+
+Stories save in this browser on this device. Clearing site data or using private browsing can remove them; use **Save story file** to keep a backup or share an editable JSON file with another Story Builder user, who can open it with **Open story file**. An unreadable existing save is left untouched, and a valid imported story replaces the current one only after confirmation.
+
+The world builder still offers draggable objects, keyboard-accessible move buttons, animated scenes, thought bubbles, PNG and looping GIF export. It includes enchanted forest, castle, and underwater settings alongside its original landscapes, plus fairies, robots, foxes, rabbits, and dolphins. Pages respect reduced-motion settings by default.
 
 ### Photo editor
 
