@@ -270,3 +270,35 @@ test('three fresh messes still have the full cleaning window', async () => {
   assert.equal(advance(pet, calmDog, daytime + 60000).sick, false);
   assert.equal(advance(pet, calmDog, daytime + MESS_LIMIT).sickReason, 'mess');
 });
+
+test('shelter reduces tricky-weather illness without eliminating it', async () => {
+  const { weatherAt } = await import('../src/pet/petLogic.mjs');
+  let rainy = 0;
+  while (weatherAt(rainy).weather !== dog.leastWeather) rainy += 6 * hour;
+  const calmDog = { ...dog, poopHours:1e12 };
+  let outsideCases = 0, shelteredCases = 0;
+  for (let seed = 0; seed < 5000; seed++) {
+    const pet = newPet(rainy, 'steady', seed);
+    const outside = advance(pet, calmDog, rainy + 5 * 60000);
+    const sheltered = advance({ ...pet, sheltered:true }, calmDog, rainy + 5 * 60000);
+    if (outside.sickReason === 'weather') outsideCases++;
+    if (sheltered.sickReason === 'weather') { shelteredCases++; assert.equal(outside.sickReason, 'weather'); }
+  }
+  assert.ok(shelteredCases > 0);
+  assert.ok(shelteredCases < outsideCases);
+});
+test('sheltered pets still need clean homes and leave new messes at their shelter', async () => {
+  const { MESS_LIMIT } = await import('../src/pet/petLogic.mjs');
+  const calmDog = { ...dog, poopHours:1e12, leastWeather:'none' };
+  const dirty = { ...newPet(daytime), sheltered:true, poop:1, poopSpots:[65], messSince:daytime };
+  assert.equal(advance(dirty, calmDog, daytime + MESS_LIMIT).sickReason, 'mess');
+  const hungry = { ...newPet(daytime), sheltered:true, food:17 };
+  assert.equal(advance(hungry, calmDog, daytime + 60000).sickReason, 'hunger');
+  let result;
+  for (let seed = 0; seed < 100; seed++) {
+    result = advance({ ...newPet(daytime, 'lively', seed), sheltered:true }, dog, daytime + 5 * 60000);
+    if (result.poop > 0) break;
+  }
+  assert.ok(result.poop > 0);
+  assert.equal(result.poopSpots[0], 65);
+});

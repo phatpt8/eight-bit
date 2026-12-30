@@ -242,3 +242,14 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
 .habitat-mouse .pet-weather-effects { display:none; }
 .habitat-dolphin .pet-weather-effects { clip-path:inset(0 0 64% 0); }
 @media (max-width:500px) { .pet-weather-badge + .pet-speech { top:18%; } }
+.pet-shelter-art { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.94; }
+.pet-scene.pet-sheltered .pet-roamer { animation:none !important; transform:translateX(15%); }
+.pet-shelter-toggle { position:absolute; z-index:3; left:12px; bottom:12px; max-width:42%; padding:8px 11px; border:1px solid #b7d5c6; border-radius:7px; background:#fffdf0ed; color:#315d4c; font:700 12px 'Space Grotesk',sans-serif; cursor:pointer; }
+.pet-shelter-toggle:hover { background:#fff; }.pet-shelter-toggle:focus-visible { outline:3px solid #ed9a76; outline-offset:2px; }
+.pet-shelter-hint { margin-top:10px; padding:10px; border-radius:8px; background:#f4f7e9; color:#49684f; font-size:11px; }
+.pet-shelter-hint div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; font-weight:700; }.pet-shelter-hint small { display:block; margin-top:5px; line-height:1.45; color:#5f7865; }
+@media (max-width:400px) { .pet-shelter-toggle { bottom:9px; left:9px; font-size:11px; } }
+@media (prefers-reduced-motion:reduce) { .pet-scene.pet-sheltered .pet-poops span { left:65% !important; } }
+.habitat-dolphin.pet-sheltered .pet-sprite-wrap { bottom:10%; }
+
+.pet-shelter-art.is-occupied { opacity:1; }

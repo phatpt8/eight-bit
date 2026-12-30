@@ -8,6 +8,7 @@ import { PETS, ACTION_COOLDOWN, MESS_LIMIT, ROAM_PERIODS, advance, care, careRea
 import { openPetStore } from './petStorage.mjs';
 import PetArt from './PetArt';
 import PetHabitat from './PetHabitat';
+import PetShelter from './PetShelter';
 import '../App.css';
 import '../builder/builder.css';
 import './pet.css';
@@ -95,6 +96,18 @@ function PocketPetContent({ store }) {
     setReaction('hello'); setReactionNumber((value) => value + 1); setMessage('Hello, friend!');
     clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(''), 2400);
   };
+  const toggleShelter = async () => {
+    if (!species) return;
+    const timestamp = Date.now();
+    const saved = await updateBook((previous) => {
+      const current = previous.pets[species.id];
+      if (!current) return previous;
+      const updated = advance(current, species, timestamp);
+      return { ...previous, pets:{ ...previous.pets, [species.id]:{ ...updated, sheltered:!updated.sheltered } } };
+    });
+    setNow(timestamp);
+    setMessage(saved.pets[species.id]?.sheltered ? 'Your friend is cozy in the shelter.' : 'Your friend is exploring again.');
+  };
   const careFor = async (action) => {
     if (!species || !displayPet) return;
     const timestamp = Date.now();
@@ -117,7 +130,7 @@ function PocketPetContent({ store }) {
         <button type="button" className="profile-back" onClick={() => { setProfileType(null); requestAnimationFrame(() => chooserRef.current?.focus()); }}>← {t('Back to friends')}</button>
         <div className="profile-layout"><div className={`profile-portrait pet-option-${profile.id}`}><PetArt type={profile.id} stage={book.pets[profile.id] ? lifeStage(book.pets[profile.id], now) : 'young'} /></div>
           <div className="profile-details"><span className="profile-overline">✦ {t('MEET YOUR FRIEND')}</span><h2>{t(profile.label)} <span aria-hidden="true">♡</span></h2><p>{t(profile.habit)}</p>
-            <dl className="profile-facts"><div><dt>{t('Favorite food')}</dt><dd>🍽 {t(profile.food)}</dd></div><div><dt>{t('Favorite weather')}</dt><dd>{weatherIcon[profile.favoriteWeather]} {t(profile.favoriteWeather)}</dd></div><div><dt>{t('Tricky weather')}</dt><dd>{weatherIcon[profile.leastWeather]} {t(profile.leastWeather)}</dd></div><div><dt>{t('Rest rhythm')}</dt><dd>{t(profile.id === 'owl' ? 'Most active at night' : 'Enjoys the daytime')}</dd></div><div><dt>{t('Care rhythm')}</dt><dd>{t(profile.hungerHours <= 5 ? 'Likes frequent snacks' : 'Likes a relaxed meal pace')}</dd></div><div><dt>{t('Challenge')}</dt><dd>{t(({gentle:'Gentle',steady:'Steady',lively:'Lively'})[book.pets[profile.id]?.challenge || challenge])}</dd></div></dl>
+            <dl className="profile-facts"><div><dt>{t('Favorite food')}</dt><dd>🍽 {t(profile.food)}</dd></div><div><dt>{t('Favorite weather')}</dt><dd>{weatherIcon[profile.favoriteWeather]} {t(profile.favoriteWeather)}</dd></div><div><dt>{t('Tricky weather')}</dt><dd>{weatherIcon[profile.leastWeather]} {t(profile.leastWeather)}</dd></div><div><dt>{t('Rest rhythm')}</dt><dd>{t(profile.id === 'owl' ? 'Most active at night' : 'Enjoys the daytime')}</dd></div><div><dt>{t('Care rhythm')}</dt><dd>{t(profile.hungerHours <= 5 ? 'Likes frequent snacks' : 'Likes a relaxed meal pace')}</dd></div><div><dt>{t('Shelter')}</dt><dd>{t(profile.shelter)}</dd></div><div><dt>{t('Challenge')}</dt><dd>{t(({gentle:'Gentle',steady:'Steady',lively:'Lively'})[book.pets[profile.id]?.challenge || challenge])}</dd></div></dl>
             <p className="profile-tip">{t('In this game, tricky weather can make your friend feel unwell. Clean messes within 45 minutes to help keep them healthy.')}</p>
             <button type="button" className="profile-play" onClick={() => choose(profile)}>{t('Play with this friend')} →</button></div></div>
       </section> : choosing ? <section ref={chooserRef} tabIndex={-1} className="pet-chooser" aria-label={t('Choose your pet')}>
@@ -131,15 +144,17 @@ function PocketPetContent({ store }) {
       </section> : <div className="pet-workspace">
         <section ref={roomRef} tabIndex={-1} className="pet-playroom" aria-label={t('Your pet’s home')}>
           <div className="pet-room-bar"><span><i /> {night ? t('NIGHTTIME') : t('DAYTIME')}</span><button type="button" onClick={() => { setChoosing(true); setMessage(''); requestAnimationFrame(() => chooserRef.current?.focus()); }}>{t('Meet another pet')} ↗</button></div>
-          <div className={`pet-scene habitat-${species.id} season-${season.toLowerCase()} ${night ? 'night' : 'day'} ${sleeping ? 'sleeping' : ''} mood-${mood} reaction-${reaction}`}>
+          <div className={`pet-scene habitat-${species.id} season-${season.toLowerCase()} ${night ? 'night' : 'day'} ${displayPet.sheltered ? 'pet-sheltered' : ''} ${sleeping ? 'sleeping' : ''} mood-${mood} reaction-${reaction}`}>
             <PetHabitat type={species.id} />
             <div className="pet-night-overlay" aria-hidden="true" />
             <div className="pet-season-tint" aria-hidden="true" />
             {['horse','rabbit','owl'].includes(species.id) && <svg className="pet-season-landscape" viewBox="0 0 640 320" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">{season === 'Winter' ? <path fill="#d9ece4" d="M0 290h75v-5h90v6h110v-7h85v6h120v-5h80v6h80v29H0z" /> : season === 'Autumn' ? <path fill="#dfaa6d" d="M45 278h18v5H45zm115 20h15v5h-15zm240-13h20v5h-20zm145 10h16v5h-16z" /> : season === 'Spring' ? <path fill="#fbe3ae" d="M55 279h7v7h-7zm120 16h7v7h-7zm260-13h7v7h-7zm110 14h7v7h-7z" /> : <path fill="#d9d38c" d="M65 283h20v4H65zm100 13h18v4h-18zm300-12h20v4h-20z" />}</svg>}
             <div className={`pet-weather-effects weather-${weather.toLowerCase()}`} aria-hidden="true">{Array.from({ length:8 }, (_, index) => <i key={index} style={{ left:`${8 + index * 12}%`, animationDelay:`${index * -.47}s` }}>{weather === 'Snowy' ? '✦' : weather === 'Windy' ? '﹏' : weather === 'Cloudy' ? '☁' : weather === 'Hot' ? '﹏' : weather === 'Sunny' ? '✦' : ''}</i>)}</div>
+            <PetShelter type={species.id} sheltered={displayPet.sheltered} />
             <div className="pet-weather-badge"><span aria-hidden="true">{weatherIcon[weather]}</span> {t(season)} · {t(weather)}</div>
             <div className="pet-speech" aria-live="polite">{t(moodText[mood])}</div>
-            <RoamingPet key={`${species.id}-${stage}-${sleeping || displayPet.sick}`} stage={stage} seed={displayPet.eventSeed}><button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} stage={stage} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button></RoamingPet>
+            <RoamingPet key={`${species.id}-${stage}-${sleeping || displayPet.sick}-${!!displayPet.sheltered}`} stage={stage} seed={displayPet.eventSeed}><button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} stage={stage} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button></RoamingPet>
+            <button type="button" className="pet-shelter-toggle" onClick={toggleShelter}><span aria-hidden="true">⌂</span> {displayPet.sheltered ? t('Leave shelter') : t('Go to shelter')}</button>
             {displayPet.poop > 0 && <div className="pet-poops" aria-label={t('Your pet needs cleaning')}>{displayPet.poopSpots.map((position, index) => <span key={index} style={{ left:`${position}%` }} aria-hidden="true"><PixelPoop /></span>)}</div>}
           </div>
           <div className="pet-room-foot"><div><span>{t('YOUR LITTLE FRIEND')}</span><h2>{t(species.label)} <span aria-hidden="true">♡</span></h2><span className="pet-stage-badge">{t(stageName[stage])}</span></div><p>{t(species.habit)}</p></div>
@@ -153,6 +168,7 @@ function PocketPetContent({ store }) {
           <div className="pet-needs"><div><span>{t('Home')}</span><strong>{displayPet.poop ? `${displayPet.poop} × 💩` : `✦ ${t('Clean')}`}</strong></div><div><span>{t('Health')}</span><strong>{displayPet.sick ? t('Needs care') : t('Feeling good')}</strong></div><div><span>{t('Rest')}</span><strong>{sleeping ? t('Sleeping') : t('Awake')}</strong></div></div>
           {displayPet.poop > 0 && <p className="pet-clean-hint">{now < displayPet.messSince + MESS_LIMIT ? <>{t('Clean the mess within')} {Math.ceil((displayPet.messSince + MESS_LIMIT - now) / 60000)} {t('min')}</> : t('This mess needs cleaning now.')}</p>}
           <div className="pet-weather-hint"><span>{weatherIcon[weather]} {t('Weather')}</span><strong>{t(weather)}</strong><small>{weather === species.favoriteWeather ? t('A favorite for this friend!') : weather === species.leastWeather ? t('Tricky weather: check in on your friend.') : t('A comfortable day for your friend.')}</small><small>{t('Seasons change every 7 days; weather changes every 6 hours.')}</small></div>
+          <div className="pet-shelter-hint"><div><span>⌂ {t(species.shelter)}</span><strong>{displayPet.sheltered ? t('Inside') : t('Exploring')}</strong></div><small>{t('Shelter lowers the chance of illness from tricky weather. Food and cleanup still matter.')}</small></div>
           <div className="pet-food-hint"><span>🍽</span><div><b>{t('Favorite food')}</b><small>{t(species.food)}</small></div></div>
           <h3>{t('Care for your friend')}</h3>
           <div className="pet-actions">{[

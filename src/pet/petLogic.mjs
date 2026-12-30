@@ -1,12 +1,12 @@
 export const PETS = [
-  { favoriteWeather:'Sunny', leastWeather:'Rainy', id:'dog', label:'Dog', food:'A bowl of kibble', habit:'Loves a game of fetch.', hungerHours:6, sleepHours:10, playHours:5, poopHours:0.35 },
-  { favoriteWeather:'Sunny', leastWeather:'Snowy', id:'chicken', label:'Chicken', food:'A little grain', habit:'Likes to scratch and peck.', hungerHours:5, sleepHours:9, playHours:7, poopHours:0.25 },
-  { favoriteWeather:'Sunny', leastWeather:'Rainy', id:'cat', label:'Cat', food:'A bowl of cat food', habit:'Loves a cozy nap and a toy.', hungerHours:7, sleepHours:8, playHours:6, poopHours:0.45 },
-  { favoriteWeather:'Cloudy', leastWeather:'Hot', id:'owl', label:'Owl', food:'An owl-friendly meal', habit:'Feels most awake at night.', hungerHours:8, sleepHours:9, playHours:7, poopHours:0.45 },
-  { favoriteWeather:'Windy', leastWeather:'Hot', id:'rabbit', label:'Rabbit', food:'A bundle of hay', habit:'Loves gentle hops and hay.', hungerHours:5, sleepHours:10, playHours:6, poopHours:0.25 },
-  { favoriteWeather:'Cloudy', leastWeather:'Snowy', id:'mouse', label:'Mouse', food:'A tiny seed mix', habit:'Loves exploring little corners.', hungerHours:4, sleepHours:8, playHours:4, poopHours:0.25 },
-  { favoriteWeather:'Sunny', leastWeather:'Snowy', id:'dolphin', label:'Dolphin', food:'A little fish', habit:'Loves swimming and riding the waves.', hungerHours:5, sleepHours:9, playHours:4, poopHours:0.5 },
-  { favoriteWeather:'Windy', leastWeather:'Hot', id:'horse', label:'Horse', food:'A bundle of hay', habit:'Loves a friendly trot.', hungerHours:6, sleepHours:11, playHours:6, poopHours:0.35 },
+  { favoriteWeather:'Sunny', leastWeather:'Rainy', id:'dog', shelter:'Cozy doghouse', label:'Dog', food:'A bowl of kibble', habit:'Loves a game of fetch.', hungerHours:6, sleepHours:10, playHours:5, poopHours:0.35 },
+  { favoriteWeather:'Sunny', leastWeather:'Snowy', id:'chicken', shelter:'Little coop', label:'Chicken', food:'A little grain', habit:'Likes to scratch and peck.', hungerHours:5, sleepHours:9, playHours:7, poopHours:0.25 },
+  { favoriteWeather:'Sunny', leastWeather:'Rainy', id:'cat', shelter:'Soft cat nook', label:'Cat', food:'A bowl of cat food', habit:'Loves a cozy nap and a toy.', hungerHours:7, sleepHours:8, playHours:6, poopHours:0.45 },
+  { favoriteWeather:'Cloudy', leastWeather:'Hot', id:'owl', shelter:'Hollow tree', label:'Owl', food:'An owl-friendly meal', habit:'Feels most awake at night.', hungerHours:8, sleepHours:9, playHours:7, poopHours:0.45 },
+  { favoriteWeather:'Windy', leastWeather:'Hot', id:'rabbit', shelter:'Grassy burrow', label:'Rabbit', food:'A bundle of hay', habit:'Loves gentle hops and hay.', hungerHours:5, sleepHours:10, playHours:6, poopHours:0.25 },
+  { favoriteWeather:'Cloudy', leastWeather:'Snowy', id:'mouse', shelter:'Tiny hideaway', label:'Mouse', food:'A tiny seed mix', habit:'Loves exploring little corners.', hungerHours:4, sleepHours:8, playHours:4, poopHours:0.25 },
+  { favoriteWeather:'Sunny', leastWeather:'Snowy', id:'dolphin', shelter:'Reef cave', label:'Dolphin', food:'A little fish', habit:'Loves swimming and riding the waves.', hungerHours:5, sleepHours:9, playHours:4, poopHours:0.5 },
+  { favoriteWeather:'Windy', leastWeather:'Hot', id:'horse', shelter:'Cozy stable', label:'Horse', food:'A bundle of hay', habit:'Loves a friendly trot.', hungerHours:6, sleepHours:11, playHours:6, poopHours:0.35 },
 ];
 export const STORE_KEY = 'eight-bit-pocket-pets-v1';
 const HOUR = 3600000;
@@ -45,7 +45,7 @@ const positionsFor = (pet) => Array.from({ length:Math.max(0, Math.min(3, Math.f
 function leaveMess(pet, species, timestamp) {
   if (pet.poop >= 3) return;
   const active = !pet.sick && !resting(pet, species, timestamp);
-  const offset = active ? roamOffset(timestamp, lifeStage(pet, timestamp), pet.eventSeed) : 0;
+  const offset = pet.sheltered ? 15 : active ? roamOffset(timestamp, lifeStage(pet, timestamp), pet.eventSeed) : 0;
   if (pet.poop === 0) pet.messSince = timestamp;
   pet.poopSpots.push(50 + offset);
   pet.poop++;
@@ -64,7 +64,7 @@ const applySurprise = (pet, species, kind, timestamp) => {
 const limit = (n) => Math.max(0, Math.min(100, n));
 export const isNight = (timestamp) => { const hour = new Date(timestamp).getHours(); return hour >= 20 || hour < 7; };
 export const resting = (pet, species, now) => now >= (pet.wakeUntil || 0) && (pet.energy < 24 || (species.id === 'owl' ? !isNight(now) : isNight(now)));
-export function newPet(now = Date.now(), challenge = 'steady', seed = Math.floor(now / 1000)) { return { challenge:validChallenge(challenge), bornAt:now, eventSeed:seed >>> 0, lastSurprise:null, food:80, water:80, energy:80, joy:80, poop:0, poopSpots:[], messSince:null, sick:false, sickReason:null, poopCarry:0.85, wakeUntil:0, recoveryUntil:0, lastActions:{}, last:now }; }
+export function newPet(now = Date.now(), challenge = 'steady', seed = Math.floor(now / 1000)) { return { challenge:validChallenge(challenge), bornAt:now, eventSeed:seed >>> 0, lastSurprise:null, food:80, water:80, energy:80, joy:80, poop:0, poopSpots:[], messSince:null, sheltered:false, sick:false, sickReason:null, poopCarry:0.85, wakeUntil:0, recoveryUntil:0, lastActions:{}, last:now }; }
 export function advance(pet, species, now = Date.now()) {
   const end = Math.max(pet.last, now); let cursor = Math.max(pet.last, end - 4 * HOUR); const next = { ...pet, poopSpots:positionsFor(pet), messSince:pet.poop > 0 ? (Number.isFinite(pet.messSince) ? pet.messSince : pet.last) : null };
   // Surprises are derived from time slots, so renders and reloads cannot reroll them.
@@ -94,7 +94,7 @@ export function advance(pet, species, now = Date.now()) {
       let reason = null;
       if (next.poop > 0 && stepEnd - next.messSince >= MESS_LIMIT) reason = 'mess';
       else if (next.food < 18) reason = 'hunger';
-      else if (stepEnd === poopBoundary && weatherAt(stepEnd - 1).weather === species.leastWeather && randomUnit(seed ^ 0x77656174, stepEnd / (5 * 60000)) < .012 * challenge.rate) reason = 'weather';
+      else if (stepEnd === poopBoundary && weatherAt(stepEnd - 1).weather === species.leastWeather && randomUnit(seed ^ 0x77656174, stepEnd / (5 * 60000)) < .012 * challenge.rate * (next.sheltered ? .2 : 1)) reason = 'weather';
       if (reason) { next.sick = true; next.sickReason = reason; }
     }
     cursor += step;
@@ -150,7 +150,7 @@ export function readSave(raw, now = Date.now()) {
     for (const species of PETS) {
       const p = value.pets[species.id];
       if (!p || ![p.food,p.energy,p.joy,p.poop,p.poopCarry,p.last,p.wakeUntil].every(Number.isFinite) || typeof p.sick !== 'boolean') continue;
-      pets[species.id] = { challenge:validChallenge(p.challenge), bornAt:Number.isFinite(p.bornAt) ? Math.max(0, Math.min(now, p.bornAt)) : now, eventSeed:Number.isFinite(p.eventSeed) ? (p.eventSeed >>> 0) : (Math.floor(p.last / 1000) >>> 0), lastSurprise:['snack','mess','bored','happy'].includes(p.lastSurprise?.kind) && Number.isFinite(p.lastSurprise?.at) && p.lastSurprise.at <= now ? { kind:p.lastSurprise.kind, at:Math.max(0, p.lastSurprise.at) } : null, food:limit(p.food), water:limit(Number.isFinite(p.water) ? p.water : p.food), lastActions:Object.fromEntries(Object.keys(ACTION_COOLDOWN).filter((action) => Number.isFinite(p.lastActions?.[action])).map((action) => [action, Math.max(0, Math.min(now, p.lastActions[action]))])), energy:limit(p.energy), joy:limit(p.joy), poop:Math.max(0,Math.min(3,Math.floor(p.poop))), poopSpots:positionsFor(p), messSince:p.poop > 0 ? (Number.isFinite(p.messSince) ? Math.max(0, Math.min(now, p.messSince)) : Math.max(0, Math.min(now, p.last))) : null, sick:p.sick, sickReason:p.sick && ['weather','mess','hunger'].includes(p.sickReason) ? p.sickReason : null, poopCarry:Math.max(0,Math.min(1,p.poopCarry)), wakeUntil:Math.max(0,Math.min(now+10*60000,p.wakeUntil)), recoveryUntil:Number.isFinite(p.recoveryUntil) ? Math.max(0,Math.min(now+HOUR,p.recoveryUntil)) : 0, last:Math.max(0,Math.min(now,p.last)) };
+      pets[species.id] = { challenge:validChallenge(p.challenge), bornAt:Number.isFinite(p.bornAt) ? Math.max(0, Math.min(now, p.bornAt)) : now, eventSeed:Number.isFinite(p.eventSeed) ? (p.eventSeed >>> 0) : (Math.floor(p.last / 1000) >>> 0), lastSurprise:['snack','mess','bored','happy'].includes(p.lastSurprise?.kind) && Number.isFinite(p.lastSurprise?.at) && p.lastSurprise.at <= now ? { kind:p.lastSurprise.kind, at:Math.max(0, p.lastSurprise.at) } : null, food:limit(p.food), water:limit(Number.isFinite(p.water) ? p.water : p.food), lastActions:Object.fromEntries(Object.keys(ACTION_COOLDOWN).filter((action) => Number.isFinite(p.lastActions?.[action])).map((action) => [action, Math.max(0, Math.min(now, p.lastActions[action]))])), energy:limit(p.energy), joy:limit(p.joy), poop:Math.max(0,Math.min(3,Math.floor(p.poop))), poopSpots:positionsFor(p), sheltered:p.sheltered === true, messSince:p.poop > 0 ? (Number.isFinite(p.messSince) ? Math.max(0, Math.min(now, p.messSince)) : Math.max(0, Math.min(now, p.last))) : null, sick:p.sick, sickReason:p.sick && ['weather','mess','hunger'].includes(p.sickReason) ? p.sickReason : null, poopCarry:Math.max(0,Math.min(1,p.poopCarry)), wakeUntil:Math.max(0,Math.min(now+10*60000,p.wakeUntil)), recoveryUntil:Number.isFinite(p.recoveryUntil) ? Math.max(0,Math.min(now+HOUR,p.recoveryUntil)) : 0, last:Math.max(0,Math.min(now,p.last)) };
     }
     return { selected:PETS.some((p) => p.id === value.selected) && pets[value.selected] ? value.selected : null, pets };
   } catch { return null; }

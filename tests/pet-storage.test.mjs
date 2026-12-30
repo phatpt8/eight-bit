@@ -94,3 +94,19 @@ test('legacy mess age and sickness survive storage updates', async () => {
   assert.equal(again.initial.pets.dog.messSince, time);
   again.close();
 });
+
+test('each pet keeps its shelter choice across reloads and legacy saves default outside', async () => {
+  const factory = new IDBFactory(), local = new MemoryStorage();
+  const store = await openPetStore(opts(factory, local));
+  const cat = { ...newPet(time), sheltered:false };
+  const dogState = { ...newPet(time), sheltered:true };
+  await store.update(() => ({selected:'dog', pets:{dog:dogState, cat}}));
+  store.close();
+  const reopened = await openPetStore(opts(factory, local));
+  assert.equal(reopened.initial.pets.dog.sheltered, true);
+  assert.equal(reopened.initial.pets.cat.sheltered, false);
+  reopened.close();
+  delete dogState.sheltered;
+  const { readSave } = await import('../src/pet/petLogic.mjs');
+  assert.equal(readSave(JSON.stringify({version:1,selected:'dog',pets:{dog:dogState}}), time).pets.dog.sheltered, false);
+});
