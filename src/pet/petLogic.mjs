@@ -14,6 +14,8 @@ const DAY = 24 * HOUR;
 export const CHALLENGES = { gentle:{ rate:0.65, interval:4 * HOUR }, steady:{ rate:1, interval:2 * HOUR }, lively:{ rate:1.55, interval:30 * 60000 } };
 const validChallenge = (value) => Object.hasOwn(CHALLENGES, value) ? value : 'steady';
 export const lifeStage = (pet, now = Date.now()) => { const age = Math.max(0, now - (pet.bornAt ?? pet.last)); return age >= 10 * DAY ? 'old' : age >= 3 * DAY ? 'grown' : 'young'; };
+// A stable per-pet draw makes random-looking events consistent across tabs and reloads.
+const randomUnit = (seed, slot) => { let x = (seed ^ Math.imul(slot, 0x9e3779b1)) >>> 0; x = Math.imul(x ^ (x >>> 16), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
 const eventAt = (seed, slot) => { const hash = Math.imul((seed ^ slot) >>> 0, 2654435761) >>> 0; return hash % 5 === 0 ? null : ['snack','mess','bored','happy'][(hash >>> 4) % 4]; };
 const applySurprise = (pet, kind, timestamp) => {
   if (kind === 'snack') pet.food = limit(pet.food - 12);
@@ -34,7 +36,8 @@ export function advance(pet, species, now = Date.now()) {
   // At most four hours of needs and surprises while away; age still follows the calendar.
   while (cursor < end) {
     const boundary = (Math.floor(cursor / challenge.interval) + 1) * challenge.interval;
-    const step = Math.min(5 * 60000, end - cursor, boundary - cursor); const hours = step / HOUR;
+    const poopBoundary = (Math.floor(cursor / (5 * 60000)) + 1) * (5 * 60000);
+    const step = Math.min(5 * 60000, end - cursor, boundary - cursor, poopBoundary - cursor); const hours = step / HOUR;
     const sleeping = resting(next, species, cursor);
     const stage = lifeStage(next, cursor);
     const appetite = stage === 'young' ? 1.15 : 1;
@@ -43,8 +46,12 @@ export function advance(pet, species, now = Date.now()) {
     next.water = limit((next.water ?? next.food) - 100 * hours * challenge.rate * appetite / (species.hungerHours * 0.8));
     next.joy = limit(next.joy - 100 * hours * challenge.rate / species.playHours * (sleeping ? 0.3 : 1));
     next.energy = limit(next.energy + (sleeping ? 22 : -100 * challenge.rate * energyUse / species.sleepHours) * hours);
-    next.poopCarry += hours * challenge.rate / species.poopHours;
-    if (next.poopCarry >= 1) { const count = Math.floor(next.poopCarry); next.poop = Math.min(3, next.poop + count); next.poopCarry -= count; }
+    // Independent five-minute draws approximate each animal's usual mess rhythm.
+    // The slot and seed are stable, so splitting a save into checkpoints does not reroll.
+    if (cursor + step === poopBoundary) {
+      const chance = 1 - Math.exp(-(5 / 60) * challenge.rate / species.poopHours);
+      if (randomUnit(seed ^ 0x706f6f70, poopBoundary / (5 * 60000)) < chance) next.poop = Math.min(3, next.poop + 1);
+    }
     if (cursor >= (next.recoveryUntil || 0) && (next.food < 18 || next.poop >= 3)) next.sick = true;
     cursor += step;
     if (cursor === boundary) { const kind = eventAt(seed, boundary / challenge.interval); if (kind) applySurprise(next, kind, boundary); }
@@ -57,6 +64,7 @@ export function checkpoint(book, now = Date.now()) {
   if (!species || !book.pets[species.id]) return book;
   return { ...book, pets:{ ...book.pets, [species.id]:advance(book.pets[species.id], species, now) } };
 }
+export const nourishment = (pet) => Math.min(pet.food, pet.water ?? pet.food);
 export const ACTION_COOLDOWN = { feed:30000, play:30000, clean:10000, medicine:10000 };
 // Return a translation key, or null when the action is available.
 export function careReason(pet, action, now = Date.now()) {
@@ -85,6 +93,7 @@ export function care(pet, species, action, now = Date.now()) {
   if (action === 'play') { next.joy = limit(next.joy + 30); next.energy = limit(next.energy - 5); }
   if (action === 'clean') next.poop = 0;
   if (action === 'medicine') { next.sick = false; next.recoveryUntil = now + HOUR; }
+  if (({ snack:'feed', mess:'clean', bored:'play' })[next.lastSurprise?.kind] === action) next.lastSurprise = null;
   next.lastActions = { ...next.lastActions, [action]:now };
   // A brief wake-up lets children interact even when it is bedtime.
   if (action === 'feed' || action === 'play') next.wakeUntil = now + 10 * 60000;

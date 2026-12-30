@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PETS, advance, care, careReason, checkpoint, newPet, petMood, readSave, resting } from '../src/pet/petLogic.mjs';
+import { PETS, advance, care, careReason, checkpoint, newPet, nourishment, petMood, readSave, resting } from '../src/pet/petLogic.mjs';
 const dog = PETS.find((pet) => pet.id === 'dog');
 const mouse = PETS.find((pet) => pet.id === 'mouse');
 const owl = PETS.find((pet) => pet.id === 'owl');
@@ -18,17 +18,26 @@ test('animals have different care rhythms and recover through care actions', () 
   assert.equal(cured.sick, false);
   assert.equal(advance(cured, dog, daytime + hour + 60000).sick, false);
 });
-test('a pet makes mess over time and can be cleaned and treated', () => {
-  const pet = newPet(daytime);
-  const firstMess = advance(pet, dog, daytime + 4 * 60000);
-  assert.equal(firstMess.poop, 1);
-  const unwell = advance(pet, dog, daytime + hour);
-  assert.equal(unwell.poop, 3);
+test('mess appears unpredictably but consistently and can be cleaned and treated', () => {
+  const start = newPet(daytime, 'steady', 123);
+  const end = daytime + hour;
+  const whole = advance(start, dog, end);
+  let checkpointed = start;
+  for (let time = daytime + 5 * 60000; time <= end; time += 5 * 60000) checkpointed = advance(checkpointed, dog, time);
+  assert.equal(whole.poop, checkpointed.poop);
+  const results = new Set(Array.from({ length:20 }, (_, seed) => advance(newPet(daytime, 'steady', seed), dog, end).poop));
+  assert.ok(results.size > 1, 'different pets should not all make the same mess at the same time');
+  const unwell = advance({ ...whole, poop:3, sick:false }, dog, end + 60000);
   assert.equal(unwell.sick, true);
-  const cleaned = care(unwell, dog, 'clean', daytime + hour);
-  const treated = care(cleaned, dog, 'medicine', daytime + hour);
+  const cleaned = care(unwell, dog, 'clean', end + 60000);
+  const treated = care(cleaned, dog, 'medicine', end + 60000);
   assert.equal(treated.poop, 0);
   assert.equal(treated.sick, false);
+});
+test('combined food and hydration reflects whichever need is lower', () => {
+  assert.equal(nourishment({ food:70, water:30 }), 30);
+  assert.equal(nourishment({ food:20, water:90 }), 20);
+  assert.equal(nourishment({ food:55 }), 55);
 });
 test('sleep differs by animal and interactions gently wake a resting pet', () => {
   const pet = newPet(daytime);
@@ -164,4 +173,14 @@ test('lively friends experience more surprise opportunities than gentle friends'
     return count;
   };
   assert.ok(countSurprises('lively') > countSurprises('gentle'));
+});
+
+
+test('a resolved surprise is dismissed by its matching care action', () => {
+  const messy = { ...newPet(daytime), poop:1, lastSurprise:{kind:'mess', at:daytime} };
+  const cleaned = care(messy, dog, 'clean', daytime);
+  assert.equal(cleaned.poop, 0);
+  assert.equal(cleaned.lastSurprise, null);
+  const hungry = { ...newPet(daytime), food:40, lastSurprise:{kind:'snack', at:daytime} };
+  assert.equal(care(hungry, dog, 'feed', daytime).lastSurprise, null);
 });

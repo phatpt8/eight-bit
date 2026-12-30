@@ -4,7 +4,7 @@ import { FoundationProvider } from 'agentic-design/react';
 import { Apple, Heart, Sparkles, Stethoscope, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
-import { PETS, ACTION_COOLDOWN, advance, care, careReason, checkpoint, isNight, lifeStage, newPet, petMood, resting } from './petLogic.mjs';
+import { PETS, ACTION_COOLDOWN, advance, care, careReason, checkpoint, isNight, lifeStage, newPet, nourishment, petMood, resting } from './petLogic.mjs';
 import { openPetStore } from './petStorage.mjs';
 import PetArt from './PetArt';
 import PetHabitat from './PetHabitat';
@@ -118,7 +118,7 @@ function PocketPetContent({ store }) {
             <PetHabitat type={species.id} />
             <div className="pet-night-overlay" aria-hidden="true" />
             <div className="pet-speech" aria-live="polite">{t(moodText[mood])}</div>
-            <button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button>
+            <div className={`pet-roamer roam-${stage}`}><button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} stage={stage} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button></div>
             {displayPet.poop > 0 && <div className="pet-poops" aria-label={t('Your pet needs cleaning')}>{Array.from({ length:displayPet.poop }, (_, index) => <span key={index} aria-hidden="true"><PixelPoop /></span>)}</div>}
           </div>
           <div className="pet-room-foot"><div><span>{t('YOUR LITTLE FRIEND')}</span><h2>{t(species.label)} <span aria-hidden="true">♡</span></h2><span className="pet-stage-badge">{t(stageName[stage])}</span></div><p>{t(species.habit)}</p></div>
@@ -128,7 +128,7 @@ function PocketPetContent({ store }) {
           <div className="pet-life"><div><span>{t('Life stage')}</span><strong>{t(stageName[stage])}</strong></div><p>{stage === 'young' ? t('Grows up after 3 days together.') : stage === 'grown' ? t('Becomes old after 10 days together.') : t('A cherished old friend, here to stay.')}</p></div>
           <label className="pet-challenge-control"><span>{t('Challenge')}</span><select value={displayPet.challenge || 'steady'} onChange={(event) => { const level = event.target.value; const timestamp = Date.now(); void updateBook((previous) => { const current = previous.pets[species.id]; if (!current) return previous; return { ...previous, pets:{ ...previous.pets, [species.id]:{ ...advance(current, species, timestamp), challenge:level } } }; }); setNow(timestamp); }}><option value="gentle">{t('Gentle')}</option><option value="steady">{t('Steady')}</option><option value="lively">{t('Lively')}</option></select></label>
           {recentSurprise && <p className="pet-surprise" role="status"><b>✦ {t('Surprise!')}</b> {t(surpriseText[recentSurprise.kind])}</p>}
-          <div className="pet-stats"><Stat label={t('Fullness')} value={displayPet.food} icon="◕" /><Stat label={t(species.id === 'dolphin' ? 'Hydration' : 'Water')} value={displayPet.water} icon="◉" /><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
+          <div className="pet-stats"><div><Stat label={t('Food & hydration')} value={nourishment(displayPet)} icon="◕" /><small className="pet-stat-hint">{t('Shows the lower of food and water.')}</small></div><Stat label={t('Energy')} value={displayPet.energy} icon="☀" /><Stat label={t('Happiness')} value={displayPet.joy} icon="♡" /></div>
           <div className="pet-needs"><div><span>{t('Home')}</span><strong>{displayPet.poop ? `${displayPet.poop} × 💩` : `✦ ${t('Clean')}`}</strong></div><div><span>{t('Health')}</span><strong>{displayPet.sick ? t('Needs care') : t('Feeling good')}</strong></div><div><span>{t('Rest')}</span><strong>{sleeping ? t('Sleeping') : t('Awake')}</strong></div></div>
           <div className="pet-food-hint"><span>🍽</span><div><b>{t('Favorite food')}</b><small>{t(species.food)}</small></div></div>
           <h3>{t('Care for your friend')}</h3>

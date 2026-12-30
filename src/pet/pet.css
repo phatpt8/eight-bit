@@ -155,3 +155,19 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
 .pet-surprise { padding:10px; border-radius:8px; background:#fff2d6; color:#76532f; font-size:12px; line-height:1.45; }
 .pet-surprise b { display:block; }
 @media (max-width:500px) { .challenge-options { grid-template-columns:1fr; }.challenge-option { padding:9px 10px; }.challenge-option small { margin-top:2px; } }
+/* The travel layer stays within the scene and leaves sprite reactions independent. */
+.pet-roamer { position:absolute; inset:0; pointer-events:none; }
+.pet-roamer .pet-sprite-wrap { pointer-events:auto; }
+.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer { animation:pet-roam 16s ease-in-out infinite; }
+.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer.roam-young { animation-duration:12s; }
+.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer.roam-old { animation-duration:24s; }
+@keyframes pet-roam { 0%,8%,100% { transform:translateX(0); } 25%,35% { transform:translateX(-15%); } 58%,68% { transform:translateX(15%); } 88% { transform:translateX(-6%); } }
+.pet-scene:not(.sleeping) .stage-young .pet-growth { animation:young-bounce 2.4s ease-in-out infinite; }
+.pet-scene:not(.sleeping) .stage-grown .pet-growth { animation:grown-step 3.8s ease-in-out infinite; }
+.pet-scene:not(.sleeping) .stage-old .pet-growth { animation:old-step 5.5s ease-in-out infinite; }
+@keyframes young-bounce { 0%,65%,100% { transform:scale(.78) translateY(0); } 72% { transform:scale(.78) translateY(-9px); } 80% { transform:scale(.78) translateY(0); } 87% { transform:scale(.78) translateY(-5px); } }
+@keyframes grown-step { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+@keyframes old-step { 0%,100% { transform:rotate(-1deg); } 50% { transform:rotate(1deg); } }
+@media (prefers-reduced-motion:reduce) { .pet-scene .pet-roamer,.pet-scene .pet-growth { animation:none !important; } }
+
+.pet-stat-hint { display:block; margin-top:5px; color:#71877a; font-size:10px; line-height:1.35; }
