@@ -59,3 +59,18 @@ test('continues in memory when storage is blocked', async () => {
   assert.equal(store.mode, 'memory'); const result = await store.update(pickDog);
   assert.equal(result.selected, 'dog'); store.close();
 });
+
+test('mess locations survive IndexedDB reload and are cleared with care', async () => {
+  const factory = new IDBFactory(), local = new MemoryStorage();
+  const first = await openPetStore(opts(factory, local));
+  await first.update(() => ({ selected:'dog', pets:{dog:{...newPet(time), poop:2, poopSpots:[38.5, 62.25]}} }));
+  first.close();
+  const reopened = await openPetStore(opts(factory, local));
+  assert.deepEqual(reopened.initial.pets.dog.poopSpots, [38.5, 62.25]);
+  await reopened.update((book) => ({...book, pets:{...book.pets, dog:care(book.pets.dog, dog, 'clean', time)}}));
+  reopened.close();
+  const cleaned = await openPetStore(opts(factory, local));
+  assert.equal(cleaned.initial.pets.dog.poop, 0);
+  assert.deepEqual(cleaned.initial.pets.dog.poopSpots, []);
+  cleaned.close();
+});

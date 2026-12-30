@@ -36,7 +36,7 @@
 .pet-effect { opacity:0; position:absolute; inset:0; text-align:center; color:#f9e3a8; font-size:30px; pointer-events:none; }.reaction-feed .pet-effect,.reaction-clean .pet-effect,.reaction-play .pet-effect,.reaction-medicine .pet-effect,.reaction-hello .pet-effect { animation:pet-cheer 2.2s ease-out; }
 .sleep-z { position:absolute; right:0; top:4%; color:#fff9da; font-weight:800; letter-spacing:.15em; animation:pet-cheer 3s ease-in-out infinite; }
 .pet-speech { position:absolute; z-index:1; left:50%; top:11%; transform:translateX(-50%); padding:10px 14px; max-width:80%; color:#38554b; background:#fffdf0; border:2px solid #537365; border-radius:8px; text-align:center; font-size:12px; font-weight:700; white-space:nowrap; }.pet-speech:after { content:''; position:absolute; bottom:-7px; left:48%; width:9px; height:9px; background:#fffdf0; border-right:2px solid #537365; border-bottom:2px solid #537365; transform:rotate(45deg); }
-.pet-poops { position:absolute; bottom:12%; left:67%; display:flex; gap:7px; font-size:20px; }
+.pet-poops { position:absolute; inset:0; pointer-events:none; font-size:20px; }.pet-poops span { position:absolute; bottom:12%; transform:translateX(-50%); }
 .pet-room-foot { display:flex; justify-content:space-between; gap:20px; align-items:end; padding:20px 22px; }.pet-room-foot h2 { margin:5px 0 0; font-size:25px; color:#234a40; }.pet-room-foot h2 span { color:#df9982; }.pet-room-foot p { margin:0; color:#748b7f; font-size:12px; text-align:right; }
 .pet-dashboard { padding:22px; }.pet-card-title h2 { color:#21433d; margin:9px 0 5px; font-size:25px; letter-spacing:-.04em; }.pet-card-title p { color:#71877a; margin:0; font-size:12px; line-height:1.5; }
 .pet-stats { display:grid; gap:13px; margin:20px 0; }.pet-stat>div:first-child { display:flex; justify-content:space-between; color:#42685c; font-size:12px; font-weight:700; }.pet-stat b { color:#347c69; }.pet-stat-track { height:8px; background:#e7f1e7; border-radius:8px; overflow:hidden; margin-top:6px; }.pet-stat-track span { display:block; height:100%; background:#85c9a1; border-radius:8px; transition:width .5s ease; }
@@ -158,9 +158,9 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
 /* The travel layer stays within the scene and leaves sprite reactions independent. */
 .pet-roamer { position:absolute; inset:0; pointer-events:none; }
 .pet-roamer .pet-sprite-wrap { pointer-events:auto; }
-.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer { animation:pet-roam 16s ease-in-out infinite; }
-.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer.roam-young { animation-duration:12s; }
-.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer.roam-old { animation-duration:24s; }
+.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer { animation:pet-roam 19s linear infinite; }
+.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer.roam-young { animation-duration:13s; }
+.pet-scene:not(.sleeping):not(.mood-sick) .pet-roamer.roam-old { animation-duration:27s; }
 @keyframes pet-roam { 0%,8%,100% { transform:translateX(0); } 25%,35% { transform:translateX(-15%); } 58%,68% { transform:translateX(15%); } 88% { transform:translateX(-6%); } }
 .pet-scene:not(.sleeping) .stage-young .pet-growth { animation:young-bounce 2.4s ease-in-out infinite; }
 .pet-scene:not(.sleeping) .stage-grown .pet-growth { animation:grown-step 3.8s ease-in-out infinite; }
@@ -171,3 +171,30 @@ button.pet-sprite-wrap:focus-visible { outline:3px solid #fff9d6; outline-offset
 @media (prefers-reduced-motion:reduce) { .pet-scene .pet-roamer,.pet-scene .pet-growth { animation:none !important; } }
 
 .pet-stat-hint { display:block; margin-top:5px; color:#71877a; font-size:10px; line-height:1.35; }
+/* Care reactions use a different gesture for each age, layered over each animal's movement. */
+.pet-scene.reaction-feed .stage-young .pet-growth { animation:feed-young .6s ease-in-out 4; }
+.pet-scene.reaction-feed .stage-grown .pet-growth { animation:feed-grown .8s ease-in-out 3; }
+.pet-scene.reaction-feed .stage-old .pet-growth { animation:feed-old 1.2s ease-in-out 2; }
+.pet-scene.reaction-play .stage-young .pet-growth { animation:play-young .6s ease-in-out 4; }
+.pet-scene.reaction-play .stage-grown .pet-growth { animation:play-grown .8s ease-in-out 3; }
+.pet-scene.reaction-play .stage-old .pet-growth { animation:play-old 1.2s ease-in-out 2; }
+.pet-scene.reaction-clean .stage-young .pet-growth { animation:clean-young .6s ease-in-out 4; }
+.pet-scene.reaction-clean .stage-grown .pet-growth { animation:clean-grown .8s ease-in-out 3; }
+.pet-scene.reaction-clean .stage-old .pet-growth { animation:clean-old 1.2s ease-in-out 2; }
+.pet-scene.reaction-medicine .stage-young .pet-growth { animation:medicine-young .8s ease-in-out 3; }
+.pet-scene.reaction-medicine .stage-grown .pet-growth { animation:medicine-grown 1.2s ease-in-out 2; }
+.pet-scene.reaction-medicine .stage-old .pet-growth { animation:medicine-old 1.2s ease-in-out 2; }
+@keyframes feed-young { 0%,100% { transform:scale(.78) rotate(0); } 50% { transform:scale(.78) rotate(-8deg) translateY(3px); } }
+@keyframes feed-grown { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-5deg) translateY(4px); } }
+@keyframes feed-old { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-3deg) translateY(3px); } }
+@keyframes play-young { 0%,100% { transform:scale(.78) translateY(0); } 45% { transform:scale(.78) translateY(-26px) rotate(8deg); } }
+@keyframes play-grown { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-18px) rotate(-5deg); } }
+@keyframes play-old { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px) rotate(3deg); } }
+@keyframes clean-young { 0%,100% { transform:scale(.78) rotate(-7deg); } 50% { transform:scale(.78) rotate(7deg); } }
+@keyframes clean-grown { 0%,100% { transform:rotate(-5deg); } 50% { transform:rotate(5deg); } }
+@keyframes clean-old { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(2deg); } }
+@keyframes medicine-young { 0%,100% { transform:scale(.78); } 35% { transform:scale(.73,.82) rotate(-5deg); } 70% { transform:scale(.8,.76); } }
+@keyframes medicine-grown { 0%,100% { transform:scale(1); } 45% { transform:scale(.96,1.04); } 75% { transform:scale(1.02,.98); } }
+@keyframes medicine-old { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px) rotate(2deg); } }
+@media (prefers-reduced-motion:reduce) { .pet-scene .pet-growth { animation:none !important; } .pet-poops span { left:50% !important; } }
+.pet-scene.reaction-feed .pet-sprite,.pet-scene.reaction-play .pet-sprite,.pet-scene.reaction-clean .pet-sprite,.pet-scene.reaction-medicine .pet-sprite { animation:none; }

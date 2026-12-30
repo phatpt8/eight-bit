@@ -4,7 +4,7 @@ import { FoundationProvider } from 'agentic-design/react';
 import { Apple, Heart, Sparkles, Stethoscope, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
-import { PETS, ACTION_COOLDOWN, advance, care, careReason, checkpoint, isNight, lifeStage, newPet, nourishment, petMood, resting } from './petLogic.mjs';
+import { PETS, ACTION_COOLDOWN, ROAM_PERIODS, advance, care, careReason, checkpoint, isNight, lifeStage, newPet, nourishment, petMood, resting } from './petLogic.mjs';
 import { openPetStore } from './petStorage.mjs';
 import PetArt from './PetArt';
 import PetHabitat from './PetHabitat';
@@ -17,6 +17,12 @@ function PixelPoop() {
 }
 function Stat({ label, value, icon }) {
   return <div className="pet-stat"><div><span>{icon} {label}</span><b>{Math.round(value)}%</b></div><div className="pet-stat-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}><span style={{ width:`${value}%` }} /></div></div>;
+}
+function RoamingPet({ stage, seed, children }) {
+  // Match the wall-clock phase used to place each mess in the simulation.
+  const [started] = useState(() => Date.now());
+  const delay = -((started + (seed >>> 0)) % ROAM_PERIODS[stage]);
+  return <div className={`pet-roamer roam-${stage}`} style={{ animationDelay:`${delay}ms` }}>{children}</div>;
 }
 function PocketPetContent({ store }) {
   const { locale, t } = useLocale();
@@ -57,7 +63,7 @@ function PocketPetContent({ store }) {
         nextCheckpoint = timestamp + 5 * 60000;
       }
     };
-    const timer = window.setInterval(tick, 30000);
+    const timer = window.setInterval(tick, 1000);
     const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
@@ -118,8 +124,8 @@ function PocketPetContent({ store }) {
             <PetHabitat type={species.id} />
             <div className="pet-night-overlay" aria-hidden="true" />
             <div className="pet-speech" aria-live="polite">{t(moodText[mood])}</div>
-            <div className={`pet-roamer roam-${stage}`}><button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} stage={stage} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button></div>
-            {displayPet.poop > 0 && <div className="pet-poops" aria-label={t('Your pet needs cleaning')}>{Array.from({ length:displayPet.poop }, (_, index) => <span key={index} aria-hidden="true"><PixelPoop /></span>)}</div>}
+            <RoamingPet key={`${species.id}-${stage}-${sleeping || displayPet.sick}`} stage={stage} seed={displayPet.eventSeed}><button type="button" key={species.id} className={`pet-sprite-wrap pet-type-${species.id} stage-${stage}`} aria-label={t('Say hello to your pet')} onClick={sayHello}><span key={`effect-${reactionNumber}`} className="pet-effect" aria-hidden="true">{reaction === 'feed' ? '✦ ♡' : reaction === 'clean' ? '✧ ✦' : reaction === 'medicine' ? '✚ ♡' : '♡ ✦'}</span><span className="pet-growth"><PetArt key={reactionNumber} type={species.id} className="pet-sprite" sleeping={sleeping} mood={mood} stage={stage} /></span><span className="pet-mood-mark" aria-hidden="true">{({ sick:'✚', dirty:'✦', hungry:'🍽', thirsty:'💧', sad:'…', bored:'♪' })[mood]}</span>{sleeping && <span className="sleep-z" aria-hidden="true">z z z</span>}</button></RoamingPet>
+            {displayPet.poop > 0 && <div className="pet-poops" aria-label={t('Your pet needs cleaning')}>{displayPet.poopSpots.map((position, index) => <span key={index} style={{ left:`${position}%` }} aria-hidden="true"><PixelPoop /></span>)}</div>}
           </div>
           <div className="pet-room-foot"><div><span>{t('YOUR LITTLE FRIEND')}</span><h2>{t(species.label)} <span aria-hidden="true">♡</span></h2><span className="pet-stage-badge">{t(stageName[stage])}</span></div><p>{t(species.habit)}</p></div>
         </section>

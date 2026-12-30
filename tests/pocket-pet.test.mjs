@@ -184,3 +184,33 @@ test('a resolved surprise is dismissed by its matching care action', () => {
   const hungry = { ...newPet(daytime), food:40, lastSurprise:{kind:'snack', at:daytime} };
   assert.equal(care(hungry, dog, 'feed', daytime).lastSurprise, null);
 });
+
+test('new messes are left at the pet position and survive saving and cleaning', async () => {
+  const { roamOffset } = await import('../src/pet/petLogic.mjs');
+  const end = daytime + 5 * 60000;
+  let original, after;
+  for (let seed = 0; seed < 100; seed++) {
+    original = { ...newPet(daytime, 'lively', seed), wakeUntil:end + 60000 };
+    after = advance(original, dog, end);
+    if (after.poop > 0) break;
+  }
+  assert.ok(after.poop > 0);
+  assert.equal(after.poopSpots.length, after.poop);
+  assert.ok(Math.abs(after.poopSpots[0] - (50 + roamOffset(end, 'young', original.eventSeed))) < 0.0001);
+  const restored = readSave(JSON.stringify({version:1, selected:'dog', pets:{dog:after}}), end);
+  assert.deepEqual(restored.pets.dog.poopSpots, after.poopSpots);
+  const cleaned = care(restored.pets.dog, dog, 'clean', end);
+  assert.equal(cleaned.poop, 0);
+  assert.deepEqual(cleaned.poopSpots, []);
+});
+test('legacy messes get stable positions and checkpointing does not duplicate them', () => {
+  const pet = { ...newPet(daytime, 'lively', 123), poop:2 };
+  delete pet.poopSpots;
+  const restored = readSave(JSON.stringify({version:1, selected:'dog', pets:{dog:pet}}), daytime);
+  assert.deepEqual(restored.pets.dog.poopSpots, [58, 64]);
+  const end = daytime + hour;
+  const onePass = advance(restored.pets.dog, dog, end);
+  let inParts = restored.pets.dog;
+  for (let time = daytime + 5 * 60000; time <= end; time += 5 * 60000) inParts = advance(inParts, dog, time);
+  assert.deepEqual(inParts.poopSpots, onePass.poopSpots);
+});
