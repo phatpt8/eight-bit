@@ -137,3 +137,26 @@
 .story-page-dots button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid #f4d893; border-radius: 50%; background: #314e6d; color: white; font-weight: 800; }
 .story-page-dots button.current { background: #ffce68; color: #263d36; }
 @media (max-width: 600px) { .story-show .story-art-frame canvas { max-height: 38vh; } .story-book { border-width: 3px; } .story-show-text { padding: 10px 8px 2px; } .story-show-nav > button { flex: 1 1 auto; } .story-page-dots { flex: 1 0 100%; order: 2; } }
+
+/* Start with the world; open the book only when the child is ready. */
+.story-studio { padding: 0; scroll-margin-top: 20px; }
+.story-summary { display: flex; align-items: center; gap: 16px; padding: 20px 24px; cursor: pointer; list-style: none; }
+.story-summary::-webkit-details-marker { display: none; }
+.story-summary:focus-visible { outline: 3px solid #394f99; outline-offset: 3px; border-radius: 18px; }
+.story-summary-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 12px; background: #ffda7f; font-size: 25px; }
+.story-summary-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.story-summary-copy strong { font-size: clamp(1.15rem, 2vw, 1.65rem); line-height: 1.15; }
+.story-summary-copy > span:last-child { color: #536a5a; font-size: .85rem; }
+.story-summary-action { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border: 1px solid #91aa96; border-radius: 9px; background: #fffdf5; font-size: 1.4rem; }
+.story-studio[open] .story-summary-action { transform: rotate(45deg); }
+.story-content { border-top: 1px solid #c9dbc1; padding: 24px; }
+.story-heading h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); margin: 3px 0; line-height: 1; letter-spacing: -.04em; }
+.story-heading h2 span { color: #ea7d5f; }
+.story-pages-hint { margin: 0 0 12px; color: #536a5a; font-size: .82rem; }
+.story-writing { background: #d8ebd1; }
+.story-writing-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.story-writing-foot button, .editing-page button { border: 1px solid #91aa96; background: #fffdf5; border-radius: 8px; padding: 8px 11px; color: #26443a; font-weight: 700; cursor: pointer; }
+.editing-page { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding: 10px 12px; border-radius: 9px; background: #e8f4dc; color: #26443a; font-size: .82rem; font-weight: 700; }
+@media (max-width: 600px) { .story-studio { padding: 0; } .story-summary { padding: 16px; gap: 10px; } .story-content { padding: 16px; } .story-summary-icon { flex-basis: 40px; height: 40px; font-size: 22px; } }
+.story-save-warning { margin: 20px 0 0; padding: 12px 16px; border-radius: 9px; background: #fff1d2; color: #604526; font-size: .85rem; }
+.story-save-warning button { border: 0; background: transparent; color: #604526; font-weight: 800; text-decoration: underline; cursor: pointer; }

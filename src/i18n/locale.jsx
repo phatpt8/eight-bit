@@ -3,6 +3,14 @@ import './locale.css';
 
 // English source strings are stable keys shared by the interface and exported scenes.
 const rows = [
+["WHEN YOU ARE READY", "WENN DU BEREIT BIST", "KHI BẠN ĐÃ SẴN SÀNG"],
+["Continue your story", "Erzähle deine Geschichte weiter", "Tiếp tục câu chuyện"],
+["Turn your world into a story", "Mach aus deiner Welt eine Geschichte", "Biến thế giới của bạn thành câu chuyện"],
+["Make more worlds, add words, and tell your story.", "Erschaffe weitere Welten, schreibe dazu und erzähle deine Geschichte.", "Tạo thêm thế giới, viết lời và kể câu chuyện của bạn."],
+["Choose a page, then edit its world above.", "Wähle eine Seite und gestalte ihre Welt oben.", "Chọn một trang, rồi chỉnh sửa thế giới của trang ở phía trên."],
+["Edit this world", "Diese Welt bearbeiten", "Chỉnh sửa thế giới này"],
+["Editing story page", "Du bearbeitest Seite", "Đang sửa trang truyện"],
+
 ["Yip yip!", "Jiff jiff!", "Ẳng ẳng!"],
 ["Yip!", "Jiff!", "Ẳng!"],
 ["Sniff sniff!", "Schnüffel!", "Sụt sịt!"],
