@@ -3,6 +3,10 @@ import './locale.css';
 
 // English source strings are stable keys shared by the interface and exported scenes.
 const rows = [
+["Reset world", "Welt zurücksetzen", "Đặt lại thế giới"],
+["Reset this world to the starting scene? Your story words and other pages will stay.", "Diese Welt auf die Anfangsszene zurücksetzen? Dein Text und die anderen Seiten bleiben erhalten.", "Đặt lại thế giới này về cảnh ban đầu? Lời kể và các trang khác sẽ được giữ lại."],
+["World reset.", "Welt zurückgesetzt.", "Đã đặt lại thế giới."],
+
 ["Wizard", "Zauberer", "Phù thủy nam"],
 ["Witch", "Hexe", "Phù thủy nữ"],
 ["King", "König", "Vua"],

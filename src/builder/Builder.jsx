@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'gatsby';
 import { FoundationProvider } from 'agentic-design/react';
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
-import { ArrowDownToLine, Maximize, Minimize, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Maximize, Minimize, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import foundationTokens from '../foundation.tokens.json';
 import { CATEGORIES, LANDSCAPES, WIDTH, HEIGHT, renderScene, spriteSize, thoughtSpeakerCount } from './scene';
-import { CHALLENGES, MAX_PAGES, MAX_TEXT, STORY_STORAGE, blankPage, copyPage, movePage, newStory, readStory } from './story.mjs';
+import { CHALLENGES, MAX_PAGES, MAX_TEXT, STORY_STORAGE, blankPage, copyPage, movePage, newStory, readStory, resetPageWorld } from './story.mjs';
 import StoryPresentation from './StoryPresentation';
 import { LANDSCAPE_GROUPS, landscapeGroupFor } from './landscapes.mjs';
 import '../App.css';
@@ -144,6 +144,14 @@ export default function Builder() {
       gif.finish(); download(new Blob([gif.bytes()], { type:'image/gif' }), 'pixel-world.gif'); setStatus(t('Your GIF is ready.'));
     } catch { setStatus(t('Could not export the GIF. Please try again.')); } finally { setExporting(false); }
   };
+  const resetWorld = () => {
+    if (!window.confirm(t('Reset this world to the starting scene? Your story words and other pages will stay.'))) return;
+    const animateByDefault = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dragRef.current = null;
+    setSelectedId(null);
+    updatePage((entry) => resetPageWorld(entry, animateByDefault));
+    setStatus(t('World reset.'));
+  };
   const toggleSettings = (open) => {
     setSettingsOpen(open);
     requestAnimationFrame(() => (open ? closeButtonRef : settingsButtonRef).current?.focus());
@@ -179,7 +187,7 @@ export default function Builder() {
     {storageProblem && <p className="story-save-warning" role="status">{t('Autosave is unavailable or your saved story could not be opened. Save a story file to keep your work.')} <button type="button" onClick={goToStory}>{t('Story pages')} ↓</button></p>}
     <section ref={editorRef} tabIndex={-1} aria-label={t('World builder')} className={`workbench builder-workbench ${settingsOpen ? 'settings-open' : 'settings-closed'}`}>
       <section className="preview-area builder-preview" aria-label={t('Scene preview')}>
-        <div className="preview-toolbar"><div><span className="live-dot" />{t("LIVE PREVIEW")}</div><span>{t("DRAG TO ARRANGE")}</span>{!settingsOpen && <button ref={settingsButtonRef} className="settings-toggle" type="button" aria-expanded="false" aria-controls="world-settings" onClick={() => toggleSettings(true)}>{t("SETTINGS")}<span aria-hidden="true">&gt;</span></button>}</div>
+        <div className="preview-toolbar"><div><span className="live-dot" />{t("LIVE PREVIEW")}</div><span className="builder-drag-hint">{t("DRAG TO ARRANGE")}</span><button type="button" onClick={resetWorld} aria-label={t('Reset world')}><RotateCcw size={13} aria-hidden="true" />{t('RESET')}</button>{!settingsOpen && <button ref={settingsButtonRef} className="settings-toggle" type="button" aria-expanded="false" aria-controls="world-settings" onClick={() => toggleSettings(true)}>{t("SETTINGS")}<span aria-hidden="true">&gt;</span></button>}</div>
         <div className={`canvas-frame ${fullscreen && !showFullscreenControl ? 'controls-idle' : ''}`} ref={frameRef} onPointerMove={revealFullscreenControl} onPointerDown={revealFullscreenControl} onKeyDown={revealFullscreenControl}><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label={t('Pixel landscape preview. Use item selection and move buttons to position items.')} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} onLostPointerCapture={() => { dragRef.current = null; }} /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={t(fullscreen ? 'Exit fullscreen' : 'View wallpaper fullscreen')}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button></div>
         <div className="preview-foot"><span>{t("YOUR LITTLE WORLD")}</span><span>480 × 270 GIF · {gifCycles * 6} {t('SEC LOOP')}</span></div>
         {(storyOpen || story.pages.length > 1) && <div className="editing-page"><span>{t('Editing story page')} {pageIndex + 1} / {story.pages.length}</span><button type="button" onClick={goToStory}>{t('Story pages')} ↓</button></div>}

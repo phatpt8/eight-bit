@@ -14,6 +14,11 @@ export const CHALLENGES = [
 ];
 export function blankPage(id) { return { id, landscape:'wheat', characters:[], text:'', animated:true, thoughts:true }; }
 export function newStory() { return { format:STORY_FORMAT, version:1, title:'', challenge:'none', pages:[{...blankPage(1), characters:[{ id:1,type:'girl',x:154,y:145,seed:1 },{ id:2,type:'dog',x:202,y:153,seed:2 }]}] }; }
+// Reset only the active illustration; the page's identity and words remain intact.
+export function resetPageWorld(page, animated) {
+  const defaults = newStory().pages[0];
+  return { ...page, landscape:defaults.landscape, characters:defaults.characters, animated, thoughts:defaults.thoughts };
+}
 export function copyPage(page, id) { return { ...page, id, characters:page.characters.map((item) => ({...item})) }; }
 export function movePage(pages, index, delta) {
   const target = index + delta;

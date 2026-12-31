@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blankPage, copyPage, movePage, newStory, readStory } from '../src/builder/story.mjs';
+import { blankPage, copyPage, movePage, newStory, readStory, resetPageWorld } from '../src/builder/story.mjs';
 const landscapes = new Set(['wheat','beach']);
 const items = new Set(['girl','dog']);
 test('story files preserve pages, writing and independent scene objects', () => {
@@ -32,4 +32,20 @@ test('storybook friends survive a story save and restore', () => {
   const allowedItems = new Set([...items, ...types]);
   const restored = readStory(JSON.stringify(story), landscapes, allowedItems);
   assert.deepEqual(restored, story);
+});
+
+test('resetting one world restores defaults while keeping its story text and identity', () => {
+  const story = newStory();
+  const changed = {...blankPage(2), text:'A secret in the forest', landscape:'beach', characters:[{ id:9, type:'dog', x:80, y:120, seed:9 }], animated:true, thoughts:false};
+  story.pages.push(changed);
+  const reset = resetPageWorld(changed, false);
+  assert.equal(reset.id, 2);
+  assert.equal(reset.text, changed.text);
+  assert.equal(reset.landscape, 'wheat');
+  assert.deepEqual(reset.characters, story.pages[0].characters);
+  assert.equal(reset.animated, false);
+  assert.equal(reset.thoughts, true);
+  reset.characters[0].x = 10;
+  assert.equal(story.pages[0].characters[0].x, 154);
+  assert.equal(story.pages[1].landscape, 'beach');
 });
