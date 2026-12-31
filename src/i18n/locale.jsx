@@ -3,6 +3,12 @@ import './locale.css';
 
 // English source strings are stable keys shared by the interface and exported scenes.
 const rows = [
+["Knight", "Ritter", "Hiệp sĩ"],
+["Princess", "Prinzessin", "Công chúa"],
+["Dragon", "Drache", "Rồng"],
+["Donkey", "Esel", "Lừa"],
+["Hee haw!", "I-ah!", "Hí ha!"],
+
 ["Choose a story setting", "Wähle einen Ort für deine Geschichte", "Chọn bối cảnh câu chuyện"],
 ["Where does your adventure happen?", "Wo spielt dein Abenteuer?", "Cuộc phiêu lưu diễn ra ở đâu?"],
 ["Choose a setting category", "Wähle eine Ortsgruppe", "Chọn nhóm bối cảnh"],
