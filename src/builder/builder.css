@@ -160,3 +160,10 @@
 @media (max-width: 600px) { .story-studio { padding: 0; } .story-summary { padding: 16px; gap: 10px; } .story-content { padding: 16px; } .story-summary-icon { flex-basis: 40px; height: 40px; font-size: 22px; } }
 .story-save-warning { margin: 20px 0 0; padding: 12px 16px; border-radius: 9px; background: #fff1d2; color: #604526; font-size: .85rem; }
 .story-save-warning button { border: 0; background: transparent; color: #604526; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.scene-group-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.scene-group-buttons button { min-height: 40px; padding: 7px; border: 1px solid #d6e5dc; border-radius: 8px; background: #fff; color: #31534b; font-size: 11px; font-weight: 700; text-align: left; }
+.scene-group-buttons button[aria-pressed=true] { border-color: #006b64; background: #e4f4e9; color: #005b52; }
+.scene-current { margin: 0 0 9px; color: #657c74; font-size: 10px; }
+.scene-thumb { height: auto; aspect-ratio: 16 / 9; background: #c5dfd1; }
+.scene-thumb::before, .scene-thumb::after { display: none; }
+.scene-thumb canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }

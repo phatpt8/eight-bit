@@ -7,6 +7,7 @@ import foundationTokens from '../foundation.tokens.json';
 import { CATEGORIES, LANDSCAPES, WIDTH, HEIGHT, renderScene, spriteSize, thoughtSpeakerCount } from './scene';
 import { CHALLENGES, MAX_PAGES, MAX_TEXT, STORY_STORAGE, blankPage, copyPage, movePage, newStory, readStory } from './story.mjs';
 import StoryPresentation from './StoryPresentation';
+import { LANDSCAPE_GROUPS, landscapeGroupFor } from './landscapes.mjs';
 import '../App.css';
 import './builder.css';
 import { LanguageSelect, translate, useLocale } from '../i18n/locale';
@@ -18,6 +19,12 @@ const nextFreeId = (items) => { let id = 1; const used = new Set(items.map((item
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const labelFor = (type) => CATEGORIES.flatMap((category) => category.items).find((item) => item.id === type)?.label ?? type;
 function download(blob, name) { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+
+function SceneThumbnail({ landscape }) {
+  const ref = useRef(null);
+  useEffect(() => { renderScene(ref.current.getContext('2d'), landscape, [], 0, null, false, 0); }, [landscape]);
+  return <span className="landscape-thumb scene-thumb" aria-hidden="true"><canvas ref={ref} width={WIDTH} height={HEIGHT} /></span>;
+}
 
 export default function Builder() {
   const { locale, t } = useLocale();
@@ -45,6 +52,8 @@ export default function Builder() {
   const setThoughts = (value) => updatePage((entry) => ({ ...entry, thoughts: value }));
   const [selectedId, setSelectedId] = useState(null);
   const [categoryId, setCategoryId] = useState('characters');
+  const [sceneGroupId, setSceneGroupId] = useState(() => landscapeGroupFor(landscape));
+  useEffect(() => { setSceneGroupId(landscapeGroupFor(landscape)); }, [page.id, landscape]);
   const storyRef = useRef(story); storyRef.current = story;
   useEffect(() => {
     if (!canSave) return undefined;
@@ -65,6 +74,8 @@ export default function Builder() {
   sceneRef.current = { landscape, characters, selectedId, animated, thoughts, locale };
   const selected = characters.find((item) => item.id === selectedId);
   const category = CATEGORIES.find((item) => item.id === categoryId);
+  const sceneGroup = LANDSCAPE_GROUPS.find((group) => group.id === sceneGroupId);
+  const landscapeLabel = LANDSCAPES.find((entry) => entry.id === landscape)?.label ?? landscape;
   const speakerCount = animated && thoughts ? thoughtSpeakerCount(characters) : 0;
   // Each turn lasts three seconds; complete six-second scenery cycles for a seamless loop.
   const gifCycles = Math.max(1, Math.ceil(speakerCount / 2));
@@ -178,7 +189,7 @@ export default function Builder() {
         {settingsOpen && <button ref={closeButtonRef} className="panel-close" type="button" aria-controls="world-settings" aria-expanded="true" onClick={() => toggleSettings(false)}>&lt; {t('Close')}</button>}
       <aside id="world-settings" className="builder-settings" aria-label={t('World builder settings')} aria-hidden={!settingsOpen} inert={settingsOpen ? undefined : ''}>
         <div className="builder-panel-title"><div><span className="builder-overline">{t("THE WORLD BUILDER")}</span><h2>{t("Make it yours")}<span>.</span></h2></div><span aria-hidden="true">✳</span></div>
-        <fieldset className="builder-group"><legend><span>01</span>{t("Choose a landscape")}</legend><div className="landscape-grid">{LANDSCAPES.map((item) => <button key={item.id} type="button" className={`landscape-option ${landscape === item.id ? 'chosen' : ''}`} aria-pressed={landscape === item.id} onClick={() => setLandscape(item.id)}><span className={`landscape-thumb ${item.id}`} aria-hidden="true"><i /></span><span>{t(item.label)}</span></button>)}</div></fieldset>
+        <fieldset className="builder-group"><legend><span>01</span>{t("Choose a story setting")}</legend><p className="builder-hint">{t('Where does your adventure happen?')}</p><div className="scene-group-buttons" role="group" aria-label={t('Choose a setting category')}>{LANDSCAPE_GROUPS.map((group) => <button type="button" key={group.id} aria-pressed={sceneGroupId === group.id} onClick={() => setSceneGroupId(group.id)}><span aria-hidden="true">{group.emoji}</span> {t(group.label)}</button>)}</div><p className="scene-current">{t('Your setting:')} <b>{t(landscapeLabel)}</b></p><div className="landscape-grid">{sceneGroup.scenes.map((item) => <button key={item.id} type="button" className={`landscape-option ${landscape === item.id ? 'chosen' : ''}`} aria-pressed={landscape === item.id} onClick={() => setLandscape(item.id)}><SceneThumbnail landscape={item.id} /><span>{t(item.label)}</span></button>)}</div></fieldset>
         <fieldset className="builder-group"><legend><span>02</span>{t("Add to your world")}</legend>
           <p className="builder-hint">{t("Pick a group, then tap something to add it.")}</p>
           <div className="category-buttons" aria-label={t("Choose an item category")}>{CATEGORIES.map((item) => <button key={item.id} type="button" className={categoryId === item.id ? 'chosen' : ''} aria-pressed={categoryId === item.id} onClick={() => setCategoryId(item.id)}>{t(item.label)}</button>)}</div>

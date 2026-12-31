@@ -3,6 +3,23 @@ import './locale.css';
 
 // English source strings are stable keys shared by the interface and exported scenes.
 const rows = [
+["Choose a story setting", "Wähle einen Ort für deine Geschichte", "Chọn bối cảnh câu chuyện"],
+["Where does your adventure happen?", "Wo spielt dein Abenteuer?", "Cuộc phiêu lưu diễn ra ở đâu?"],
+["Choose a setting category", "Wähle eine Ortsgruppe", "Chọn nhóm bối cảnh"],
+["Your setting:", "Dein Ort:", "Bối cảnh của bạn:"],
+["Home & town", "Zuhause & Stadt", "Nhà & phố"],
+["Nature", "Natur", "Thiên nhiên"],
+["Magic & adventure", "Zauber & Abenteuer", "Phép thuật & phiêu lưu"],
+["Showtime", "Bühne frei", "Sân khấu"],
+["Cozy home", "Gemütliches Zuhause", "Ngôi nhà ấm cúng"],
+["Classroom", "Klassenzimmer", "Lớp học"],
+["Little village", "Kleines Dorf", "Ngôi làng nhỏ"],
+["Flower garden", "Blumengarten", "Vườn hoa"],
+["Snowy woods", "Verschneiter Wald", "Rừng tuyết"],
+["Desert dunes", "Wüstendünen", "Đồi cát sa mạc"],
+["Crystal cave", "Kristallhöhle", "Hang pha lê"],
+["Treasure island", "Schatzinsel", "Đảo kho báu"],
+
 ["WHEN YOU ARE READY", "WENN DU BEREIT BIST", "KHI BẠN ĐÃ SẴN SÀNG"],
 ["Continue your story", "Erzähle deine Geschichte weiter", "Tiếp tục câu chuyện"],
 ["Turn your world into a story", "Mach aus deiner Welt eine Geschichte", "Biến thế giới của bạn thành câu chuyện"],
