@@ -3,6 +3,14 @@ import './locale.css';
 
 // English source strings are stable keys shared by the interface and exported scenes.
 const rows = [
+["Wizard", "Zauberer", "Phù thủy nam"],
+["Witch", "Hexe", "Phù thủy nữ"],
+["King", "König", "Vua"],
+["Queen", "Königin", "Nữ hoàng"],
+["Unicorn", "Einhorn", "Kỳ lân"],
+["Neigh!", "Wieher!", "Hí!"],
+["Neigh neigh!", "Wieher wieher!", "Hí hí!"],
+
 ["Knight", "Ritter", "Hiệp sĩ"],
 ["Princess", "Prinzessin", "Công chúa"],
 ["Dragon", "Drache", "Rồng"],

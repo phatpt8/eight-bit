@@ -3,6 +3,8 @@ export const WIDTH = 320;
 export const HEIGHT = 180;
 export { LANDSCAPES } from './landscapes.mjs';
 export const CHARACTERS = [
+  { id: 'wizard', label: 'Wizard', emoji: '🧙' }, { id: 'witch', label: 'Witch', emoji: '🧹' },
+  { id: 'king', label: 'King', emoji: '🤴' }, { id: 'queen', label: 'Queen', emoji: '👸' },
   { id: 'knight', label: 'Knight', emoji: '🛡️' }, { id: 'princess', label: 'Princess', emoji: '👑' },
   { id: 'fairy', label: 'Fairy', emoji: '🧚' }, { id: 'robot', label: 'Robot', emoji: '🤖' },
   { id: 'girl', label: 'Girl', emoji: '👧' }, { id: 'boy', label: 'Boy', emoji: '👦' },
@@ -23,6 +25,7 @@ export const VEHICLES = [
   { id: 'combine', label: 'Combine harvester', emoji: '🚜' },
 ];
 export const ANIMALS = [
+  { id: 'unicorn', label: 'Unicorn', emoji: '🦄' },
   { id: 'dragon', label: 'Dragon', emoji: '🐉' }, { id: 'donkey', label: 'Donkey', emoji: '🫏' },
   { id: 'fox', label: 'Fox', emoji: '🦊' }, { id: 'rabbit', label: 'Rabbit', emoji: '🐇' }, { id: 'dolphin', label: 'Dolphin', emoji: '🐬' },
   { id: 'dinosaur', label: 'Dinosaur (T. rex)', emoji: '🦖' }, { id: 'bird', label: 'Bird', emoji: '🐦' },
@@ -240,6 +243,41 @@ const cactus = ['......PPLP......', '.....GGGGGG.....', '.....GLGGGG..GG.', '..G
 const lifesaver = ['................', '....WWRRWW......', '..WWWWRRWWWW....', '.RRRR....RRRR...', '.RRRR....RRRR...', '..WWWWRRWWWW....', '....WWRRWW......', '................'];
 const trafficLight = ['....KKKKKK......', '....KRRRRK......', '....KRRRRK......', '....KYYYYK......', '....KYYYYK......', '....KGGGGK......', '....KGGGGK......', '....KKKKKK......', '......KK........', '......KK........', '......KK........', '.....KKKK.......'];
 // Four original storybook friends, with clear silhouettes at the game's pixel scale.
+const wizard = [
+  '........B.............', '.......BBB............', '......BBBBB...........', '.....BBBYBBB..........',
+  '....BBBBBBBBB.........', '...BBBBBBBBBBB........', '..BBBBBBBBBBBBB.......', '....HHSSSSSHH.........',
+  '....HSESS ESH.........'.replace(' ', ''), '.....SSSMSS...........', '.....WWWWWW...........', '....WWWWWWWW..........',
+  '....BBWWWWBB..........', '...BBBBBBBBBB.........', '..SSBBBBBBBBS S.......'.replace(' ', ''), '..SSBBBYBBBSS.........',
+  '....BBBBBBBB..........', '...BBBBBBBBBB.........', '..BBBBBBBBBBBB........', '..DDDD....DDDD........',
+];
+const witch = [
+  '.......P..............', '......PPP.............', '.....PPPPP............', '....PPPPPPP...........',
+  '...PPPPPPPPP..........', '..PPPPYYYYPPP.........', '.PPPPPPPPPPPPP........', '...HHSSSSSHH..........',
+  '...HSESS ESH..........'.replace(' ', ''), '...HSSSMSSHH..........', '...HHSSSSHHH..........', '...HHPFFPHHH..........',
+  '..SSPPPPPPSS..........', '..SSPPPPPPSS..........', '....PPPPPP............', '...PPPPPPPP...........',
+  '..PPPPPPPPPP..........', '..DDDD..DDDD..........',
+];
+const king = [
+  '.....Y.Y.Y............', '.....YYYYY............', '....HHHHHHH...........', '...HHSSSSSHH..........',
+  '...HSSESESHH..........', '...HSSSMSSHH..........', '...HHWWWWWHH..........', '....WWWWWWW...........',
+  '...RRWWWWWRR..........', '..RRRRRRRRRRR.........', '..SSRRYYRRSSS.........', '..SSRRYYRRSSS.........',
+  '....RRYYRR............', '....RRRRRR............', '...RRRRRRRR...........', '...RRRRRRRR...........',
+  '....DD..DD............', '...DDD..DDD...........',
+];
+const queen = [
+  '.....Y.Y.Y............', '.....YYYYY............', '....HHHHHHH...........', '...HHSSSSSHH..........',
+  '...HSSESESHH..........', '...HSSSMSSHH..........', '...HHSSSSHHH..........', '...HHHSSHHHH..........',
+  '...HHGYYGHHH..........', '..SSGGGGGGSS..........', '..SSGGGGGGSS..........', '....GGGGGG............',
+  '...GGGGGGGG...........', '..GGGGGGGGGG..........', '.GGGGGGGGGGGG.........', '.GGGGYYYYYGGG.........',
+  '......DDDD............', '.....DD..DD...........',
+];
+const unicorn = [
+  '..................Y.......', '.................YY.......', '..............MMMWW.......',
+  '.............MMWWWWW......', '............MMWWKWWW......', '...........MMWWWWWWWW.....',
+  '...PP.....MMWWWWWWWWWW....', '..PPPPWWWWWWWWWWWWWWW.....', '.PPPPWWWWWWWWWWWWWWW......',
+  '.PPWWWWWWWWWWWWWWWWW......', '..PWWWWWWWWWWWWWWWWW......', '...WWWWWWWWWWWWWWWW.......',
+  '...WWWW....WWW..WWW.......', '...WWWW....WWW..WWW.......', '...KKKK....KKK..KKK.......',
+];
 const knight = [
   '......RRRR........', '.....RRRR.........', '.....AAAAAA.......', '....AAAAAAAA......',
   '....AASSSSAA......', '....ASESSESA......', '....ASSSMSSA......', '.....ASSSSA.......',
@@ -281,12 +319,17 @@ const dolphin = [
   '..BBB..BBBBBWWWWWWWB....', '.BB......BBB...BBB......',
   '..........BB....BB......',
 ];
-const SPRITES = { knight, princess, dragon, donkey, fairy, robot, fox, rabbit, dolphin, 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, goku, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
+const SPRITES = { wizard, witch, king, queen, unicorn, knight, princess, dragon, donkey, fairy, robot, fox, rabbit, dolphin, 'baby-trolley': babyTrolley, dinosaur, bird, airplane, helicopter, balloon, infant, 'baby-boy': baby, 'baby-girl': baby, ambulance, palm, girl: longHairDress, 'elder-woman': longHairDress, dog, cat, sheep, cow, grass, car, bike, spaceship, rocket, turtle, businessman, astronaut, buzz, gundam, goku, station, scooter, ship, boat, combine, godzilla, kong, tree, flower, sunflower, cactus, lifesaver, 'traffic-light': trafficLight };
 export function spriteSize(type) {
   const rows = SPRITES[type] ?? person;
   return { width: Math.max(...rows.map((row) => row.length)) * 2, height: rows.length * 2 };
 }
 const PALETTES = {
+  wizard: { B:'#688aba', Y:'#f6d47f', H:'#d4d4cb', S:'#e9bf9f', E:'#344550', M:'#ad6d69', W:'#efeee0', D:'#4c617a' },
+  witch: { P:'#786594', Y:'#f2bb66', H:'#604b57', S:'#e7b994', E:'#344550', M:'#ae6768', F:'#bca5cf', D:'#554c62' },
+  king: { Y:'#f0c55e', H:'#76615b', S:'#dfb18e', E:'#303c46', M:'#a96362', W:'#ded8c8', R:'#ba716e', D:'#5b4b58' },
+  queen: { Y:'#efc65e', H:'#624957', S:'#e6bc9d', E:'#303c46', M:'#b16c6c', G:'#6b9f91', D:'#4e5963' },
+  unicorn: { Y:'#efca6b', M:'#b28eb8', W:'#f3ede3', K:'#546278', P:'#dca9bb' },
   knight: { R:'#d8786d', A:'#b7cbd0', S:'#edbd9e', E:'#344550', M:'#b96d6c', B:'#607d8e', Y:'#f1ca6e' },
   princess: { Y:'#efc866', H:'#67475a', S:'#efc5a5', E:'#303746', M:'#b86670', P:'#ab80b5', O:'#dca6bb', D:'#604d68' },
   dragon: { G:'#70ab88', W:'#b2d8ab', Y:'#f1d083', K:'#36534e', L:'#d9e8bc' },
@@ -734,7 +777,7 @@ const SMILING_FACES = {
   businessman: [13, 8], astronaut: [13, 10], buzz: [13, 8],
 };
 function sprite(ctx, item, phase, selected) {
-  const isAnimal = ['dog','cat','sheep','cow','turtle','godzilla','kong','dinosaur','bird','fox','rabbit','dolphin','dragon','donkey'].includes(item.type);
+  const isAnimal = ['dog','cat','sheep','cow','turtle','godzilla','kong','dinosaur','bird','fox','rabbit','dolphin','dragon','donkey','unicorn'].includes(item.type);
   const isPlant = ['tree','grass','flower','sunflower','cactus','palm'].includes(item.type);
   const pixels = SPRITES[item.type] ?? person;
   const pal=PALETTES[item.type]; const scale=2; const { width, height: h } = spriteSize(item.type);
@@ -759,6 +802,13 @@ function sprite(ctx, item, phase, selected) {
       const active = item.lightOn && (ch === ['R','Y','G'][Math.floor(((phase % (2 * Math.PI)) / (2 * Math.PI)) * 3) % 3]);
       rect(ctx, active ? pal[ch] : '#384442', x+dx,y+dy,scale,scale); return;
     }
+    // Their gestures use the same slow, loopable phase as the scene and GIF export.
+    if (item.type === 'wizard' && py >= 13 && py <= 15 && px >= 12) dy -= Math.round((1 + Math.sin(t)) * 1.2);
+    if (item.type === 'witch' && py >= 14 && py <= 16) dx += Math.round(Math.sin(t) * 0.8);
+    if (item.type === 'king' && py >= 10 && py <= 11 && px >= 10) dy -= Math.round((1 + Math.sin(t)) * 1.2);
+    if (item.type === 'queen' && py >= 12 && py <= 15) dx += Math.round(Math.sin(t) * 0.8);
+    if (item.type === 'unicorn' && ch === 'P') dy += Math.round(Math.sin(t) * 1.5);
+    if (item.type === 'unicorn' && py >= 12 && px >= 10) dy += (px < 16 ? 1 : -1) * Math.round(Math.sin(t) * 0.8);
     if (item.type === 'dragon' && ch === 'W') dy += Math.round(Math.sin(t) * 1.5);
     if (item.type === 'donkey' && py < 4) dx += Math.round(Math.sin(t) * 0.8);
     if (item.type === 'knight' && py >= 9 && py <= 13 && px <= 3) dy -= Math.round((1 + Math.sin(t)) * 0.8);
@@ -781,6 +831,20 @@ function sprite(ctx, item, phase, selected) {
     rect(ctx,pal[ch],x+dx,y+dy,scale,scale);
   }));
   drawSpriteAccents(ctx, item.type, x, y, bounce);
+  if (item.type === 'wizard') {
+    // The star at the top of the staff drifts gently instead of flashing.
+    const hand = Math.round((1 + Math.sin(t)) * 1.2);
+    rect(ctx, '#a88160', x+35,y+18+bounce-hand,2,18);
+    rect(ctx, '#f6d47f', x+33,y+16+bounce-hand,6,2);
+    rect(ctx, '#f6d47f', x+35,y+14+bounce-hand,2,6);
+  }
+  if (item.type === 'witch') {
+    // A little broom swings at her side.
+    const sway = Math.round(Math.sin(t) * 2);
+    rect(ctx, '#987358', x+34+sway,y+17+bounce,2,17);
+    rect(ctx, '#e3b46d', x+31+sway,y+32+bounce,8,4);
+    rect(ctx, '#bd8b5a', x+33+sway,y+35+bounce,1,2);
+  }
   if (item.type === 'knight') {
     // A small heraldic shield makes the armor easy to recognize.
     const lift = Math.round((1 + Math.sin(t)) * 0.8);
@@ -932,6 +996,11 @@ function sprite(ctx, item, phase, selected) {
 // Short, friendly thoughts keep each kind of character recognizable. The choice is
 // stable for a loop, rather than randomizing every rendered animation frame.
 const THOUGHTS = {
+  wizard: ['Ready to explore!', 'Time for a story!'],
+  witch: ['Hello, friend!', 'Let\'s explore!'],
+  king: ['What a lovely day!', 'Hello, friend!'],
+  queen: ['Time for a story!', 'Hello, friend!'],
+  unicorn: ['Neigh!', 'Neigh neigh!'],
   knight: ['Ready for adventure!', 'Hello, friend!'],
   princess: ['Time for a story!', 'Let\'s explore!'],
   dragon: ['Roar!', 'Roar roar!'],

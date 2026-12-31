@@ -27,8 +27,8 @@ test('invalid, oversized or unsupported stories are rejected without partial loa
 
 test('storybook friends survive a story save and restore', () => {
   const story = newStory();
-  const types = ['knight', 'princess', 'dragon', 'donkey'];
-  for (const [index, type] of types.entries()) story.pages[0].characters.push({ id:index + 3, type, x:30 + index * 40, y:140, seed:index + 3 });
+  const types = ['knight', 'princess', 'dragon', 'donkey', 'wizard', 'witch', 'king', 'queen', 'unicorn'];
+  for (const [index, type] of types.entries()) story.pages[0].characters.push({ id:index + 3, type, x:30 + index * 30, y:140, seed:index + 3 });
   const allowedItems = new Set([...items, ...types]);
   const restored = readStory(JSON.stringify(story), landscapes, allowedItems);
   assert.deepEqual(restored, story);
